@@ -668,6 +668,12 @@ input.field:-webkit-autofill:focus {
         </button>
     </div>
 
+    <button class="support-shortcut" type="button" onclick="go('support')">
+        <span class="support-shortcut-icon">🛟</span>
+        <span class="support-shortcut-copy"><strong>Центр поддержки</strong><small>Помощь, вопросы и проверка системы</small></span>
+        <span class="support-shortcut-arrow">→</span>
+    </button>
+
 </section>
 
 <!-- ПРОФИЛЬ -->
@@ -834,25 +840,37 @@ input.field:-webkit-autofill:focus {
 
 <!-- МОИ ПЛАТЕЖИ -->
 <section id="payments" class="page">
- <div class="section-heading">Оплата FrostVPN</div>
- <div class="section-desc">Выбери тариф и удобный способ оплаты.</div>
- <div class="card payment-test-banner"><div class="card-title">🧪 Демонстрационный режим</div><p class="muted">Это макет будущей оплаты. Реальные деньги не списываются, QR-коды и платёжные реквизиты не создаются. Тестовая запись не активирует подписку.</p></div>
- <div class="card"><div class="card-title">1. Выбери тариф</div><label class="muted" for="paymentPlanSelect">Доступные тарифы</label><select id="paymentPlanSelect" class="payment-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select><div class="info"><span>К оплате</span><strong id="demoPaymentAmount">—</strong></div></div>
- <div class="card"><div class="card-title">2. Способ оплаты</div>
-  <div class="demo-payment-methods">
-   <button type="button" class="demo-method selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="demo-method-icon">⌗</span><span><strong>СБП</strong><small>По QR-коду или в приложении банка</small></span><span class="demo-method-check">✓</span></button>
-   <button type="button" class="demo-method" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="demo-method-icon">💳</span><span><strong>Банковская карта</strong><small>Поддерживаемые карты банков</small></span><span class="demo-method-check">✓</span></button>
-  </div>
-  <button id="createPaymentButton" class="action" onclick="createUserTestPayment()">Продолжить · демо-оплата</button><div id="paymentCreateStatus" class="muted" role="status" style="margin-top:10px"></div>
+ <div class="payment-hero">
+  <div class="payment-hero-top"><span class="payment-hero-icon">❄</span><span class="payment-demo-tag">TEST MODE</span></div>
+  <div class="payment-kicker">FROSTVPN CHECKOUT</div>
+  <h1>Продли свой<br><span>доступ к свободе.</span></h1>
+  <p>Выбери подходящий тариф и способ оплаты. Здесь будет проходить оформление подписки.</p>
+  <div class="payment-hero-foot"><span>🔒 Защищённое оформление</span><span>•</span><span>Тестовый режим</span></div>
  </div>
- <div class="card"><div class="payment-list-head"><div class="card-title" style="margin:0">📄 История платежей</div><button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button></div><div id="userPaymentRows" class="payment-list muted" aria-live="polite">Загрузка...</div></div>
+ <div class="payment-step-heading"><span class="payment-step-number">01</span><div><strong>Твой тариф</strong><small>Выбери план FrostVPN</small></div></div>
+ <div class="payment-plan-panel">
+  <label class="payment-field-label" for="paymentPlanSelect">Доступные тарифы</label>
+  <select id="paymentPlanSelect" class="payment-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select>
+  <div class="payment-total-row"><div><small>Итого к оплате</small><strong id="demoPaymentAmount">—</strong></div><span class="payment-total-mark">₽</span></div>
+ </div>
+ <div class="payment-step-heading"><span class="payment-step-number">02</span><div><strong>Способ оплаты</strong><small>Выбери удобный вариант</small></div></div>
+ <div class="payment-method-grid">
+  <button type="button" class="payment-method-card selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>Система быстрых платежей</strong><small>СБП · QR-код</small></span><span class="payment-method-radio"></span></button>
+  <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Банковская карта</strong><small>Карта любого поддерживаемого банка</small></span><span class="payment-method-radio"></span></button>
+ </div>
+ <div class="payment-demo-notice"><span>ⓘ</span><p><strong>Сейчас включён демонстрационный режим.</strong><br>Реальные деньги не списываются. QR-код и реквизиты не создаются. Тестовая запись не активирует подписку.</p></div>
+ <button id="createPaymentButton" class="payment-submit" onclick="createUserTestPayment()"><span>Перейти к оформлению</span><span>→</span></button>
+ <div id="paymentCreateStatus" class="payment-create-status" role="status"></div>
+ <div class="payment-history-heading"><div><div class="payment-history-kicker">ACCOUNT ACTIVITY</div><h2>История платежей</h2></div><button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button></div>
+ <div id="userPaymentRows" class="payment-list muted" aria-live="polite">Загрузка...</div>
 </section>
-<div id="demoCheckoutModal" class="demo-checkout-overlay" role="dialog" aria-modal="true" aria-labelledby="demoCheckoutTitle" hidden><div class="demo-checkout-panel">
+<div id="demoCheckoutModal" class="demo-checkout-overlay" role="dialog" aria-modal="true" aria-labelledby="demoCheckoutTitle" hidden><div class="demo-checkout-panel payment-modal-redesign">
  <div class="demo-checkout-top"><span class="demo-checkout-logo">❄</span><span class="demo-demo-pill">DEMO MODE</span></div>
+ <div class="payment-modal-kicker">FROSTVPN · CHECKOUT</div>
  <h2 id="demoCheckoutTitle">Заказ создан</h2><p id="demoCheckoutDescription" class="muted">Предпросмотр будущей защищённой оплаты.</p>
- <div class="demo-order-box"><span>Номер заказа</span><strong id="demoCheckoutRef">—</strong><span>Сумма</span><strong id="demoCheckoutAmount" class="demo-checkout-amount">—</strong><span>Способ оплаты</span><strong id="demoCheckoutMethod">СБП</strong></div>
- <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Здесь появится QR-код СБП</strong><p>В реальном режиме платёжную ссылку или QR-код предоставит банк или платёжный провайдер.</p></div>
- <div id="demoCheckoutSuccess" class="demo-checkout-success" hidden><div class="demo-success-icon">✓</div><strong>Экран подтверждения оплаты</strong><p>Это только визуальный пример. Оплата не происходила, статус заказа в истории не меняется и подписка не активируется.</p><label for="demoReviewText">Оставить отзыв (необязательно)</label><textarea id="demoReviewText" maxlength="500" placeholder="Расскажи, что думаешь о FrostVPN..."></textarea><button class="action secondary" type="button" onclick="submitDemoReview()">Отправить отзыв в демо</button><div id="demoReviewStatus" class="muted" role="status"></div></div>
+ <div class="demo-order-box"><span>Номер заказа</span><strong id="demoCheckoutRef">—</strong><span>Сумма заказа</span><strong id="demoCheckoutAmount" class="demo-checkout-amount">—</strong><span>Способ оплаты</span><strong id="demoCheckoutMethod">СБП</strong></div>
+ <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Здесь появится QR-код СБП</strong><p>В реальном режиме QR-код или платёжную страницу предоставит банк либо платёжный провайдер.</p></div>
+ <div id="demoCheckoutSuccess" class="demo-checkout-success" hidden><div class="demo-success-icon">✓</div><strong>Предпросмотр подтверждения</strong><p>Оплата не происходила. Статус заказа не изменён, подписка не активирована.</p><label for="demoReviewText">Оставить отзыв (необязательно)</label><textarea id="demoReviewText" maxlength="500" placeholder="Поделись впечатлениями о FrostVPN..."></textarea><button class="action secondary" type="button" onclick="submitDemoReview()">Отправить отзыв в демо</button><div id="demoReviewStatus" class="muted" role="status"></div></div>
  <button id="demoCheckoutNext" class="action" type="button" onclick="showDemoPaymentConfirmation()">Посмотреть экран подтверждения</button><button class="action secondary" type="button" onclick="closeDemoCheckout()">Закрыть</button>
 </div></div>
 <!-- СЕРВЕРЫ -->
@@ -1007,10 +1025,6 @@ input.field:-webkit-autofill:focus {
 
     <button data-page="notifications" onclick="go('notifications')">
         <span>🔔</span>Уведомления
-    </button>
-
-    <button data-page="support" onclick="go('support')">
-        <span>🛟</span>Помощь
     </button>
 
     <button id="adminEntry" onclick="location.href='admin.html'" hidden>
@@ -1759,6 +1773,49 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .demo-success-icon{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 12px;border-radius:50%;background:#164d43;color:#7ff0bd;font-size:30px}
 .demo-checkout-success label{display:block;text-align:left;font-size:12px;color:#b9d1e4;margin:14px 0 7px}
 .demo-checkout-success textarea{width:100%;min-height:90px;padding:12px;border:1px solid #365a77;border-radius:13px;background:#071729;color:#effaff;font:inherit;resize:vertical}
+
+/* FrostVPN support shortcut and checkout refresh */
+.support-shortcut{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:15px;margin:14px 0 8px;border:1px solid #65cfff38;border-radius:19px;background:linear-gradient(110deg,#123b59,#0b2035);color:var(--text);box-shadow:0 10px 26px #0002}
+.support-shortcut-icon{width:45px;height:45px;display:grid;place-items:center;flex:none;border-radius:15px;background:#1a5277;font-size:23px}
+.support-shortcut-copy{display:grid;gap:4px;flex:1}.support-shortcut-copy strong{font-size:14px}.support-shortcut-copy small{font-size:11px;color:#9bb6cc}.support-shortcut-arrow{font-size:23px;color:#9deaff}
+.payment-hero{position:relative;overflow:hidden;padding:22px;border-radius:25px;border:1px solid #69d7ff42;background:radial-gradient(circle at 90% 8%,#42baff36,transparent 34%),linear-gradient(145deg,#16466b,#0b1c31 78%);box-shadow:0 16px 38px #0004}
+.payment-hero:after{content:"❄";position:absolute;right:-12px;bottom:-50px;font-size:170px;color:#b9edff;opacity:.055;pointer-events:none}
+.payment-hero-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.payment-hero-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#39b9ec,#17416d);font-size:24px;box-shadow:0 7px 22px #0003}
+.payment-demo-tag{font-size:9px;letter-spacing:1.4px;font-weight:900;color:#ffdc91;border:1px solid #e8bd6b55;background:#5d472533;padding:7px 10px;border-radius:30px}
+.payment-kicker{font-size:9px;letter-spacing:2px;color:#8fdfff;font-weight:900;margin-top:23px}
+.payment-hero h1{font-size:clamp(28px,7vw,37px);line-height:1.08;letter-spacing:-1px;margin:9px 0 10px;max-width:330px}
+.payment-hero h1 span{color:#8fe5ff}.payment-hero>p{font-size:12px;line-height:1.6;color:#b4cde0;max-width:340px;margin:0}
+.payment-hero-foot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:19px;color:#a6c4d9;font-size:10px}
+.payment-step-heading{display:flex;align-items:center;gap:11px;margin:23px 2px 11px}
+.payment-step-number{width:34px;height:34px;display:grid;place-items:center;border:1px solid #6bd8ff55;background:#123d5c;color:#a5eaff;border-radius:12px;font-size:11px;font-weight:900}
+.payment-step-heading strong,.payment-step-heading small{display:block}.payment-step-heading strong{font-size:15px}.payment-step-heading small{font-size:11px;color:#8faac2;margin-top:3px}
+.payment-plan-panel{padding:16px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(145deg,#102a43,#091a2c)}
+.payment-field-label{font-size:11px;color:#9db7cb;font-weight:700}
+.payment-select{height:52px;margin-top:8px;padding:0 14px;border:1px solid #426987;border-radius:14px;background:#071729;color:#effaff;font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.payment-total-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid #ffffff17}
+.payment-total-row small,.payment-total-row strong{display:block}.payment-total-row small{font-size:10px;color:#91a9c2}.payment-total-row strong{font-size:25px;color:#9beaff;margin-top:3px}
+.payment-total-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#163b57;color:#a7eaff;font-weight:900}
+.payment-method-grid{display:grid;gap:10px}
+.payment-method-card{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:1px solid #31516b;border-radius:17px;background:linear-gradient(145deg,#10263d,#0a1a2c);color:#effaff;transition:border-color .15s,background .15s}
+.payment-method-card.selected{border-color:#6edbff;background:linear-gradient(115deg,#153f5d,#10283f);box-shadow:inset 0 0 0 1px #6edbff20}
+.payment-method-symbol{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:14px;font-size:25px;font-weight:900}
+.sbp-symbol{background:#173f60;color:#a5eaff}.card-symbol{background:#253b59;color:#c5dfff}
+.payment-method-copy{display:grid;gap:4px;flex:1;min-width:0}.payment-method-copy strong{font-size:13px}.payment-method-copy small{font-size:10px;color:#91a9c2;line-height:1.4}
+.payment-method-radio{width:19px;height:19px;border:1.5px solid #64849c;border-radius:50%;position:relative;flex:none}
+.payment-method-card.selected .payment-method-radio{border-color:#8ce7ff}.payment-method-card.selected .payment-method-radio:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#8ce7ff}
+.payment-demo-notice{display:flex;gap:10px;margin:16px 0;padding:13px;border:1px solid #9a783b55;border-radius:15px;background:#3a2d182e;color:#f5d99e}
+.payment-demo-notice>span{font-size:17px}.payment-demo-notice p{margin:0;font-size:10px;line-height:1.55;color:#c8b994}.payment-demo-notice strong{color:#ffe0a2}
+.payment-submit{width:100%;min-height:53px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border:1px solid #8ce5ff55;border-radius:16px;background:linear-gradient(105deg,#168fc9,#2869c5);color:white;font-size:14px;font-weight:850;box-shadow:0 8px 22px #168fc933}
+.payment-submit span:last-child{font-size:22px}.payment-submit:disabled{opacity:.55}
+.payment-create-status{min-height:18px;margin-top:9px;text-align:center;color:#9eb8ce;font-size:11px}
+.payment-history-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:27px 2px 12px}
+.payment-history-kicker{font-size:9px;letter-spacing:1.6px;color:#75ccec;font-weight:900}.payment-history-heading h2{font-size:20px;margin:4px 0 0;letter-spacing:-.4px}
+.payment-modal-redesign{border-color:#5ccfff66;background:radial-gradient(circle at 100% 0%,#1d527344,transparent 38%),linear-gradient(145deg,#142f4b,#081827)}
+.payment-modal-kicker{margin-top:17px;font-size:9px;letter-spacing:1.8px;color:#82dfff;font-weight:900}
+.payment-modal-redesign h2{margin-top:7px}
+@media(max-width:380px){.payment-hero{padding:18px}.payment-method-card{padding:12px}.payment-method-copy strong{font-size:12px}.payment-hero-foot{font-size:9px}}
+
 @media(max-width:370px){.payment-status{font-size:10px}}
 
 @media(max-width:370px){.nav button{font-size:8px}.nav button span{font-size:18px}.header-badge{font-size:9px;padding:7px 8px}}
