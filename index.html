@@ -268,6 +268,83 @@ button {
     line-height: 1.7;
 }
 
+.custom-slider-block {
+    margin: 18px 0 23px;
+    padding: 14px 14px 11px;
+    border-radius: 17px;
+    border: 1px solid #65cfff35;
+    background: linear-gradient(145deg, #0b2238, #102d49);
+}
+.custom-slider-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+.custom-slider-heading label {
+    color: #cceeff;
+    font-size: 13px;
+    font-weight: 700;
+}
+.custom-slider-heading strong {
+    color: #8be5ff;
+    font-size: 16px;
+    white-space: nowrap;
+    text-shadow: 0 0 12px #39aaff55;
+}
+.custom-range {
+    display: block;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    accent-color: #54c9ff;
+    cursor: grab;
+    touch-action: pan-y;
+    appearance: none;
+    -webkit-appearance: none;
+}
+.custom-range:active { cursor: grabbing; }
+.custom-range::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #28b9ed, #526de0);
+    box-shadow: 0 0 13px #39aaff35;
+}
+.custom-range::-moz-range-track {
+    height: 8px;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #28b9ed, #526de0);
+    box-shadow: 0 0 13px #39aaff35;
+}
+.custom-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 23px;
+    height: 23px;
+    margin-top: -7.5px;
+    border-radius: 50%;
+    border: 3px solid #e8faff;
+    background: #35bdf5;
+    box-shadow: 0 0 0 4px #35bdf533, 0 0 17px #35bdf5aa;
+}
+.custom-range::-moz-range-thumb {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 3px solid #e8faff;
+    background: #35bdf5;
+    box-shadow: 0 0 0 4px #35bdf533, 0 0 17px #35bdf5aa;
+}
+.custom-slider-scale {
+    display: flex;
+    justify-content: space-between;
+    color: #789bb8;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
 /* Frost-styled code entry fields */
 .code-card {
     position: relative;
@@ -710,10 +787,22 @@ input.field:-webkit-autofill:focus {
     <div class="card">
         <div class="card-title">🧊 Конструктор Frost CUSTOM</div>
         <p class="muted">Собери тариф под себя. Цена рассчитывается по формуле 0,10 ₽ × ГБ × дни.</p>
-        <label class="muted" for="customQuota">Объём трафика (5–1000 ГБ)</label>
-        <input id="customQuota" class="field" type="number" min="5" max="1000" step="1" value="50" inputmode="numeric" oninput="updateCustomPrice()">
-        <label class="muted" for="customDuration">Срок действия (7–365 дней)</label>
-        <input id="customDuration" class="field" type="number" min="7" max="365" step="1" value="30" inputmode="numeric" oninput="updateCustomPrice()">
+        <div class="custom-slider-block">
+            <div class="custom-slider-heading">
+                <label for="customQuota">❄️ Объём трафика</label>
+                <strong id="customQuotaValue">50 ГБ</strong>
+            </div>
+            <input id="customQuota" class="custom-range" type="range" min="5" max="1000" step="5" value="50" oninput="updateCustomPrice()">
+            <div class="custom-slider-scale"><span>5 ГБ</span><span>1000 ГБ</span></div>
+        </div>
+        <div class="custom-slider-block">
+            <div class="custom-slider-heading">
+                <label for="customDuration">🗓️ Срок действия</label>
+                <strong id="customDurationValue">30 дней</strong>
+            </div>
+            <input id="customDuration" class="custom-range" type="range" min="7" max="365" step="1" value="30" oninput="updateCustomPrice()">
+            <div class="custom-slider-scale"><span>7 дней</span><span>365 дней</span></div>
+        </div>
         <div class="feature">Итоговая расчётная стоимость: <strong id="customPrice">150,00 ₽</strong></div>
         <p class="muted">🧪 Только тестовая активация. Деньги не списываются, VPN-доступ не выдаётся.</p>
         <button id="customActivateButton" class="action" onclick="activateCustomPlan()">🧪 Создать тестовый CUSTOM</button>
@@ -1205,6 +1294,8 @@ function updateCustomPrice() {
     const quota = Number(document.getElementById("customQuota").value);
     const days = Number(document.getElementById("customDuration").value);
     const price = quota * days * 0.10;
+    setText("customQuotaValue", quota + " ГБ");
+    setText("customDurationValue", days + (days === 1 ? " день" : days < 5 ? " дня" : " дней"));
     setText("customPrice", Number.isFinite(price) ? price.toLocaleString("ru-RU", {
         minimumFractionDigits: 2, maximumFractionDigits: 2
     }) + " ₽" : "—");
