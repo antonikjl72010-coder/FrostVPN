@@ -1333,7 +1333,7 @@ async function createUserTestPayment() {
         return;
     }
     button.disabled = true;
-    button.textContent = "Создаю запись...";
+    button.querySelector("span").textContent = "Создаю заказ...";
     status.textContent = "";
     try {
         const data = await userPaymentRequest("create", planCode);
@@ -1344,14 +1344,14 @@ async function createUserTestPayment() {
         status.textContent = "Не удалось создать запись: " + error.message;
     } finally {
         button.disabled = false;
-        button.textContent = "Продолжить · демо-оплата";
+        button.querySelector("span").textContent = "Перейти к оформлению";
     }
 }
 
 let selectedDemoPaymentMethod = "sbp";
 function selectDemoPaymentMethod(method) {
  selectedDemoPaymentMethod = method === "card" ? "card" : "sbp";
- document.querySelectorAll(".demo-method").forEach(function(button) { button.classList.toggle("selected", button.dataset.method === selectedDemoPaymentMethod); });
+ document.querySelectorAll(".payment-method-card").forEach(function(button) { button.classList.toggle("selected", button.dataset.method === selectedDemoPaymentMethod); });
 }
 function updateDemoCheckoutSummary() {
  const select = document.getElementById("paymentPlanSelect");
