@@ -8,7 +8,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>Frost VPN 2.3</title>
+<title>Frost VPN 4.0</title>
 
 <style>
 * {
@@ -444,10 +444,10 @@ button {
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROST VPN</div>
-            <div class="brand-version">PERSONAL CABINET • 2.3</div>
+            <div class="brand-version">PERSONAL CABINET • 4.0</div>
         </div>
     </div>
-    <div class="header-badge">❄ VERSION 2.3</div>
+    <div class="header-badge">❄ VERSION 4.0</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -573,6 +573,14 @@ button {
         <div class="info">
             <span>Статус подписки</span>
             <strong id="subStatus">Проверка...</strong>
+        </div>
+        <div class="info">
+            <span>Тариф</span>
+            <strong id="subPlan">—</strong>
+        </div>
+        <div class="info">
+            <span>Действует до</span>
+            <strong id="subExpiry">Без срока</strong>
         </div>
 
         <button class="action" onclick="loadProfile()">
@@ -821,6 +829,16 @@ async function loadProfile() {
             data.active ??
             data.subscription_active ??
             sub.active;
+
+        setText("subPlan", sub.plan === "plus" ? "Frost Plus" : "Frost Free");
+        if (sub.expires_at) {
+            const expiry = new Date(sub.expires_at);
+            setText("subExpiry", Number.isNaN(expiry.getTime())
+                ? "Не указано"
+                : expiry.toLocaleString("ru-RU"));
+        } else {
+            setText("subExpiry", "Без срока");
+        }
 
         if (active === true || active === 1) {
             setStatus("🟢 Активна");
