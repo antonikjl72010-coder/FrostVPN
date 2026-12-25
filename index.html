@@ -934,13 +934,17 @@ async function loadProfile() {
 
 async function notificationRequest(method = "GET", preferences = null) {
     if (!tg?.initData) throw new Error("Открой Mini App через Telegram.");
-    const response = await fetch(API_URL + "/webapp/notifications", {
+    const url = API_URL + "/webapp/notifications" +
+        (method === "GET" ? "?initData=" + encodeURIComponent(tg.initData) : "");
+    const response = await fetch(url, {
         method: method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            initData: tg.initData,
-            ...(preferences ? { preferences } : {})
-        })
+        ...(method === "POST" ? {
+            body: JSON.stringify({
+                initData: tg.initData,
+                preferences: preferences
+            })
+        } : {})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Ошибка API");
