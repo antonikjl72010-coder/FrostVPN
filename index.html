@@ -870,7 +870,15 @@ async function loadProfile() {
             setText("subExpiry", "После активации");
         }
 
-        if (active === true || active === 1) {
+        if (data.vpn_server === "not_connected") {
+            if (active === true || active === 1) {
+                setStatus("🧪 Тестовая запись");
+            } else if (active === false || active === 0) {
+                setStatus("🔴 Неактивна");
+            } else {
+                setStatus("⚪ Нет данных");
+            }
+        } else if (active === true || active === 1) {
             setStatus("🟢 Активна");
         } else if (active === false || active === 0) {
             setStatus("🔴 Неактивна");
