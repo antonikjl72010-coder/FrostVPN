@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frost VPN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071426;color:white;
+ font-family:Arial,sans-serif;padding:25px 20px;
+ min-height:100vh;
+}
+header{text-align:center;margin-top:35px}
+.logo{font-size:55px}
+h1{font-size:29px;margin:10px 0}
+.subtitle{color:#8daac8}
+.card{
+ background:#10243b;border:1px solid #24415f;
+ border-radius:20px;padding:22px;margin-top:28px;
+}
+.status{color:#ffca65;font-size:14px}
+.connect{
+ width:170px;height:170px;border-radius:50%;
+ border:5px solid #299df2;background:#123d66;
+ color:white;font-size:19px;font-weight:bold;
+ margin:25px auto;display:block;
+}
+.info{display:flex;justify-content:space-between;
+ padding:13px 0;border-bottom:1px solid #29405a}
+.info:last-child{border:0}
+button.secondary{
+ width:100%;padding:16px;margin-top:12px;
+ border:0;border-radius:13px;background:#1b4165;
+ color:white;font-size:16px
+}
+footer{text-align:center;color:#718ba8;
+ font-size:12px;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">❄️</div>
+ <h1>FROST VPN</h1>
+ <div class="subtitle">Свобода и технологии</div>
+</header>
+
+<div class="card">
+ <div class="status" id="status">● VPN-сервер не подключён</div>
+ <button class="connect" onclick="showStatus()">
+  ПОДКЛЮЧИТЬСЯ
+ </button>
+ <div class="info">
+  <span>Сервер</span><span>Недоступен</span>
+ </div>
+ <div class="info">
+  <span>Подписка</span><span>Тестовая</span>
+ </div>
+</div>
+
+<div class="card">
+ <h3>❄️ Мой Frost VPN</h3>
+ <button class="secondary" onclick="alert('Подписки пока находятся в разработке')">
+  Моя подписка
+ </button>
+ <button class="secondary" onclick="alert('Серверы пока не подключены')">
+  Выбрать сервер
+ </button>
+ <button class="secondary" onclick="alert('Frost VPN — проект в разработке')">
+  Помощь
+ </button>
+</div>
+
+<footer>
+Frost VPN © 2026<br>
+Проект находится в разработке
+</footer>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+function showStatus(){
+ alert("VPN-сервер пока не подключён. Это демонстрационный интерфейс.");
+}
+</script>
+</body>
+</html>
