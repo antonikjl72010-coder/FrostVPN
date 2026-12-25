@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>Frost VPN — Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--card:#10233a;--line:#24415d;--ice:#83e3ff;--muted:#9bb1c7;--red:#ff8992;--green:#65e0a6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#174c78,transparent 45%),var(--bg);color:#f0f8ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 60px}.brand{font-weight:900;letter-spacing:2px;color:var(--ice);font-size:20px}.sub{color:var(--muted);font-size:13px;margin:6px 0 22px}
+.card{background:linear-gradient(145deg,#152d47,#0d1b2d);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+h1{font-size:23px;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#081729;color:white;font:inherit}
+button{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(110deg,#168fce,#3568ce);color:white;font-weight:800;font:inherit;cursor:pointer;margin-top:12px;width:100%}
+button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#0b1c2f;border:1px solid var(--line);padding:14px;border-radius:13px}.num{font-size:25px;font-weight:900;color:var(--ice)}.caption{font-size:11px;color:var(--muted);margin-top:5px}
+.notice{color:#ffd68b;font-size:12px;line-height:1.6}.error{color:var(--red);font-size:13px;margin-top:10px}.ok{color:var(--green);font-size:13px;margin-top:10px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #ffffff16;white-space:nowrap}th{color:var(--muted);font-weight:600}.pill{padding:4px 8px;border-radius:20px;background:#183c34;color:var(--green)}.off{background:#43232b;color:#ffabb2}
+[hidden]{display:none!important}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.grid .stat:last-child{grid-column:span 2}}
+</style>
+</head>
+<body><main>
+<div class="brand">❄ FROST VPN</div><div class="sub">Панель администратора · только тестовые данные</div>
+<section class="card">
+<h1>Вход администратора</h1>
+<p class="sub">Токен доступа должен быть настроен владельцем проекта в переменных окружения API.</p>
+<label for="token">Административный токен</label>
+<input id="token" type="password" autocomplete="off" placeholder="Вставь токен из защищённых настроек хостинга">
+<button id="login">Войти и загрузить данные</button>
+<div id="message" role="status"></div>
+<p class="notice">Не передавай токен другим людям. Он не сохраняется в браузере и отправляется только API по HTTPS.</p>
+</section>
+<section id="dashboard" hidden>
+<div class="card"><h2>Общая статистика</h2><div class="grid">
+<div class="stat"><div class="num" id="total">—</div><div class="caption">Всего тестовых записей</div></div>
+<div class="stat"><div class="num" id="active">—</div><div class="caption">Активные тестовые записи</div></div>
+<div class="stat"><div class="num" id="inactive">—</div><div class="caption">Неактивные записи</div></div>
+</div><p class="notice">VPN-сервер: не подключён. Эта панель не управляет реальным VPN-доступом.</p></div>
+<div class="card"><h2>Пользователи</h2><div class="table-wrap"><table><thead><tr><th>Telegram ID</th><th>Тариф</th><th>Статус</th><th>Создана</th></tr></thead><tbody id="users"></tbody></table></div><p class="caption">Показаны последние 50 записей. Секретные токены пользователей не отображаются.</p></div>
+<button id="logout" type="button">Выйти</button>
+</section>
+</main>
+<script>
+const API="https://1qg9fygzyg.apps.bot-hosting.cloud";
+const $=id=>document.getElementById(id);
+let adminToken="";
+function message(text,kind="error"){$("message").textContent=text;$("message").className=kind}
+async function api(path){
+ const r=await fetch(API+path,{headers:{Authorization:"Bearer "+adminToken}});
+ const data=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(data.error||"api_error");e.status=r.status;throw e}
+ return data;
+}
+function dateText(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("ru-RU")}
+async function login(){
+ const value=$("token").value.trim();
+ if(!value){message("Введи административный токен.");return}
+ $("login").disabled=true;message("Проверяю доступ…","ok");
+ adminToken=value;
+ try{
+  const [s,u]=await Promise.all([api("/admin/summary"),api("/admin/users?limit=50&offset=0")]);
+  $("total").textContent=s.total_users;
+  $("active").textContent=s.active_test_subscriptions;
+  $("inactive").textContent=s.inactive_test_subscriptions;
+  $("users").replaceChildren();
+  for(const user of u.users){
+   const tr=document.createElement("tr");
+   const values=[String(user.user_id),user.plan||"free",user.active?"Тест активен":"Отключена",dateText(user.started_at)];
+   values.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===2){const span=document.createElement("span");span.className="pill"+(user.active?"":" off");span.textContent=v;td.replaceChildren(span)}tr.appendChild(td)});
+   $("users").appendChild(tr);
+  }
+  $("dashboard").hidden=false;$("token").value="";message("Доступ подтверждён.","ok");
+ }catch(e){
+  adminToken="";message(e.status===503?"Администратор ещё не настроен на сервере. Сначала владелец должен добавить FROST_ADMIN_TOKEN в настройки хостинга.":e.status===401?"Токен неверный или доступ запрещён.":"Не удалось связаться с API: "+e.message);
+  $("dashboard").hidden=true;
+ }finally{$("login").disabled=false}
+}
+$("login").addEventListener("click",login);
+$("token").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("logout").addEventListener("click",()=>{adminToken="";$("dashboard").hidden=true;$("token").value="";message("Ты вышел из панели.","ok")});
+</script>
+</body></html>
