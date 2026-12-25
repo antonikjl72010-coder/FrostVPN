@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>FrostVPN 5.0</title>
+<title>FrostVPN 5.1</title>
 
 <style>
 * {
@@ -611,10 +611,10 @@ input.field:-webkit-autofill:focus {
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROSTVPN</div>
-            <div class="brand-version">PERSONAL CABINET • 5.0</div>
+            <div class="brand-version">PERSONAL CABINET • 5.1</div>
         </div>
     </div>
-    <div class="header-badge">❄ VERSION 5.0</div>
+    <div class="header-badge">❄ VERSION 5.1</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -941,7 +941,7 @@ input.field:-webkit-autofill:focus {
 
         <div class="info">
             <span>Версия</span>
-            <strong>5.0</strong>
+            <strong>5.1</strong>
         </div>
 
         <div class="info">
@@ -1481,6 +1481,48 @@ checkAdminEntry();
 #v5tickets .ticket p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
 #v5tickets .ticket textarea{min-height:65px;margin-top:8px}
 #v5tickets .ticket button{margin-top:7px;padding:8px 12px;font-size:13px}
+
+/* FrostVPN 5.1 — refreshed mobile interface */
+:root{
+ --bg:#050d19;--card:#0d1d30;--card2:#122943;--ice:#9beaff;
+ --blue:#42baff;--text:#f2f9ff;--muted:#91a9c2;
+ --border:rgba(139,211,255,.19);--green:#65e4ae;--red:#ff8995;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(31,119,178,.28),transparent 38%),
+  radial-gradient(ellipse at 100% 32%,rgba(35,83,145,.20),transparent 38%),
+  #050d19;
+}
+.app{max-width:620px;padding:12px 15px calc(112px + env(safe-area-inset-bottom))}
+.header{padding:10px 3px 22px}
+.logo{width:50px;height:50px;border-radius:17px;background:linear-gradient(145deg,#35b9ed,#17416d 72%);box-shadow:0 8px 28px #159ee344,inset 0 1px #ffffff55}
+.brand-name{font-size:20px;letter-spacing:2.4px}
+.brand-version{font-size:9px;letter-spacing:1.6px}
+.header-badge{background:linear-gradient(135deg,#123b5b,#10243b);border-color:#76dfff55;color:#b9f1ff;font-weight:800;letter-spacing:.5px}
+.hero{padding:28px 23px 30px;border-radius:28px;background:radial-gradient(circle at 88% 12%,#50caff44,transparent 36%),linear-gradient(140deg,#164d76,#10243e 68%,#0d1a2c);border:1px solid #8ce4ff4a;box-shadow:0 18px 42px #0005,inset 0 1px #ffffff12}
+.hero h1{font-size:clamp(29px,7vw,39px);line-height:1.08;letter-spacing:-1px;margin:14px 0 11px}
+.hero p{max-width:340px;color:#c1d9ec;line-height:1.55;font-size:13px}
+.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:900;color:#b6f1ff}
+.card{background:linear-gradient(145deg,rgba(17,40,64,.97),rgba(9,24,41,.98));border:1px solid var(--border);border-radius:21px;padding:17px;margin:13px 0;box-shadow:0 10px 28px #0002,inset 0 1px #ffffff08}
+.card-title{font-size:15px;font-weight:850;letter-spacing:.1px}
+.section-heading{font-size:26px;letter-spacing:-.6px;margin:14px 0 5px}
+.section-desc{line-height:1.5;margin-bottom:16px}
+.connection{background:linear-gradient(110deg,#123c5b,#102a45);border:1px solid #65cfff2b;border-radius:16px;padding:14px}
+.connection-icon{width:43px;height:43px;border-radius:14px;background:#1a5277;display:grid;place-items:center}
+.action{border-radius:14px;min-height:46px;background:linear-gradient(105deg,#168fc9,#2869c5);border:1px solid #8ce5ff55;box-shadow:0 6px 18px #168fc933;font-weight:800;letter-spacing:.1px}
+.action.secondary{background:#15334d;border-color:#416783;box-shadow:none}
+.info{padding:10px 0;gap:12px}
+.info strong{text-align:right;overflow-wrap:anywhere}
+.nav{padding:8px 4px max(9px,env(safe-area-inset-bottom));background:rgba(5,14,26,.94);border-top:1px solid #8bdcff25;box-shadow:0 -10px 30px #0003}
+.nav button{min-width:0;font-size:9px;font-weight:700;letter-spacing:-.1px;padding:7px 1px;color:#8da8c0}
+.nav button span{font-size:20px;margin-bottom:3px}
+.nav button.active{color:#b8f1ff;background:linear-gradient(180deg,#194568,#102b45);box-shadow:inset 0 0 0 1px #76dfff2c}
+.field,.custom-range{accent-color:#5acbff}
+.field{border-radius:13px;background:#071729;border-color:#365a77;padding:12px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #8be6ff;outline-offset:2px}
+@media(min-width:520px){.app{padding-left:20px;padding-right:20px}.nav{left:50%;right:auto;width:min(620px,100%);transform:translateX(-50%);border-left:1px solid var(--border);border-right:1px solid var(--border);border-radius:18px 18px 0 0}}
+@media(max-width:370px){.nav button{font-size:8px}.nav button span{font-size:18px}.header-badge{font-size:9px;padding:7px 8px}}
 </style>
 <button id="v5open" type="button">🛟 Поддержка</button>
 <div id="v5support" role="dialog" aria-modal="true" aria-label="Поддержка"><div class="panel">
