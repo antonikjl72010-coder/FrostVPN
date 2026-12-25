@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -444,10 +443,10 @@ button {
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROST VPN</div>
-            <div class="brand-version">PERSONAL CABINET • 4.0</div>
+            <div class="brand-version">PERSONAL CABINET • 4.1</div>
         </div>
     </div>
-    <div class="header-badge">❄ VERSION 4.0</div>
+    <div class="header-badge">❄ VERSION 4.1</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -565,6 +564,8 @@ button {
 
         <div class="feature">✓ Бесплатный тестовый тариф</div>
         <div class="feature">✓ Личный кабинет</div>
+        <div class="feature">✓ Срок тарифа: до 5 лет с момента активации</div>
+        <div class="feature">✓ Лимит трафика: 30 ГБ</div>
         <div class="feature">✓ Проверка статуса подписки</div>
         <div class="feature">○ VPN-сервер пока не подключён</div>
 
@@ -580,7 +581,19 @@ button {
         </div>
         <div class="info">
             <span>Действует до</span>
-            <strong id="subExpiry">Без срока</strong>
+            <strong id="subExpiry">После активации</strong>
+        </div>
+        <div class="info">
+            <span>Лимит трафика</span>
+            <strong id="subQuota">30 ГБ</strong>
+        </div>
+        <div class="info">
+            <span>Использовано</span>
+            <strong id="subUsed">0 ГБ</strong>
+        </div>
+        <div class="info">
+            <span>Осталось</span>
+            <strong id="subRemaining">30 ГБ</strong>
         </div>
 
         <button class="action" onclick="loadProfile()">
@@ -831,13 +844,16 @@ async function loadProfile() {
             sub.active;
 
         setText("subPlan", sub.plan === "plus" ? "Frost Plus" : "Frost Free");
+        setText("subQuota", (sub.quota_gb ?? 30) + " ГБ");
+        setText("subUsed", (sub.used_gb ?? 0) + " ГБ");
+        setText("subRemaining", (sub.remaining_gb ?? 30) + " ГБ");
         if (sub.expires_at) {
             const expiry = new Date(sub.expires_at);
             setText("subExpiry", Number.isNaN(expiry.getTime())
                 ? "Не указано"
                 : expiry.toLocaleString("ru-RU"));
         } else {
-            setText("subExpiry", "Без срока");
+            setText("subExpiry", "После активации");
         }
 
         if (active === true || active === 1) {
@@ -893,4 +909,3 @@ createSnow();
 
 </body>
 </html>
-```
