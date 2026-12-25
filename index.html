@@ -946,8 +946,17 @@ async function notificationRequest(method = "GET", preferences = null) {
             })
         } : {})
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Ошибка API");
+    const responseText = await response.text();
+    let data = {};
+    try {
+        data = responseText ? JSON.parse(responseText) : {};
+    } catch (_) {
+        data = {};
+    }
+    if (!response.ok) {
+        const detail = data.error || data.message || responseText.slice(0, 180);
+        throw new Error("HTTP " + response.status + (detail ? ": " + detail : ""));
+    }
     return data;
 }
 
