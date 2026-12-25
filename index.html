@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>Frost VPN 4.0</title>
+<title>Frost VPN 4.3</title>
 
 <style>
 * {
@@ -443,10 +443,10 @@ button {
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROST VPN</div>
-            <div class="brand-version">PERSONAL CABINET • 4.1</div>
+            <div class="brand-version">PERSONAL CABINET • 4.3</div>
         </div>
     </div>
-    <div class="header-badge">❄ VERSION 4.1</div>
+    <div class="header-badge">❄ VERSION 4.3</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -566,6 +566,7 @@ button {
         <div class="feature">✓ Личный кабинет</div>
         <div class="feature">✓ Срок тарифа: до 5 лет с момента активации</div>
         <div class="feature">✓ Лимит трафика: 30 ГБ</div>
+        <div class="feature">✓ Сброс счётчика: 30-го числа (в феврале — в последний день)</div>
         <div class="feature">✓ Проверка статуса подписки</div>
         <div class="feature">○ VPN-сервер пока не подключён</div>
 
@@ -593,7 +594,11 @@ button {
         </div>
         <div class="info">
             <span>Осталось</span>
-            <strong id="subRemaining">30 ГБ</strong>
+            <strong id="subRemaining">Нет данных</strong>
+        </div>
+        <div class="info">
+            <span>Сброс трафика</span>
+            <strong id="subReset">30-го числа</strong>
         </div>
 
         <button class="action" onclick="loadProfile()">
@@ -679,7 +684,7 @@ button {
 
         <div class="info">
             <span>Версия</span>
-            <strong>2.3</strong>
+            <strong>4.3</strong>
         </div>
 
         <div class="info">
@@ -845,8 +850,17 @@ async function loadProfile() {
 
         setText("subPlan", sub.plan === "plus" ? "Frost Plus" : "Frost Free");
         setText("subQuota", (sub.quota_gb ?? 30) + " ГБ");
-        setText("subUsed", (sub.used_gb ?? 0) + " ГБ");
-        setText("subRemaining", (sub.remaining_gb ?? 30) + " ГБ");
+        if (data.vpn_server === "not_connected") {
+            setText("subUsed", "Нет данных");
+            setText("subRemaining", "Нет данных");
+        } else {
+            setText("subUsed", (sub.used_gb ?? 0) + " ГБ");
+            setText("subRemaining", (sub.remaining_gb ?? 30) + " ГБ");
+        }
+        setText(
+            "subReset",
+            sub.traffic_reset_rule || "30-го числа каждого месяца"
+        );
         if (sub.expires_at) {
             const expiry = new Date(sub.expires_at);
             setText("subExpiry", Number.isNaN(expiry.getTime())
