@@ -599,6 +599,106 @@ input.field:-webkit-autofill:focus {
         animation: none;
     }
 }
+
+/* FrostVPN — unified comfort-first interface refresh */
+:root{
+ --bg:#071321;--card:#102238;--card2:#142d46;--ice:#a9ecff;
+ --blue:#48b9f4;--text:#f4f9ff;--muted:#a0b4c8;
+ --border:rgba(153,211,245,.14);--green:#73e5b3;--red:#ff929d;
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 50% -18%,rgba(51,151,207,.23),transparent 48%),
+  linear-gradient(180deg,#081727 0%,#071321 58%,#091827 100%);
+ color:var(--text);font-size:14px;line-height:1.5;
+}
+.app{
+ max-width:560px;margin:0 auto;
+ padding:10px 16px calc(105px + env(safe-area-inset-bottom));
+}
+.header{padding:9px 2px 20px;gap:12px}
+.brand{gap:10px;min-width:0}
+.logo{width:43px;height:43px;border-radius:14px;font-size:23px;flex:none}
+.brand-name{font-size:17px;letter-spacing:1.8px}
+.brand-version{font-size:9px;letter-spacing:1.1px}
+.header-badge{font-size:9px;padding:7px 9px;white-space:nowrap}
+.page.active{animation:appear .18s ease}
+.hero,.payment-hero{
+ border-radius:23px;padding:23px 20px;
+ box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.07);
+}
+.hero h1{font-size:clamp(28px,7vw,35px);letter-spacing:-.8px;line-height:1.12}
+.hero p{font-size:13px;line-height:1.65}
+.card{
+ margin:12px 0;padding:17px;border-radius:19px;
+ background:linear-gradient(145deg,rgba(18,42,66,.98),rgba(12,29,47,.98));
+ border:1px solid var(--border);box-shadow:0 8px 22px rgba(0,0,0,.16);
+}
+.card-title{font-size:15px;margin-bottom:14px}
+.section-heading{font-size:25px;letter-spacing:-.6px;margin:9px 0 4px}
+.section-desc{font-size:12px;line-height:1.6;margin-bottom:15px}
+.connection{padding:12px;border-radius:15px;background:rgba(30,75,108,.28);border:1px solid rgba(123,202,240,.12)}
+.connection-icon{width:43px;height:43px;border-radius:13px}
+.info{font-size:12px;padding:11px 0}
+.info span:first-child{color:#a5bbce}
+.info strong{max-width:58%;font-size:12px}
+.action,.payment-submit{
+ min-height:47px;border-radius:14px;font-size:13px;
+ box-shadow:0 6px 16px rgba(25,145,205,.2);
+}
+.action.secondary{background:#18344e;border-color:#3b5d77}
+.muted{font-size:12px;line-height:1.65}
+.support-shortcut{
+ margin:12px 0 8px;padding:13px;border-radius:17px;
+ background:linear-gradient(110deg,#143b58,#10263d);
+ border-color:#70c9ed33;
+}
+.support-shortcut-icon{width:40px;height:40px;border-radius:12px}
+.support-shortcut-copy strong{font-size:13px}
+.support-shortcut-copy small{font-size:10px;line-height:1.4}
+.nav{
+ left:0;right:0;bottom:0;z-index:100;
+ display:flex;justify-content:space-around;gap:3px;
+ padding:7px 5px max(8px,env(safe-area-inset-bottom));
+ background:rgba(6,17,30,.97);
+ border-top:1px solid rgba(142,207,242,.17);
+ box-shadow:0 -8px 28px rgba(0,0,0,.26);
+ backdrop-filter:blur(20px);
+}
+.nav button{
+ flex:1;min-width:0;min-height:54px;padding:6px 2px 5px;
+ border-radius:13px;font-size:9px;font-weight:700;
+ color:#91a9bf;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.nav button span{font-size:19px;line-height:1;margin-bottom:4px}
+.nav button.active{color:#bcefff;background:rgba(57,147,198,.17);box-shadow:inset 0 0 0 1px rgba(119,208,245,.12)}
+.snow{display:none}
+#v5support{z-index:10050}
+#v5support .panel{max-height:calc(100dvh - 32px);overflow:auto;border-radius:20px}
+#v5support textarea{font-size:14px}
+#v5tickets .ticket{border-radius:14px}
+.payment-hero{margin-bottom:5px}
+.payment-plan-panel,.user-payment-card{border-radius:17px}
+.payment-step-heading{margin-top:20px}
+.payment-method-card{border-radius:15px}
+.demo-checkout-panel{border-radius:21px}
+button{transition:filter .15s,transform .15s}
+button:active{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #9beaff;outline-offset:3px}
+@media(min-width:520px){
+ .app{padding-left:20px;padding-right:20px}
+ .nav{left:50%;right:auto;width:min(560px,100%);transform:translateX(-50%);border-left:1px solid var(--border);border-right:1px solid var(--border);border-radius:17px 17px 0 0}
+}
+@media(max-width:380px){
+ .app{padding-left:12px;padding-right:12px}
+ .header-badge{font-size:8px;padding:6px 7px}
+ .nav button{font-size:8px}
+ .nav button span{font-size:18px}
+ .card{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.page.active{animation:none}}
+
 </style>
 </head>
 
@@ -1820,7 +1920,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
 @media(max-width:370px){.nav button{font-size:8px}.nav button span{font-size:18px}.header-badge{font-size:9px;padding:7px 8px}}
 </style>
-<button id="v5open" type="button">🛟 Поддержка</button>
 <div id="v5support" role="dialog" aria-modal="true" aria-label="Поддержка"><div class="panel">
 <h2>🛟 Поддержка FrostVPN</h2><p>Опиши проблему. Ответ придёт в личные сообщения бота.</p>
 <textarea id="v5message" maxlength="1500" placeholder="Твоё сообщение (от 5 символов)"></textarea>
@@ -1829,7 +1928,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <script>
 (function(){
 const modal=document.getElementById('v5support'), msg=document.getElementById('v5message'), result=document.getElementById('v5result'), send=document.getElementById('v5send');
-document.getElementById('v5open').onclick=()=>{modal.style.display='flex';msg.focus()};
+
 document.getElementById('v5close').onclick=()=>{modal.style.display='none'};
 send.onclick=async()=>{
 if(!tg?.initData){result.textContent='Открой приложение в Telegram.';return}
@@ -1846,7 +1945,7 @@ if(t.reply){const answer=document.createElement("p");answer.textContent="🛟 О
 if(t.status!=="closed"){const area=document.createElement("textarea");area.maxLength=1500;area.placeholder="Ваш ответ администратору…";const btn=document.createElement("button");btn.textContent="Ответить в тикете";btn.onclick=async()=>{const message=area.value.trim();if(!message)return;btn.disabled=true;btn.textContent="Отправляем…";try{const rr=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"reply",ticket:t.id,message})});const dd=await rr.json();if(!rr.ok)throw Error(dd.error||"Ошибка");area.value="";btn.textContent="✓ Отправлено";const note=document.createElement("p");note.textContent="👤 Ваш ответ отправлен администраторам.";card.append(note)}catch(e){btn.disabled=false;btn.textContent="Ответить в тикете";alert("Не удалось отправить: "+e.message)}};card.append(area,btn)}
 box.append(card)}
 }catch(e){box.textContent="Не удалось загрузить: "+e.message}}
-document.getElementById("v5open").onclick=()=>{modal.style.display="flex";msg.focus();loadTickets()};
+
 async function presence(){if(!tg?.initData||document.hidden)return;try{const r=await fetch(API_URL+'/webapp/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});if(!r.ok)return;const d=await r.json();let el=document.getElementById('v5online');if(!el){el=document.createElement('div');el.id='v5online';const header=document.querySelector('.header');if(header)header.insertAdjacentElement('afterend',el)}el.textContent='● В приложении: '+d.online+' (за 90 сек.)'}catch(e){}}
 presence();setInterval(presence,30000);
 })();
