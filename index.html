@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>ForestVPN 5.0</title>
+<title>FrostVPN 5.0</title>
 
 <style>
 * {
@@ -610,7 +610,7 @@ input.field:-webkit-autofill:focus {
     <div class="brand">
         <div class="logo">❄️</div>
         <div>
-            <div class="brand-name">FORESTVPN</div>
+            <div class="brand-name">FROSTVPN</div>
             <div class="brand-version">PERSONAL CABINET • 5.0</div>
         </div>
     </div>
@@ -624,7 +624,7 @@ input.field:-webkit-autofill:focus {
     <div class="hero">
         <span class="eyebrow">❄ WELCOME TO FROST</span>
         <h1>Твой цифровой<br>комфорт.</h1>
-        <p>Управляй подпиской, профилем и настройками ForestVPN в одном месте.</p>
+        <p>Управляй подпиской, профилем и настройками FrostVPN в одном месте.</p>
     </div>
 
     <div class="card">
@@ -710,7 +710,7 @@ input.field:-webkit-autofill:focus {
     <div class="card">
         <div class="card-title">🛡 Безопасность</div>
         <p class="muted">
-            Данные аккаунта загружаются через Telegram WebApp и API ForestVPN.
+            Данные аккаунта загружаются через Telegram WebApp и API FrostVPN.
         </p>
     </div>
 
@@ -721,7 +721,7 @@ input.field:-webkit-autofill:focus {
 <section id="subscription" class="page">
 
     <div class="section-heading">Подписка</div>
-    <div class="section-desc">Твой тариф ForestVPN.</div>
+    <div class="section-desc">Твой тариф FrostVPN.</div>
 
     <div class="card">
         <span class="eyebrow">💎 CURRENT PLAN</span>
@@ -811,7 +811,7 @@ input.field:-webkit-autofill:focus {
 
     <div class="card code-card">
         <div class="card-title">🎟️ Секретный промокод</div>
-        <p class="code-caption">Есть код от ForestVPN? Введи его, чтобы проверить доступный бонус.</p>
+        <p class="code-caption">Есть код от FrostVPN? Введи его, чтобы проверить доступный бонус.</p>
         <div class="code-input-wrap">
             <span class="code-input-icon">🎁</span>
             <input id="promoRedeemCode" class="field" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Промокод">
@@ -821,7 +821,7 @@ input.field:-webkit-autofill:focus {
     </div>
     <div class="card code-card">
         <div class="card-title">🛡️ Код приглашения</div>
-        <p class="code-caption">Приглашение администратора выдаёт только владелец ForestVPN. Код одноразовый.</p>
+        <p class="code-caption">Приглашение администратора выдаёт только владелец FrostVPN. Код одноразовый.</p>
         <div class="code-input-wrap">
             <span class="code-input-icon">🔑</span>
             <input id="adminInviteCode" class="field" placeholder="FROST_ADMIN-XXXXXXXXXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="28" aria-label="Код приглашения">
@@ -885,7 +885,7 @@ input.field:-webkit-autofill:focus {
 
 <section id="notifications" class="page">
     <div class="section-heading">Уведомления</div>
-    <div class="section-desc">Управляй сообщениями ForestVPN в приложении и Telegram.</div>
+    <div class="section-desc">Управляй сообщениями FrostVPN в приложении и Telegram.</div>
 
     <div class="card">
         <div class="card-title">⚙️ Каналы уведомлений</div>
@@ -929,14 +929,14 @@ input.field:-webkit-autofill:focus {
         <div class="card-title">🛟 Нужна помощь?</div>
 
         <p class="muted">
-            Если возникла проблема, сообщи администратору ForestVPN через Telegram-бота.
+            Если возникла проблема, сообщи администратору FrostVPN через Telegram-бота.
         </p>
 
         <div class="line"></div>
 
         <div class="info">
             <span>Приложение</span>
-            <strong>ForestVPN</strong>
+            <strong>FrostVPN</strong>
         </div>
 
         <div class="info">
@@ -1316,7 +1316,7 @@ async function activateCustomPlan() {
         return;
     }
     if (!tg?.initData) {
-        status.textContent = "Открой ForestVPN через Telegram.";
+        status.textContent = "Открой FrostVPN через Telegram.";
         return;
     }
 
@@ -1355,7 +1355,7 @@ async function activateCustomPlan() {
 
 async function activateTestPlan(code, button) {
     if (!tg?.initData) {
-        alert("Открой ForestVPN через Telegram.");
+        alert("Открой FrostVPN через Telegram.");
         return;
     }
     if (!confirm("Активировать этот тариф в тестовом режиме? Оплата не производится.")) return;
@@ -1479,7 +1479,7 @@ checkAdminEntry();
 </style>
 <button id="v5open" type="button">🛟 Поддержка</button>
 <div id="v5support" role="dialog" aria-modal="true" aria-label="Поддержка"><div class="panel">
-<h2>🛟 Поддержка ForestVPN</h2><p>Опиши проблему. Ответ придёт в личные сообщения бота.</p>
+<h2>🛟 Поддержка FrostVPN</h2><p>Опиши проблему. Ответ придёт в личные сообщения бота.</p>
 <textarea id="v5message" maxlength="1500" placeholder="Твоё сообщение (от 5 символов)"></textarea>
 <p id="v5result" role="status"></p><div style="display:flex;gap:8px"><button id="v5send">Отправить</button><button id="v5close">Закрыть</button></div>
 </div></div>
