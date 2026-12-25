@@ -766,12 +766,33 @@ button {
         <span>🛟</span>Помощь
     </button>
 
+    <button id="adminEntry" onclick="location.href='admin.html'" hidden>
+        <span>🛡️</span>Админ-панель
+    </button>
 </nav>
 
 <script>
 const API_URL = "https://1qg9fygzyg.apps.bot-hosting.cloud";
 
 const tg = window.Telegram?.WebApp;
+
+async function checkAdminEntry() {
+    if (!tg?.initData) return;
+    try {
+        const response = await fetch(API_URL + "/webapp/admin/me", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initData: tg.initData })
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.role === "owner" || data.role === "admin") {
+            document.getElementById("adminEntry").hidden = false;
+        }
+    } catch (error) {
+        console.warn("Admin role check unavailable:", error);
+    }
+}
 
 function setText(id, value) {
     const element = document.getElementById(id);
@@ -1049,6 +1070,7 @@ showTelegramUser();
 refreshAll();
 loadNotifications();
 createSnow();
+checkAdminEntry();
 </script>
 
 </body>
