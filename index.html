@@ -558,13 +558,13 @@ button {
     <div class="card">
         <span class="eyebrow">💎 CURRENT PLAN</span>
 
-        <h2 style="margin-top:18px">Frost Free</h2>
+        <h2 style="margin-top:18px">Frost Trial</h2>
 
-        <div class="plan-price">0 €</div>
+        <div class="plan-price">0 ₽</div><div class="feature">🎁 Бесплатный пробный период: 14 дней</div>
 
         <div class="feature">✓ Бесплатный тестовый тариф</div>
         <div class="feature">✓ Личный кабинет</div>
-        <div class="feature">✓ Срок тарифа: до 5 лет с момента активации</div>
+        <div class="feature">✓ Срок тарифа: 14 дней с момента активации</div>
         <div class="feature">✓ Лимит трафика: 30 ГБ</div>
         <div class="feature">✓ Сброс счётчика: 30-го числа (в феврале — в последний день)</div>
         <div class="feature">✓ Проверка статуса подписки</div>
@@ -848,7 +848,7 @@ async function loadProfile() {
             data.subscription_active ??
             sub.active;
 
-        setText("subPlan", sub.plan === "plus" ? "Frost Plus" : "Frost Free");
+        setText("subPlan", sub.plan === "trial" ? "Frost Trial (14 дней)" : (sub.plan === "plus" ? "Frost Plus" : "Frost Free"));
         setText("subQuota", (sub.quota_gb ?? 30) + " ГБ");
         if (data.vpn_server === "not_connected") {
             setText("subUsed", "Нет данных");
