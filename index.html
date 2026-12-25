@@ -832,6 +832,36 @@ input.field:-webkit-autofill:focus {
 
 </section>
 
+<!-- МОИ ПЛАТЕЖИ -->
+
+<section id="payments" class="page">
+    <div class="section-heading">Мои платежи</div>
+    <div class="section-desc">История операций и проверка статуса.</div>
+
+    <div class="card payment-test-banner">
+        <div class="card-title">🧪 Тестовый режим</div>
+        <p class="muted">Это демонстрационные записи. Деньги не списываются, банковские карты не используются, а статус «Оплачен (тест)» не активирует подписку и не выдаёт VPN-доступ.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-title">＋ Создать тестовый платёж</div>
+        <label class="muted" for="paymentPlanSelect">Выбери тариф</label>
+        <select id="paymentPlanSelect" class="payment-select">
+            <option value="">Загрузка тарифов...</option>
+        </select>
+        <button id="createPaymentButton" class="action" onclick="createUserTestPayment()">Создать тестовую запись</button>
+        <div id="paymentCreateStatus" class="muted" role="status" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+        <div class="payment-list-head">
+            <div class="card-title" style="margin:0">📄 История платежей</div>
+            <button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button>
+        </div>
+        <div id="userPaymentRows" class="payment-list muted" aria-live="polite">Загрузка...</div>
+    </div>
+</section>
+
 <!-- СЕРВЕРЫ -->
 
 <section id="servers" class="page">
@@ -974,6 +1004,10 @@ input.field:-webkit-autofill:focus {
         <span>💎</span>Тариф
     </button>
 
+    <button data-page="payments" onclick="go('payments')">
+        <span>💳</span>Платежи
+    </button>
+
     <button data-page="servers" onclick="go('servers')">
         <span>🌍</span>Серверы
     </button>
@@ -1033,6 +1067,11 @@ function go(page) {
     document.querySelector(
         '[data-page="' + page + '"]'
     )?.classList.add("active");
+
+    if (page === "payments") {
+        loadPaymentPlans();
+        loadUserPayments();
+    }
 
     window.scrollTo(0, 0);
 }
@@ -1170,6 +1209,133 @@ async function loadProfile() {
 
     } catch (error) {
         setStatus("⚠️ Ошибка API");
+    }
+}
+
+const paymentStatusLabels = {
+    pending: "⏳ Ожидает",
+    paid_test: "🧪 Оплачен (тест)",
+    failed: "⚠️ Ошибка",
+    cancelled: "Отменён"
+};
+
+async function userPaymentRequest(action = "list", planCode = "") {
+    if (!tg?.initData) throw new Error("Открой Mini App через Telegram.");
+    const response = await fetch(API_URL + "/webapp/payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initData: tg.initData, action, plan_code: planCode })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+    return data;
+}
+
+async function loadPaymentPlans() {
+    const select = document.getElementById("paymentPlanSelect");
+    if (!select || select.dataset.loaded === "true") return;
+    select.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Выбери тариф...";
+    select.append(placeholder);
+    try {
+        const response = await fetch(API_URL + "/webapp/plans");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+        for (const plan of (data.plans || [])) {
+            const option = document.createElement("option");
+            option.value = plan.code;
+            option.textContent = plan.title + " · " + Number(plan.price_rub).toLocaleString("ru-RU") + " ₽";
+            select.append(option);
+        }
+        select.dataset.loaded = "true";
+        if (!data.plans?.length) {
+            select.replaceChildren();
+            const empty = document.createElement("option");
+            empty.value = "";
+            empty.textContent = "Нет доступных тарифов";
+            select.append(empty);
+        }
+    } catch (error) {
+        select.replaceChildren();
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "Не удалось загрузить тарифы";
+        select.append(option);
+        document.getElementById("paymentCreateStatus").textContent = "Ошибка тарифов: " + error.message;
+    }
+}
+
+function renderUserPayments(payments) {
+    const host = document.getElementById("userPaymentRows");
+    host.replaceChildren();
+    if (!payments.length) {
+        host.textContent = "Пока нет платежей. Создай тестовую запись выше — она появится здесь.";
+        return;
+    }
+    for (const payment of payments) {
+        const card = document.createElement("article");
+        card.className = "user-payment-card";
+        const top = document.createElement("div");
+        top.className = "user-payment-top";
+        const title = document.createElement("strong");
+        title.textContent = payment.plan_title || payment.plan_code || "Тариф";
+        const status = document.createElement("span");
+        status.className = "payment-status";
+        status.textContent = paymentStatusLabels[payment.status] || payment.status;
+        top.append(title, status);
+        const reference = document.createElement("div");
+        reference.className = "payment-reference";
+        reference.textContent = payment.payment_ref;
+        const amount = document.createElement("div");
+        amount.className = "user-payment-amount";
+        amount.textContent = Number(payment.amount_rub || 0).toLocaleString("ru-RU") + " ₽";
+        const date = document.createElement("div");
+        date.className = "muted";
+        const parsed = new Date(payment.created_at);
+        date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU");
+        const note = document.createElement("div");
+        note.className = "payment-footnote";
+        note.textContent = "Тестовая запись · списания не было";
+        card.append(top, reference, amount, date, note);
+        host.append(card);
+    }
+}
+
+async function loadUserPayments() {
+    const host = document.getElementById("userPaymentRows");
+    if (!host) return;
+    host.textContent = "Загружаю историю...";
+    try {
+        const data = await userPaymentRequest("list");
+        renderUserPayments(data.payments || []);
+    } catch (error) {
+        host.textContent = "Не удалось загрузить платежи: " + error.message;
+    }
+}
+
+async function createUserTestPayment() {
+    const select = document.getElementById("paymentPlanSelect");
+    const button = document.getElementById("createPaymentButton");
+    const status = document.getElementById("paymentCreateStatus");
+    const planCode = select.value;
+    if (!planCode) {
+        status.textContent = "Сначала выбери тариф.";
+        return;
+    }
+    button.disabled = true;
+    button.textContent = "Создаю запись...";
+    status.textContent = "";
+    try {
+        const data = await userPaymentRequest("create", planCode);
+        status.textContent = "Создана тестовая запись " + data.payment_ref + ". Деньги не списывались.";
+        await loadUserPayments();
+    } catch (error) {
+        status.textContent = "Не удалось создать запись: " + error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Создать тестовую запись";
     }
 }
 
@@ -1522,6 +1688,21 @@ body{
 .field{border-radius:13px;background:#071729;border-color:#365a77;padding:12px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #8be6ff;outline-offset:2px}
 @media(min-width:520px){.app{padding-left:20px;padding-right:20px}.nav{left:50%;right:auto;width:min(620px,100%);transform:translateX(-50%);border-left:1px solid var(--border);border-right:1px solid var(--border);border-radius:18px 18px 0 0}}
+.payment-test-banner{border-color:#4c91ba;background:linear-gradient(145deg,#123b58,#0b2035)}
+.payment-select{width:100%;height:50px;margin-top:8px;padding:0 13px;border-radius:13px;border:1px solid #365a77;background:#071729;color:#effaff;font:600 14px inherit}
+.payment-list-head,.user-payment-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.payment-refresh{border:1px solid #426b88;background:#15334d;color:#bceeff;border-radius:11px;padding:9px 12px;font-weight:700}
+.payment-list{display:grid;gap:11px;margin-top:14px}
+.user-payment-card{padding:14px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(145deg,#102b45,#0a1a2c);min-width:0}
+.user-payment-top{align-items:flex-start}
+.user-payment-top strong{font-size:14px}
+.payment-status{font-size:11px;color:#a9eaff;text-align:right}
+.payment-reference{font-size:11px;color:#83b4d2;overflow-wrap:anywhere;margin-top:9px;letter-spacing:.5px}
+.user-payment-amount{font-size:24px;font-weight:900;color:var(--ice);margin:7px 0}
+.payment-footnote{font-size:11px;color:#91a9c2;margin-top:8px}
+#createPaymentButton:disabled{opacity:.55;cursor:wait}
+@media(max-width:370px){.payment-status{font-size:10px}}
+
 @media(max-width:370px){.nav button{font-size:8px}.nav button span{font-size:18px}.header-badge{font-size:9px;padding:7px 8px}}
 </style>
 <button id="v5open" type="button">🛟 Поддержка</button>
