@@ -613,7 +613,7 @@ button {
     <div class="card">
         <div class="card-title">❄️ Доступные тарифы</div>
         <div id="publicPlans" class="muted">Загрузка тарифов...</div>
-        <p class="muted">Оплата пока не подключена. Выбор тарифа не списывает деньги и не активирует платную подписку.</p>
+        <p class="muted">Только тестовая активация: деньги не списываются, реальный VPN-доступ не выдаётся.</p>
     </div>
 
     <div class="card">
@@ -930,7 +930,7 @@ async function loadProfile() {
             data.subscription_active ??
             sub.active;
 
-        setText("subPlan", sub.plan === "trial" ? "Frost Trial (14 дней)" : (sub.plan === "plus" ? "Frost Plus" : "Frost Free"));
+        setText("subPlan", sub.plan_title || (sub.plan === "trial" ? "Frost Trial (14 дней)" : (sub.plan === "plus" ? "Frost Plus" : (sub.plan === "free" ? "Frost Free" : sub.plan))));
         setText("subQuota", (sub.quota_gb ?? 30) + " ГБ");
         if (data.vpn_server === "not_connected") {
             setText("subUsed", "Нет данных");
@@ -1062,18 +1062,60 @@ async function loadPublicPlans() {
         if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
         host.replaceChildren();
         for (const plan of (data.plans || [])) {
-            const item = document.createElement("div");
-            item.className = "info";
-            const name = document.createElement("strong");
+            const card = document.createElement("div");
+            card.style.cssText = "padding:15px;margin:12px 0;border:1px solid var(--border);border-radius:16px;background:#10243a";
+            const name = document.createElement("div");
+            name.style.cssText = "font-size:17px;font-weight:800";
             name.textContent = plan.title;
-            const details = document.createElement("span");
-            details.textContent = plan.price_rub + " ₽ · " + plan.duration_days + " дней · " + plan.quota_gb + " ГБ";
-            item.append(name, details);
-            host.append(item);
+            const price = document.createElement("div");
+            price.className = "plan-price";
+            price.style.fontSize = "25px";
+            price.textContent = plan.price_rub + " ₽";
+            const details = document.createElement("div");
+            details.className = "feature";
+            details.textContent = plan.duration_days + " дней · " + plan.quota_gb + " ГБ";
+            const note = document.createElement("div");
+            note.className = "muted";
+            note.textContent = "ТЕСТОВАЯ АКТИВАЦИЯ — деньги не списываются.";
+            const button = document.createElement("button");
+            button.className = "action";
+            button.textContent = "🧪 Активировать тестовый тариф";
+            button.addEventListener("click", () => activateTestPlan(plan.code, button));
+            card.append(name, price, details, note, button);
+            host.append(card);
         }
         if (!data.plans?.length) host.textContent = "Пока нет опубликованных тарифов.";
     } catch (error) {
         host.textContent = "Не удалось загрузить тарифы: " + error.message;
+    }
+}
+
+async function activateTestPlan(code, button) {
+    if (!tg?.initData) {
+        alert("Открой Frost VPN через Telegram.");
+        return;
+    }
+    if (!confirm("Активировать этот тариф в тестовом режиме? Оплата не производится.")) return;
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Активация...";
+    try {
+        const response = await fetch(API_URL + "/webapp/plans/test-activate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initData: tg.initData, code: code })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+        alert("Тестовый тариф " + data.plan.title + " активирован до " +
+            new Date(data.expires_at).toLocaleString("ru-RU") + ".");
+        await loadProfile();
+        loadPublicPlans();
+    } catch (error) {
+        alert("Не удалось активировать тариф: " + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
     }
 }
 
