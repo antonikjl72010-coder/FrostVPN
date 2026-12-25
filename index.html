@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>FrostVPN 5.1</title>
+<title>FrostVPN 6.0</title>
 
 <style>
 * {
@@ -711,10 +711,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROSTVPN</div>
-            <div class="brand-version">PERSONAL CABINET • 5.1</div>
+            <div class="brand-version">PERSONAL CABINET • 6.0</div>
         </div>
     </div>
-    <div class="header-badge">❄ VERSION 5.1</div>
+    <div class="header-badge">❄ VERSION 6.0</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -722,9 +722,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <section id="home" class="page active">
 
     <div class="hero">
-        <span class="eyebrow">❄ WELCOME TO FROST</span>
-        <h1>Твой цифровой<br>комфорт.</h1>
-        <p>Управляй подпиской, профилем и настройками FrostVPN в одном месте.</p>
+        <span class="eyebrow">❄ FROSTVPN • VERSION 6.0</span>
+        <h1>Твой кабинет.<br><span class="v6-gradient-text">Новый уровень.</span></h1>
+        <p>Тарифы, профиль, тестовые заказы и поддержка — в одном ледяном интерфейсе.</p>
+        <div class="v6-hero-pills"><span>💎 9 тарифов</span><span>🧊 Frost Custom</span><span>📱 Telegram Mini App</span></div>
     </div>
 
     <div class="card">
@@ -829,70 +830,29 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <div class="section-heading">Подписка</div>
     <div class="section-desc">Твой тариф FrostVPN.</div>
 
-    <div class="card">
-        <span class="eyebrow">💎 CURRENT PLAN</span>
-
-        <h2 style="margin-top:18px">Frost Trial</h2>
-
-        <div class="plan-price">0 ₽</div><div class="feature">🎁 Бесплатный пробный период: 14 дней</div>
-
-        <div class="feature">✓ Бесплатный тестовый тариф</div>
-        <div class="feature">✓ Личный кабинет</div>
-        <div class="feature">✓ Срок тарифа: 14 дней с момента активации</div>
-        <div class="feature">✓ Лимит трафика: 30 ГБ</div>
-        <div class="feature">✓ Сброс счётчика: 30-го числа (в феврале — в последний день)</div>
-        <div class="feature">✓ Проверка статуса подписки</div>
-        <div class="feature">○ VPN-сервер пока не подключён</div>
-
-        <div class="line"></div>
-
-        <div class="info">
-            <span>Статус подписки</span>
-            <strong id="subStatus">Проверка...</strong>
+    <div class="card v6-current-card">
+        <div class="v6-card-topline"><span class="eyebrow">💎 ТВОЙ ТЕКУЩИЙ СТАТУС</span><span class="v6-status-chip">DEMO MODE</span></div>
+        <h2 class="v6-current-title" id="subPlan">Нет активного тарифа</h2>
+        <p class="muted v6-current-copy">Здесь появится информация о тестовом тарифе, если он будет активирован.</p>
+        <div class="v6-status-grid">
+            <div><small>Статус</small><strong id="subStatus">Проверка...</strong></div>
+            <div><small>Действует до</small><strong id="subExpiry">—</strong></div>
+            <div><small>Лимит</small><strong id="subQuota">—</strong></div>
+            <div><small>Использовано</small><strong id="subUsed">Нет данных</strong></div>
+            <div><small>Осталось</small><strong id="subRemaining">Нет данных</strong></div>
+            <div><small>Сброс трафика</small><strong id="subReset">Нет данных</strong></div>
         </div>
-        <div class="info">
-            <span>Тариф</span>
-            <strong id="subPlan">—</strong>
-        </div>
-        <div class="info">
-            <span>Действует до</span>
-            <strong id="subExpiry">После активации</strong>
-        </div>
-        <div class="info">
-            <span>Лимит трафика</span>
-            <strong id="subQuota">30 ГБ</strong>
-        </div>
-        <div class="info">
-            <span>Использовано</span>
-            <strong id="subUsed">0 ГБ</strong>
-        </div>
-        <div class="info">
-            <span>Осталось</span>
-            <strong id="subRemaining">Нет данных</strong>
-        </div>
-        <div class="info">
-            <span>Сброс трафика</span>
-            <strong id="subReset">30-го числа</strong>
-        </div>
-
-        <button class="action" onclick="loadProfile()">
-            🔄 Проверить подписку
-        </button>
-
-        <p class="muted">
-            Это тестовая подписка. Реальное VPN-подключение станет доступно после запуска сервера.
-        </p>
+        <div class="v6-callout"><span>ⓘ</span><p>VPN-сервер ещё не подключён. Поэтому реальное подключение и статистика трафика пока недоступны.</p></div>
+        <button class="action" onclick="loadProfile()">↻ Обновить статус</button>
     </div>
-
     <div class="card">
-        <div class="card-title">❄️ Доступные тарифы</div>
-        <div id="publicPlans" class="muted">Загрузка тарифов...</div>
-        <p class="muted">Только тестовая активация: деньги не списываются, реальный VPN-доступ не выдаётся.</p>
+        <div class="v6-section-title"><span>❄️</span><div><strong>Каталог FrostVPN</strong><small>9 готовых тарифов · цены и параметры V6.0</small></div></div>
+        <div id="publicPlans" class="v6-plan-grid"><div class="muted">Загрузка каталога...</div></div>
+        <p class="muted v6-footnote">🧪 Любая активация здесь только тестовая: деньги не списываются, VPN-доступ не выдаётся.</p>
     </div>
-
     <div class="card">
         <div class="card-title">🧊 Конструктор Frost CUSTOM</div>
-        <p class="muted">Собери тариф под себя. Цена рассчитывается по формуле 0,10 ₽ × ГБ × дни.</p>
+        <p class="muted">Настрой объём от 5 до 1000 ГБ и срок от 7 до 365 дней. Формула: 0,10 ₽ × ГБ × дни. Например, 50 ГБ на 30 дней — 150 ₽.</p>
         <div class="custom-slider-block">
             <div class="custom-slider-heading">
                 <label for="customQuota">❄️ Объём трафика</label>
@@ -909,9 +869,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
             <input id="customDuration" class="custom-range" type="range" min="7" max="365" step="1" value="30" oninput="updateCustomPrice()">
             <div class="custom-slider-scale"><span>7 дней</span><span>365 дней</span></div>
         </div>
-        <div class="feature">Итоговая расчётная стоимость: <strong id="customPrice">150,00 ₽</strong></div>
+        <div class="feature">Расчётная стоимость (не списывается): <strong id="customPrice">150,00 ₽</strong></div>
         <p class="muted">🧪 Только тестовая активация. Деньги не списываются, VPN-доступ не выдаётся.</p>
-        <button id="customActivateButton" class="action" onclick="activateCustomPlan()">🧪 Создать тестовый CUSTOM</button>
+        <button id="customActivateButton" class="action" onclick="activateCustomPlan()">🧪 Создать тестовую запись CUSTOM</button>
         <div id="customPlanStatus" class="muted" role="status"></div>
     </div>
 
@@ -942,10 +902,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <section id="payments" class="page">
  <div class="payment-hero">
   <div class="payment-hero-top"><span class="payment-hero-icon">❄</span><span class="payment-demo-tag">TEST MODE</span></div>
-  <div class="payment-kicker">FROSTVPN CHECKOUT</div>
-  <h1>Продли свой<br><span>доступ к свободе.</span></h1>
-  <p>Выбери подходящий тариф и способ оплаты. Здесь будет проходить оформление подписки.</p>
-  <div class="payment-hero-foot"><span>🔒 Защищённое оформление</span><span>•</span><span>Тестовый режим</span></div>
+  <div class="payment-kicker">FROSTVPN • ДЕМО-ОФОРМЛЕНИЕ</div>
+  <h1>Посмотри<br><span>как будет работать оплата.</span></h1>
+  <p>Это интерактивный макет будущего оформления. Сейчас реальные платежи отключены.</p>
+  <div class="payment-hero-foot"><span>🧪 Только демонстрация</span><span>•</span><span>Тестовый режим</span></div>
  </div>
  <div class="payment-step-heading"><span class="payment-step-number">01</span><div><strong>Твой тариф</strong><small>Выбери план FrostVPN</small></div></div>
  <div class="payment-plan-panel">
@@ -955,11 +915,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  </div>
  <div class="payment-step-heading"><span class="payment-step-number">02</span><div><strong>Способ оплаты</strong><small>Выбери удобный вариант</small></div></div>
  <div class="payment-method-grid">
-  <button type="button" class="payment-method-card selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>Система быстрых платежей</strong><small>СБП · QR-код</small></span><span class="payment-method-radio"></span></button>
+  <button type="button" class="payment-method-card selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>СБП · макет</strong><small>Без перевода денег</small></span><span class="payment-method-radio"></span></button>
   <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Банковская карта</strong><small>Карта любого поддерживаемого банка</small></span><span class="payment-method-radio"></span></button>
  </div>
  <div class="payment-demo-notice"><span>ⓘ</span><p><strong>Сейчас включён демонстрационный режим.</strong><br>Реальные деньги не списываются. QR-код и реквизиты не создаются. Тестовая запись не активирует подписку.</p></div>
- <button id="createPaymentButton" class="payment-submit" onclick="createUserTestPayment()"><span>Перейти к оформлению</span><span>→</span></button>
+ <button id="createPaymentButton" class="payment-submit" onclick="createUserTestPayment()"><span>Создать демо-заказ</span><span>→</span></button>
  <div id="paymentCreateStatus" class="payment-create-status" role="status"></div>
  <div class="payment-history-heading"><div><div class="payment-history-kicker">ACCOUNT ACTIVITY</div><h2>История платежей</h2></div><button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button></div>
  <div id="userPaymentRows" class="payment-list muted" aria-live="polite">Загрузка...</div>
@@ -971,7 +931,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  <div class="demo-order-box"><span>Номер заказа</span><strong id="demoCheckoutRef">—</strong><span>Сумма заказа</span><strong id="demoCheckoutAmount" class="demo-checkout-amount">—</strong><span>Способ оплаты</span><strong id="demoCheckoutMethod">СБП</strong></div>
  <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Здесь появится QR-код СБП</strong><p>В реальном режиме QR-код или платёжную страницу предоставит банк либо платёжный провайдер.</p></div>
  <div id="demoCheckoutSuccess" class="demo-checkout-success" hidden><div class="demo-success-icon">✓</div><strong>Предпросмотр подтверждения</strong><p>Оплата не происходила. Статус заказа не изменён, подписка не активирована.</p><label for="demoReviewText">Оставить отзыв (необязательно)</label><textarea id="demoReviewText" maxlength="500" placeholder="Поделись впечатлениями о FrostVPN..."></textarea><button class="action secondary" type="button" onclick="submitDemoReview()">Отправить отзыв в демо</button><div id="demoReviewStatus" class="muted" role="status"></div></div>
- <button id="demoCheckoutNext" class="action" type="button" onclick="showDemoPaymentConfirmation()">Посмотреть экран подтверждения</button><button class="action secondary" type="button" onclick="closeDemoCheckout()">Закрыть</button>
+ <button id="demoCheckoutNext" class="action" type="button" onclick="showDemoPaymentConfirmation()">Показать демо-подтверждение</button><button class="action secondary" type="button" onclick="closeDemoCheckout()">Закрыть</button>
 </div></div>
 <!-- СЕРВЕРЫ -->
 
@@ -1062,39 +1022,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <!-- ПОМОЩЬ -->
 
 <section id="support" class="page">
-
-    <div class="section-heading">Поддержка</div>
-    <div class="section-desc">Помощь и информация о приложении.</div>
-
+    <div class="section-heading">Центр поддержки</div>
+    <div class="section-desc">Создай обращение и следи за ответами команды FrostVPN.</div>
     <div class="card">
-        <div class="card-title">🛟 Нужна помощь?</div>
-
-        <p class="muted">
-            Если возникла проблема, сообщи администратору FrostVPN через Telegram-бота.
-        </p>
-
-        <div class="line"></div>
-
-        <div class="info">
-            <span>Приложение</span>
-            <strong>FrostVPN</strong>
-        </div>
-
-        <div class="info">
-            <span>Версия</span>
-            <strong>5.1</strong>
-        </div>
-
-        <div class="info">
-            <span>API</span>
-            <strong id="supportApi">Проверка...</strong>
-        </div>
-
-        <button class="action" onclick="refreshAll()">
-            🔄 Проверить систему
-        </button>
+        <div class="card-title">🛟 Новое обращение</div>
+        <p class="muted">Опиши вопрос или проблему. Не отправляй пароли, коды входа и данные банковских карт.</p>
+        <textarea id="v5message" maxlength="1500" placeholder="Напиши сообщение (минимум 5 символов)" aria-label="Сообщение в поддержку"></textarea>
+        <button id="v5send" class="action" type="button">Отправить обращение</button>
+        <p id="v5result" class="muted" role="status" aria-live="polite"></p>
     </div>
-
+    <div class="card">
+        <div class="payment-list-head"><div class="card-title">📬 Мои обращения</div><button class="payment-refresh" type="button" onclick="loadTickets()">Обновить</button></div>
+        <div id="v5tickets" class="v6-ticket-list">Загрузка обращений...</div>
+    </div>
+    <div class="card">
+        <div class="card-title">📡 Состояние FrostVPN</div>
+        <div class="info"><span>Версия приложения</span><strong>6.0</strong></div>
+        <div class="info"><span>API</span><strong id="supportApi">Проверка...</strong></div>
+        <div class="info"><span>VPN-сервер</span><strong>Не подключён</strong></div>
+        <button class="action secondary" onclick="refreshAll()">Проверить систему</button>
+    </div>
 </section>
 
 </div>
@@ -1179,6 +1126,7 @@ function go(page) {
         loadPaymentPlans();
         loadUserPayments();
     }
+    if (page === "support") loadTickets();
 
     window.scrollTo(0, 0);
 }
@@ -1276,14 +1224,14 @@ async function loadProfile() {
             data.subscription_active ??
             sub.active;
 
-        setText("subPlan", sub.plan_title || (sub.plan === "trial" ? "Frost Trial (14 дней)" : (sub.plan === "plus" ? "Frost Plus" : (sub.plan === "free" ? "Frost Free" : sub.plan))));
-        setText("subQuota", (sub.quota_gb ?? 30) + " ГБ");
+        setText("subPlan", sub.plan_title || (sub.plan ? sub.plan : "Нет активного тарифа"));
+        setText("subQuota", sub.quota_gb != null ? (sub.quota_gb >= 1024 ? (sub.quota_gb / 1024).toLocaleString("ru-RU") + " ТБ" : sub.quota_gb + " ГБ") : "—");
         if (data.vpn_server === "not_connected") {
             setText("subUsed", "Нет данных");
             setText("subRemaining", "Нет данных");
         } else {
-            setText("subUsed", (sub.used_gb ?? 0) + " ГБ");
-            setText("subRemaining", (sub.remaining_gb ?? 30) + " ГБ");
+            setText("subUsed", sub.used_gb != null ? sub.used_gb + " ГБ" : "Нет данных");
+            setText("subRemaining", sub.remaining_gb != null ? sub.remaining_gb + " ГБ" : "Нет данных");
         }
         setText(
             "subReset",
@@ -1461,7 +1409,7 @@ function updateDemoCheckoutSummary() {
 }
 function openDemoCheckout(payment) {
  setText("demoCheckoutTitle", "Заказ создан");
- setText("demoCheckoutDescription", "Предпросмотр будущей защищённой оплаты FrostVPN.");
+ setText("demoCheckoutDescription", "Демонстрация экрана заказа. Платёж не выполняется.");
  setText("demoCheckoutRef", payment.payment_ref || "DEMO-ORDER");
  setText("demoCheckoutAmount", Number(payment.amount_rub || 0).toLocaleString("ru-RU") + " ₽");
  setText("demoCheckoutMethod", selectedDemoPaymentMethod === "sbp" ? "СБП" : "Банковская карта");
@@ -1477,7 +1425,7 @@ function showDemoPaymentConfirmation() {
  document.getElementById("demoCheckoutSuccess").hidden = false;
  document.getElementById("demoCheckoutNext").hidden = true;
  setText("demoCheckoutTitle", "Подтверждение");
- setText("demoCheckoutDescription", "Пример финального экрана после ответа платёжного провайдера.");
+ setText("demoCheckoutDescription", "Пример экрана подтверждения. Ответа платёжного провайдера нет.");
 }
 function closeDemoCheckout() { document.getElementById("demoCheckoutModal").hidden = true; loadUserPayments(); }
 function submitDemoReview() {
@@ -1570,38 +1518,30 @@ async function saveNotificationPreferences() {
 async function loadPublicPlans() {
     const host = document.getElementById("publicPlans");
     if (!host) return;
+    host.textContent = "Загружаю каталог...";
     try {
         const response = await fetch(API_URL + "/webapp/plans");
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
         host.replaceChildren();
-        for (const plan of (data.plans || [])) {
-            const card = document.createElement("div");
-            card.style.cssText = "padding:15px;margin:12px 0;border:1px solid var(--border);border-radius:16px;background:#10243a";
-            const name = document.createElement("div");
-            name.style.cssText = "font-size:17px;font-weight:800";
-            name.textContent = plan.title;
-            const price = document.createElement("div");
-            price.className = "plan-price";
-            price.style.fontSize = "25px";
-            price.textContent = plan.price_rub + " ₽";
-            const details = document.createElement("div");
-            details.className = "feature";
-            details.textContent = plan.duration_days + " дней · " + plan.quota_gb + " ГБ";
-            const note = document.createElement("div");
-            note.className = "muted";
-            note.textContent = "ТЕСТОВАЯ АКТИВАЦИЯ — деньги не списываются.";
-            const button = document.createElement("button");
-            button.className = "action";
-            button.textContent = "🧪 Активировать тестовый тариф";
-            button.addEventListener("click", () => activateTestPlan(plan.code, button));
-            card.append(name, price, details, note, button);
-            host.append(card);
+        const plans = data.plans || [];
+        for (const plan of plans) {
+            const card = document.createElement("article"); card.className = "v6-plan-card";
+            const top = document.createElement("div"); top.className = "v6-plan-card-top";
+            const name = document.createElement("strong"); name.textContent = plan.title;
+            const badge = document.createElement("span"); badge.textContent = plan.code === "frost_max" ? "MAX" : (plan.code.includes("ultra") ? "ULTRA" : "FROST");
+            top.append(name,badge);
+            const price = document.createElement("div"); price.className = "v6-plan-price"; price.textContent = Number(plan.price_rub).toLocaleString("ru-RU") + " ₽";
+            const details = document.createElement("div"); details.className = "v6-plan-details";
+            const quota = Number(plan.quota_gb) >= 1024 ? (Number(plan.quota_gb)/1024).toLocaleString("ru-RU") + " ТБ" : plan.quota_gb + " ГБ";
+            details.textContent = quota + " трафика · " + plan.duration_days + " дней";
+            const button = document.createElement("button"); button.className = "action"; button.textContent = "Создать тестовую запись";
+            button.addEventListener("click",()=>activateTestPlan(plan.code,button));
+            const note = document.createElement("small"); note.className = "v6-plan-note"; note.textContent = "DEMO · без оплаты и VPN-доступа";
+            card.append(top,price,details,button,note); host.append(card);
         }
-        if (!data.plans?.length) host.textContent = "Пока нет опубликованных тарифов.";
-    } catch (error) {
-        host.textContent = "Не удалось загрузить тарифы: " + error.message;
-    }
+        if (!plans.length) host.textContent = "Пока нет опубликованных тарифов.";
+    } catch (error) { host.textContent = "Не удалось загрузить каталог: " + error.message; }
 }
 
 function updateCustomPrice() {
@@ -1784,19 +1724,13 @@ checkAdminEntry();
 
 
 <style>
-#v5support{position:fixed;inset:0;z-index:10000;background:#06131dbb;display:none;align-items:center;justify-content:center;padding:16px}
-#v5support .panel{width:min(440px,100%);background:#10263a;color:#f0f8ff;border:1px solid #47728a;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0008}
-#v5support textarea{width:100%;min-height:110px;border:1px solid #52758b;border-radius:12px;background:#081827;color:white;padding:12px;font:inherit;resize:vertical}
-#v5support button,#v5open{border:0;border-radius:12px;padding:12px 16px;font:inherit;cursor:pointer;background:#79d9ff;color:#092033;font-weight:700}
-#v5open{position:fixed;right:14px;bottom:95px;z-index:50;box-shadow:0 5px 20px #0006}
-#v5online{font-size:11px;color:#8ce5b5;margin:5px 0}
 #v5tickets{max-height:38vh;overflow:auto;margin:14px 0;display:grid;gap:10px}
 #v5tickets .ticket{background:#0a1c2b;border:1px solid #34566d;border-radius:12px;padding:12px}
 #v5tickets .ticket p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
 #v5tickets .ticket textarea{min-height:65px;margin-top:8px}
 #v5tickets .ticket button{margin-top:7px;padding:8px 12px;font-size:13px}
 
-/* FrostVPN 5.1 — refreshed mobile interface */
+/* FrostVPN 6.0 — refreshed mobile interface */
 :root{
  --bg:#050d19;--card:#0d1d30;--card2:#122943;--ice:#9beaff;
  --blue:#42baff;--text:#f2f9ff;--muted:#91a9c2;
@@ -1920,35 +1854,58 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
 @media(max-width:370px){.nav button{font-size:8px}.nav button span{font-size:18px}.header-badge{font-size:9px;padding:7px 8px}}
 </style>
-<div id="v5support" role="dialog" aria-modal="true" aria-label="Поддержка"><div class="panel">
-<h2>🛟 Поддержка FrostVPN</h2><p>Опиши проблему. Ответ придёт в личные сообщения бота.</p>
-<textarea id="v5message" maxlength="1500" placeholder="Твоё сообщение (от 5 символов)"></textarea>
-<p id="v5result" role="status"></p><h3>Мои обращения</h3><div id="v5tickets">Загрузка обращений…</div><div style="display:flex;gap:8px"><button id="v5send">Отправить</button><button id="v5close">Закрыть</button></div>
-</div></div>
+
 <script>
 (function(){
-const modal=document.getElementById('v5support'), msg=document.getElementById('v5message'), result=document.getElementById('v5result'), send=document.getElementById('v5send');
-
-document.getElementById('v5close').onclick=()=>{modal.style.display='none'};
-send.onclick=async()=>{
-if(!tg?.initData){result.textContent='Открой приложение в Telegram.';return}
-if(msg.value.trim().length<5){result.textContent='Напиши минимум 5 символов.';return}
-send.disabled=true;result.textContent='Отправляем…';
-try{const r=await fetch(API_URL+'/webapp/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,message:msg.value.trim()})});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');result.textContent='Заявка #'+d.ticket+' отправлена.';msg.value=''}catch(e){result.textContent='Не удалось отправить: '+e.message}finally{send.disabled=false}
+const msg=document.getElementById("v5message"), result=document.getElementById("v5result"), send=document.getElementById("v5send");
+if(send) send.addEventListener("click",async()=>{
+ if(!tg?.initData){result.textContent="Открой приложение в Telegram.";return;}
+ if(msg.value.trim().length<5){result.textContent="Напиши минимум 5 символов.";return;}
+ send.disabled=true;send.textContent="Отправляем...";result.textContent="";
+ try{const r=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,message:msg.value.trim()})});const d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка");result.textContent="Обращение #"+d.ticket+" отправлено.";msg.value="";await loadTickets();}
+ catch(e){result.textContent="Не удалось отправить: "+e.message;}
+ finally{send.disabled=false;send.textContent="Отправить обращение";}
+});
+window.loadTickets=async function(){
+ const box=document.getElementById("v5tickets");if(!box)return;
+ if(!tg?.initData){box.textContent="Открой приложение в Telegram.";return;}box.textContent="Загружаю обращения...";
+ try{
+  const r=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"list"})});const d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка");box.replaceChildren();
+  if(!d.tickets?.length){box.textContent="Пока нет обращений.";return;}
+  for(const t of d.tickets){
+   const card=document.createElement("article");card.className="v6-ticket-card";
+   const title=document.createElement("strong");title.textContent="Обращение #"+t.id+" · "+(t.status==="closed"?"Закрыто":t.status==="waiting_user"?"Ожидает вас":t.status==="in_progress"?"В работе":"Новое");
+   const original=document.createElement("p");original.textContent=t.message;card.append(title,original);
+   if(t.reply){const answer=document.createElement("p");answer.className="v6-ticket-reply";answer.textContent="Ответ поддержки: "+t.reply;card.append(answer);}
+   if(t.status!=="closed"){
+    const area=document.createElement("textarea");area.maxLength=1500;area.placeholder="Ответить в этом обращении...";
+    const btn=document.createElement("button");btn.className="action secondary";btn.textContent="Отправить ответ";
+    btn.addEventListener("click",async()=>{const message=area.value.trim();if(!message)return;btn.disabled=true;btn.textContent="Отправляем...";try{const rr=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"reply",ticket:t.id,message})});const dd=await rr.json();if(!rr.ok)throw Error(dd.error||"Ошибка");await loadTickets();}catch(e){btn.disabled=false;btn.textContent="Отправить ответ";alert("Не удалось отправить: "+e.message);}});
+    card.append(area,btn);
+   }
+   box.append(card);
+  }
+ }catch(e){box.textContent="Не удалось загрузить обращения: "+e.message;}
 };
-async function loadTickets(){
-const box=document.getElementById("v5tickets");if(!tg?.initData){box.textContent="Открой приложение в Telegram.";return}
-try{const r=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"list"})});const d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка");box.replaceChildren();
-if(!d.tickets.length){box.textContent="Пока нет обращений.";return}
-for(const t of d.tickets){const card=document.createElement("div");card.className="ticket";const title=document.createElement("strong");title.textContent="❄️ Тикет #"+t.id+" · "+(t.status==="closed"?"⚫ Закрыт":t.status==="waiting_user"?"🟡 Ожидает вас":t.status==="in_progress"?"🔵 В работе":"🟠 Новый");const original=document.createElement("p");original.textContent=t.message;card.append(title,original);
-if(t.reply){const answer=document.createElement("p");answer.textContent="🛟 Ответ поддержки: "+t.reply;card.append(answer)}
-if(t.status!=="closed"){const area=document.createElement("textarea");area.maxLength=1500;area.placeholder="Ваш ответ администратору…";const btn=document.createElement("button");btn.textContent="Ответить в тикете";btn.onclick=async()=>{const message=area.value.trim();if(!message)return;btn.disabled=true;btn.textContent="Отправляем…";try{const rr=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"reply",ticket:t.id,message})});const dd=await rr.json();if(!rr.ok)throw Error(dd.error||"Ошибка");area.value="";btn.textContent="✓ Отправлено";const note=document.createElement("p");note.textContent="👤 Ваш ответ отправлен администраторам.";card.append(note)}catch(e){btn.disabled=false;btn.textContent="Ответить в тикете";alert("Не удалось отправить: "+e.message)}};card.append(area,btn)}
-box.append(card)}
-}catch(e){box.textContent="Не удалось загрузить: "+e.message}}
-
-async function presence(){if(!tg?.initData||document.hidden)return;try{const r=await fetch(API_URL+'/webapp/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});if(!r.ok)return;const d=await r.json();let el=document.getElementById('v5online');if(!el){el=document.createElement('div');el.id='v5online';const header=document.querySelector('.header');if(header)header.insertAdjacentElement('afterend',el)}el.textContent='● В приложении: '+d.online+' (за 90 сек.)'}catch(e){}}
-presence();setInterval(presence,30000);
 })();
 </script>
+<style>
+/* FrostVPN V6.0 design system */
+:root{--bg:#050d19;--card:#0d1d30;--card2:#122943;--ice:#a6edff;--blue:#43baff;--text:#f2f9ff;--muted:#91a9c2;--border:rgba(139,211,255,.19);color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:18px}body{min-height:100dvh;background:radial-gradient(ellipse at 12% -5%,rgba(31,119,178,.32),transparent 38%),radial-gradient(ellipse at 100% 30%,rgba(35,83,145,.2),transparent 36%),#050d19}
+.app{max-width:660px;padding:12px 16px calc(118px + env(safe-area-inset-bottom))}.header{position:relative;z-index:2;padding:10px 3px 20px}.hero{position:relative;overflow:hidden}.hero:after{content:"❄";position:absolute;right:5px;bottom:-48px;font-size:150px;line-height:1;color:#d4f5ff;opacity:.06;pointer-events:none}
+.v6-gradient-text{background:linear-gradient(90deg,#d9f8ff,#7bd9ff 60%,#a4baff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v6-hero-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;position:relative;z-index:1}.v6-hero-pills span,.v6-status-chip{border:1px solid #8ce5ff36;background:#0a2b45a8;color:#c5f2ff;border-radius:30px;padding:7px 10px;font-size:10px;font-weight:800}
+.v6-current-card{background:radial-gradient(circle at 100% 0%,#1d527344,transparent 35%),linear-gradient(145deg,#102b45,#091a2c)}.v6-card-topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.v6-current-title{font-size:24px;letter-spacing:-.5px;margin:17px 0 5px}.v6-current-copy{line-height:1.55}
+.v6-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:17px 0}.v6-status-grid>div{min-width:0;padding:12px;border:1px solid #8bdcff20;border-radius:14px;background:#071a2b99}.v6-status-grid small,.v6-status-grid strong{display:block}.v6-status-grid small{font-size:10px;color:#8faec5;margin-bottom:6px}.v6-status-grid strong{font-size:12px;overflow-wrap:anywhere;line-height:1.4}
+.v6-callout{display:flex;gap:10px;padding:12px;border:1px solid #d6b66b35;border-radius:14px;background:#59451d25;margin:14px 0}.v6-callout>span{color:#ffdc91;font-weight:900}.v6-callout p{margin:0;color:#d6c69e;font-size:11px;line-height:1.55}
+.v6-section-title{display:flex;align-items:center;gap:11px;margin-bottom:14px}.v6-section-title>span{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:#164263;font-size:21px}.v6-section-title strong,.v6-section-title small{display:block}.v6-section-title strong{font-size:15px}.v6-section-title small{font-size:10px;color:var(--muted);margin-top:4px}
+.v6-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v6-plan-card{display:flex;flex-direction:column;min-width:0;padding:13px;border:1px solid #78cfff26;border-radius:17px;background:linear-gradient(145deg,#122e49,#0a1a2c);box-shadow:inset 0 1px #ffffff08}.v6-plan-card-top{display:flex;align-items:center;justify-content:space-between;gap:5px}.v6-plan-card-top strong{font-size:13px;overflow-wrap:anywhere}.v6-plan-card-top span{font-size:8px;font-weight:900;letter-spacing:.8px;color:#a6eaff;border:1px solid #6ccfff38;border-radius:20px;padding:4px 6px}.v6-plan-price{font-size:24px;font-weight:950;letter-spacing:-.7px;color:#a8edff;margin:12px 0 4px}.v6-plan-details{font-size:10px;color:#a8bfd1;min-height:28px;line-height:1.5;margin-bottom:11px}.v6-plan-card .action{margin-top:auto;min-height:40px;padding:8px;font-size:10px}.v6-plan-note{font-size:8px;color:#8ba8bf;text-align:center;margin-top:8px;line-height:1.4}.v6-footnote{font-size:10px;line-height:1.55;margin:13px 2px 2px}
+#customQuota,#customDuration{width:100%;accent-color:#63d5ff}#v5message,#v5tickets textarea{width:100%;min-height:105px;resize:vertical;padding:13px;border:1px solid #365a77;border-radius:14px;background:#071729;color:#effaff;font:inherit;margin:8px 0 12px}
+.v6-ticket-list{display:grid;gap:10px;margin-top:13px}.v6-ticket-card{padding:14px;border:1px solid var(--border);border-radius:15px;background:#0a1d30}.v6-ticket-card>strong{font-size:13px}.v6-ticket-card p{font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:#b8cfe0}.v6-ticket-card .v6-ticket-reply{padding:10px;border-radius:11px;background:#143a4a;color:#c4f4e3}.v6-ticket-card .action{min-height:40px;font-size:11px}
+.nav{display:flex;justify-content:space-around;gap:2px;overflow-x:auto;scrollbar-width:none;backdrop-filter:blur(18px)}.nav::-webkit-scrollbar{display:none}.nav button{flex:1 0 0;min-width:0;white-space:nowrap}.nav button span{display:block}
+button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.55;cursor:wait}.card,.v6-plan-card,.payment-plan-panel{backdrop-filter:blur(8px)}
+@media(max-width:390px){.app{padding-left:12px;padding-right:12px}.v6-plan-grid{gap:8px}.v6-plan-card{padding:10px}.v6-plan-price{font-size:21px}.v6-plan-card-top strong{font-size:12px}.nav button{font-size:8px}.nav button span{font-size:18px}}@media(min-width:560px){.v6-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </body>
 </html>
