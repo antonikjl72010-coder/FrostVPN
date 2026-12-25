@@ -1,82 +1,29 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07111f">
-<title>Frost VPN — Admin</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><title>Frost VPN — Admin</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--card:#10233a;--line:#24415d;--ice:#83e3ff;--muted:#9bb1c7;--red:#ff8992;--green:#65e0a6}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#174c78,transparent 45%),var(--bg);color:#f0f8ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:760px;margin:auto;padding:24px 16px 60px}.brand{font-weight:900;letter-spacing:2px;color:var(--ice);font-size:20px}.sub{color:var(--muted);font-size:13px;margin:6px 0 22px}
-.card{background:linear-gradient(145deg,#152d47,#0d1b2d);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
-h1{font-size:23px;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}
-label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}input{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#081729;color:white;font:inherit}
-button{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(110deg,#168fce,#3568ce);color:white;font-weight:800;font:inherit;cursor:pointer;margin-top:12px;width:100%}
-button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#0b1c2f;border:1px solid var(--line);padding:14px;border-radius:13px}.num{font-size:25px;font-weight:900;color:var(--ice)}.caption{font-size:11px;color:var(--muted);margin-top:5px}
-.notice{color:#ffd68b;font-size:12px;line-height:1.6}.error{color:var(--red);font-size:13px;margin-top:10px}.ok{color:var(--green);font-size:13px;margin-top:10px}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #ffffff16;white-space:nowrap}th{color:var(--muted);font-weight:600}.pill{padding:4px 8px;border-radius:20px;background:#183c34;color:var(--green)}.off{background:#43232b;color:#ffabb2}
-[hidden]{display:none!important}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.grid .stat:last-child{grid-column:span 2}}
-</style>
-</head>
-<body><main>
-<div class="brand">❄ FROST VPN</div><div class="sub">Панель администратора · только тестовые данные</div>
-<section class="card">
-<h1>Вход администратора</h1>
-<p class="sub">Токен доступа должен быть настроен владельцем проекта в переменных окружения API.</p>
-<label for="token">Административный токен</label>
-<input id="token" type="password" autocomplete="off" placeholder="Вставь токен из защищённых настроек хостинга">
-<button id="login">Войти и загрузить данные</button>
-<div id="message" role="status"></div>
-<p class="notice">Не передавай токен другим людям. Он не сохраняется в браузере и отправляется только API по HTTPS.</p>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0e2034;--panel2:#122a43;--line:#24415d;--ice:#83e3ff;--muted:#9bb1c7;--green:#65e0a6;--red:#ff8992;--gold:#ffd68b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#174c78,transparent 42%),var(--bg);color:#eff8ff;font:14px system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:#153b59;color:#eaf8ff;font-weight:700}button:hover{border-color:var(--ice)}button:disabled{opacity:.5;cursor:wait}.primary{background:linear-gradient(110deg,#168fce,#3568ce);border:0}.wrap{max-width:1120px;margin:auto;padding:22px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.brand{font-size:20px;font-weight:900;letter-spacing:2px;color:var(--ice)}.muted{color:var(--muted)}.small{font-size:12px}.card{background:linear-gradient(145deg,#122b45,#0c1a2b);border:1px solid var(--line);border-radius:17px;padding:18px;margin:14px 0}.login{max-width:470px;margin:8vh auto}.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#081729;color:white;margin:8px 0 12px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.nav button.active{background:#1b6385;border-color:#65cfee}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#091a2b;border:1px solid var(--line);border-radius:13px;padding:15px}.num{font-size:27px;font-weight:900;color:var(--ice)}.caption{color:var(--muted);font-size:12px;margin-top:4px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.toolbar input{flex:1;min-width:190px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #ffffff14}th{color:var(--muted);font-size:12px;font-weight:600}.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#183c34;color:var(--green);font-size:12px}.status.off{background:#43232b;color:#ffabb2}.linkbtn{background:transparent;color:var(--ice);padding:6px 9px}.notice{color:var(--gold);font-size:12px;line-height:1.6}.msg{margin-top:10px;color:var(--red)}.ok{color:var(--green)}.detailgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detail{background:#091a2b;padding:12px;border-radius:11px;border:1px solid var(--line)}.detail b{display:block;color:var(--ice);margin-top:5px;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:600px){.wrap{padding:16px 12px 40px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.top{align-items:flex-start}.detailgrid{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<header class="top"><div><div class="brand">❄ FROST VPN</div><div class="muted small">ADMIN CONTROL CENTER · TEST MODE</div></div><button id="logout" hidden>Выйти</button></header>
+<section id="loginbox" class="card login"><h1>Вход администратора</h1><p class="muted">Используется токен из защищённых переменных окружения API.</p><label for="token" class="muted">Административный токен</label><input id="token" class="field" type="password" autocomplete="off" placeholder="FROST_ADMIN_TOKEN"><button id="login" class="primary" style="width:100%">Войти в панель</button><div id="message" class="msg" role="status"></div><p class="notice">Токен не сохраняется в браузере. Не передавай его другим людям.</p></section>
+<section id="app" hidden>
+<nav class="nav"><button data-tab="overview" class="active">Обзор</button><button data-tab="users">Пользователи</button></nav>
+<section id="overview" class="tab">
+<div class="card"><h1>Обзор проекта</h1><p class="muted">Сводка по тестовым записям Frost VPN.</p><div class="stats"><div class="stat"><div class="num" id="total">—</div><div class="caption">Всего пользователей</div></div><div class="stat"><div class="num" id="active">—</div><div class="caption">Активные тестовые записи</div></div><div class="stat"><div class="num" id="inactive">—</div><div class="caption">Неактивные записи</div></div></div><p class="notice">VPN-сервер не подключён. Подписки и лимиты здесь пока являются тестовыми данными; реальный VPN-доступ не предоставляется.</p><button id="refresh" class="primary">Обновить статистику</button></div>
 </section>
-<section id="dashboard" hidden>
-<div class="card"><h2>Общая статистика</h2><div class="grid">
-<div class="stat"><div class="num" id="total">—</div><div class="caption">Всего тестовых записей</div></div>
-<div class="stat"><div class="num" id="active">—</div><div class="caption">Активные тестовые записи</div></div>
-<div class="stat"><div class="num" id="inactive">—</div><div class="caption">Неактивные записи</div></div>
-</div><p class="notice">VPN-сервер: не подключён. Эта панель не управляет реальным VPN-доступом.</p></div>
-<div class="card"><h2>Пользователи</h2><div class="table-wrap"><table><thead><tr><th>Telegram ID</th><th>Тариф</th><th>Статус</th><th>Создана</th></tr></thead><tbody id="users"></tbody></table></div><p class="caption">Показаны последние 50 записей. Секретные токены пользователей не отображаются.</p></div>
-<button id="logout" type="button">Выйти</button>
-</section>
-</main>
+<section id="users" class="tab" hidden><div class="card"><h1>Пользователи</h1><p class="muted">Поиск по полному или частичному Telegram ID. Нажми «Открыть» для подробностей.</p><div class="toolbar"><input id="search" class="field" style="margin:0" inputmode="numeric" placeholder="Например, 123456789"><button id="searchbtn" class="primary">Найти</button><button id="clear">Сбросить</button></div><div id="usercount" class="muted small" style="margin:12px 0">Загрузка списка…</div><div class="tablewrap"><table><thead><tr><th>Telegram ID</th><th>Тариф</th><th>Статус</th><th>Начало</th><th>Срок до</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="toolbar" style="justify-content:space-between;margin-top:14px"><button id="prev">← Назад</button><span id="page" class="muted small">Страница 1</span><button id="next">Вперёд →</button></div></div>
+<div id="profile" class="card" hidden><div class="toolbar" style="justify-content:space-between"><h2>Карточка пользователя</h2><button id="closeprofile">Закрыть</button></div><div id="profiledata" class="detailgrid"></div></div></section>
+</section></main>
 <script>
-const API="https://1qg9fygzyg.apps.bot-hosting.cloud";
-const $=id=>document.getElementById(id);
-let adminToken="";
-function message(text,kind="error"){$("message").textContent=text;$("message").className=kind}
-async function api(path){
- const r=await fetch(API+path,{headers:{Authorization:"Bearer "+adminToken}});
- const data=await r.json().catch(()=>({}));
- if(!r.ok){const e=new Error(data.error||"api_error");e.status=r.status;throw e}
- return data;
-}
-function dateText(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("ru-RU")}
-async function login(){
- const value=$("token").value.trim();
- if(!value){message("Введи административный токен.");return}
- $("login").disabled=true;message("Проверяю доступ…","ok");
- adminToken=value;
- try{
-  const [s,u]=await Promise.all([api("/admin/summary"),api("/admin/users?limit=50&offset=0")]);
-  $("total").textContent=s.total_users;
-  $("active").textContent=s.active_test_subscriptions;
-  $("inactive").textContent=s.inactive_test_subscriptions;
-  $("users").replaceChildren();
-  for(const user of u.users){
-   const tr=document.createElement("tr");
-   const values=[String(user.user_id),user.plan||"free",user.active?"Тест активен":"Отключена",dateText(user.started_at)];
-   values.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===2){const span=document.createElement("span");span.className="pill"+(user.active?"":" off");span.textContent=v;td.replaceChildren(span)}tr.appendChild(td)});
-   $("users").appendChild(tr);
-  }
-  $("dashboard").hidden=false;$("token").value="";message("Доступ подтверждён.","ok");
- }catch(e){
-  adminToken="";message(e.status===503?"Администратор ещё не настроен на сервере. Сначала владелец должен добавить FROST_ADMIN_TOKEN в настройки хостинга.":e.status===401?"Токен неверный или доступ запрещён.":"Не удалось связаться с API: "+e.message);
-  $("dashboard").hidden=true;
- }finally{$("login").disabled=false}
-}
-$("login").addEventListener("click",login);
-$("token").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
-$("logout").addEventListener("click",()=>{adminToken="";$("dashboard").hidden=true;$("token").value="";message("Ты вышел из панели.","ok")});
-</script>
-</body></html>
+const API="https://1qg9fygzyg.apps.bot-hosting.cloud", $=id=>document.getElementById(id);let token="",offset=0,query="",totalRows=0;const limit=25;
+function msg(t,ok=false){$("message").textContent=t;$("message").className=ok?"msg ok":"msg"}
+async function api(path){const r=await fetch(API+path,{headers:{Authorization:"Bearer "+token}});const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||"HTTP "+r.status);e.status=r.status;throw e}return d}
+function date(v){if(!v)return"—";const d=new Date(v);return Number.isNaN(d.getTime())?"—":d.toLocaleString("ru-RU")}
+async function summary(){const s=await api("/admin/summary");$("total").textContent=s.total_users;$("active").textContent=s.active_test_subscriptions;$("inactive").textContent=s.inactive_test_subscriptions}
+async function loadUsers(){const d=await api("/admin/users?limit="+limit+"&offset="+offset+"&q="+encodeURIComponent(query));totalRows=d.total??d.users.length;$("usercount").textContent="Найдено: "+totalRows;$("rows").replaceChildren();for(const u of d.users){const tr=document.createElement("tr");const vals=[u.user_id,u.plan||"free"];vals.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});const st=document.createElement("td"),badge=document.createElement("span");badge.className="status"+(u.active?"":" off");badge.textContent=u.active?"Активна (тест)":"Неактивна";st.appendChild(badge);tr.appendChild(st);for(const v of [date(u.started_at),date(u.expires_at)]){const td=document.createElement("td");td.textContent=v;tr.appendChild(td)}const act=document.createElement("td"),b=document.createElement("button");b.className="linkbtn";b.textContent="Открыть";b.addEventListener("click",()=>showUser(u.user_id));act.appendChild(b);tr.appendChild(act);$("rows").appendChild(tr)}if(!d.users.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Пользователи не найдены";tr.appendChild(td);$("rows").appendChild(tr)}$("page").textContent="Страница "+(Math.floor(offset/limit)+1);$("prev").disabled=offset===0;$("next").disabled=offset+limit>=totalRows}
+async function showUser(id){const d=await api("/admin/users/"+encodeURIComponent(id)),u=d.user;$("profiledata").replaceChildren();const fields=[["Telegram ID",u.user_id],["Тип записи","Тестовая"],["Тариф",u.plan],["Статус",u.active?"Активна":"Неактивна"],["Создана",date(u.started_at)],["Действует до",date(u.expires_at)],["Лимит в интерфейсе",u.quota_gb+" ГБ"],["Учтено байт",u.used_bytes]];for(const [k,v] of fields){const box=document.createElement("div");box.className="detail";const label=document.createElement("span");label.className="muted small";label.textContent=k;const value=document.createElement("b");value.textContent=v??"—";box.append(label,value);$("profiledata").append(box)}$("profile").hidden=false;$("profile").scrollIntoView({behavior:"smooth",block:"start"})}
+async function login(){const v=$("token").value.trim();if(!v){msg("Введи токен.");return}$("login").disabled=true;token=v;msg("Проверяю доступ…",true);try{await summary();$("loginbox").hidden=true;$("app").hidden=false;$("logout").hidden=false;await loadUsers()}catch(e){token="";msg(e.status===503?"На сервере не настроен FROST_ADMIN_TOKEN.":e.status===401?"Токен неверный.":"Ошибка API: "+e.message)}finally{$("login").disabled=false}}
+$("login").addEventListener("click",login);$("token").addEventListener("keydown",e=>{if(e.key==="Enter")login()});$("logout").addEventListener("click",()=>{token="";$("app").hidden=true;$("logout").hidden=true;$("loginbox").hidden=false;$("token").value="";msg("Ты вышел из панели.",true)});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.hidden=x.id!==b.dataset.tab);if(b.dataset.tab==="users")loadUsers().catch(e=>alert("Ошибка загрузки: "+e.message))}));
+$("refresh").addEventListener("click",()=>summary().catch(e=>alert(e.message)));$("searchbtn").addEventListener("click",()=>{query=$("search").value.trim();offset=0;loadUsers().catch(e=>alert(e.message))});$("search").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchbtn").click()});$("clear").addEventListener("click",()=>{$("search").value="";query="";offset=0;loadUsers().catch(e=>alert(e.message))});$("prev").addEventListener("click",()=>{offset=Math.max(0,offset-limit);loadUsers().catch(e=>alert(e.message))});$("next").addEventListener("click",()=>{offset+=limit;loadUsers().catch(e=>alert(e.message))});$("closeprofile").addEventListener("click",()=>$("profile").hidden=true);
+</script></body></html>
