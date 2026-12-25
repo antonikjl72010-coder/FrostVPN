@@ -617,6 +617,19 @@ button {
     </div>
 
     <div class="card">
+        <div class="card-title">🧊 Конструктор Frost CUSTOM</div>
+        <p class="muted">Собери тариф под себя. Цена рассчитывается по формуле 0,10 ₽ × ГБ × дни.</p>
+        <label class="muted" for="customQuota">Объём трафика (5–1000 ГБ)</label>
+        <input id="customQuota" class="field" type="number" min="5" max="1000" step="1" value="50" inputmode="numeric" oninput="updateCustomPrice()">
+        <label class="muted" for="customDuration">Срок действия (7–365 дней)</label>
+        <input id="customDuration" class="field" type="number" min="7" max="365" step="1" value="30" inputmode="numeric" oninput="updateCustomPrice()">
+        <div class="feature">Итоговая расчётная стоимость: <strong id="customPrice">150,00 ₽</strong></div>
+        <p class="muted">🧪 Только тестовая активация. Деньги не списываются, VPN-доступ не выдаётся.</p>
+        <button id="customActivateButton" class="action" onclick="activateCustomPlan()">🧪 Создать тестовый CUSTOM</button>
+        <div id="customPlanStatus" class="muted" role="status"></div>
+    </div>
+
+    <div class="card">
         <div class="card-title">🎟️ Активировать промокод</div>
         <input id="promoRedeemCode" class="field" placeholder="Введи промокод" autocomplete="off">
         <button class="action" onclick="redeemPromo()">Активировать</button>
@@ -1087,6 +1100,67 @@ async function loadPublicPlans() {
         if (!data.plans?.length) host.textContent = "Пока нет опубликованных тарифов.";
     } catch (error) {
         host.textContent = "Не удалось загрузить тарифы: " + error.message;
+    }
+}
+
+function updateCustomPrice() {
+    const quota = Number(document.getElementById("customQuota").value);
+    const days = Number(document.getElementById("customDuration").value);
+    const price = quota * days * 0.10;
+    setText("customPrice", Number.isFinite(price) ? price.toLocaleString("ru-RU", {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+    }) + " ₽" : "—");
+}
+
+async function activateCustomPlan() {
+    const quota = Number(document.getElementById("customQuota").value);
+    const days = Number(document.getElementById("customDuration").value);
+    const status = document.getElementById("customPlanStatus");
+    const button = document.getElementById("customActivateButton");
+
+    if (!Number.isInteger(quota) || quota < 5 || quota > 1000) {
+        status.textContent = "Укажи целое число от 5 до 1000 ГБ.";
+        return;
+    }
+    if (!Number.isInteger(days) || days < 7 || days > 365) {
+        status.textContent = "Укажи целое число от 7 до 365 дней.";
+        return;
+    }
+    if (!tg?.initData) {
+        status.textContent = "Открой Frost VPN через Telegram.";
+        return;
+    }
+
+    const price = quota * days * 0.10;
+    if (!confirm("Создать тестовый Frost CUSTOM?\n" + quota + " ГБ на " +
+        days + " дней. Расчётная цена: " +
+        price.toLocaleString("ru-RU", {minimumFractionDigits: 2, maximumFractionDigits: 2}) +
+        " ₽. Деньги не списываются.")) return;
+
+    button.disabled = true;
+    button.textContent = "Создаю...";
+    status.textContent = "";
+    try {
+        const response = await fetch(API_URL + "/webapp/plans/custom/test-activate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                initData: tg.initData,
+                quota_gb: quota,
+                duration_days: days
+            })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+        status.textContent = "✅ " + data.plan.title + " создан до " +
+            new Date(data.expires_at).toLocaleString("ru-RU") +
+            ". Оплата не производилась.";
+        await loadProfile();
+    } catch (error) {
+        status.textContent = "⚠️ Не удалось создать CUSTOM: " + error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "🧪 Создать тестовый CUSTOM";
     }
 }
 
