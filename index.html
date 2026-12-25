@@ -610,6 +610,19 @@ button {
         </p>
     </div>
 
+    <div class="card">
+        <div class="card-title">❄️ Доступные тарифы</div>
+        <div id="publicPlans" class="muted">Загрузка тарифов...</div>
+        <p class="muted">Оплата пока не подключена. Выбор тарифа не списывает деньги и не активирует платную подписку.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🎟️ Активировать промокод</div>
+        <input id="promoRedeemCode" class="field" placeholder="Введи промокод" autocomplete="off">
+        <button class="action" onclick="redeemPromo()">Активировать</button>
+        <div id="promoRedeemStatus" class="muted" role="status"></div>
+    </div>
+
 </section>
 
 <!-- СЕРВЕРЫ -->
@@ -1028,6 +1041,52 @@ async function saveNotificationPreferences() {
     try {
         await notificationRequest("POST", preferences);
         status.textContent = "✅ Настройки сохранены.";
+    } catch (error) {
+        status.textContent = "⚠️ " + error.message;
+    }
+}
+
+async function loadPublicPlans() {
+    const host = document.getElementById("publicPlans");
+    if (!host) return;
+    try {
+        const response = await fetch(API_URL + "/webapp/plans");
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+        host.replaceChildren();
+        for (const plan of (data.plans || [])) {
+            const item = document.createElement("div");
+            item.className = "info";
+            const name = document.createElement("strong");
+            name.textContent = plan.title;
+            const details = document.createElement("span");
+            details.textContent = plan.price_rub + " ₽ · " + plan.duration_days + " дней · " + plan.quota_gb + " ГБ";
+            item.append(name, details);
+            host.append(item);
+        }
+        if (!data.plans?.length) host.textContent = "Пока нет опубликованных тарифов.";
+    } catch (error) {
+        host.textContent = "Не удалось загрузить тарифы: " + error.message;
+    }
+}
+
+async function redeemPromo() {
+    const status = document.getElementById("promoRedeemStatus");
+    const code = document.getElementById("promoRedeemCode").value.trim();
+    if (!tg?.initData) { status.textContent = "Открой Mini App через Telegram."; return; }
+    if (!code) { status.textContent = "Введи промокод."; return; }
+    status.textContent = "Проверяю промокод...";
+    try {
+        const response = await fetch(API_URL + "/webapp/promos/redeem", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initData: tg.initData, code: code })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+        status.textContent = "✅ Добавлено: " + data.days_added + " дн., бонус: " + data.bonus_gb_added + " ГБ.";
+        document.getElementById("promoRedeemCode").value = "";
+        loadProfile();
     } catch (error) {
         status.textContent = "⚠️ " + error.message;
     }
