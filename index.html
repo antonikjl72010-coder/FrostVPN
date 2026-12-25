@@ -1243,6 +1243,7 @@ async function loadPaymentPlans() {
             select.append(option);
         }
         select.dataset.loaded = "true";
+        updateDemoCheckoutSummary();
         if (!data.plans?.length) {
             select.replaceChildren();
             const empty = document.createElement("option");
@@ -1322,14 +1323,54 @@ async function createUserTestPayment() {
     status.textContent = "";
     try {
         const data = await userPaymentRequest("create", planCode);
-        status.textContent = "Создана тестовая запись " + data.payment_ref + ". Деньги не списывались.";
+        status.textContent = "Тестовый заказ создан. Реальная оплата не выполнялась.";
+        openDemoCheckout(data);
         await loadUserPayments();
     } catch (error) {
         status.textContent = "Не удалось создать запись: " + error.message;
     } finally {
         button.disabled = false;
-        button.textContent = "Создать тестовую запись";
+        button.textContent = "Продолжить · демо-оплата";
     }
+}
+
+let selectedDemoPaymentMethod = "sbp";
+function selectDemoPaymentMethod(method) {
+ selectedDemoPaymentMethod = method === "card" ? "card" : "sbp";
+ document.querySelectorAll(".demo-method").forEach(function(button) { button.classList.toggle("selected", button.dataset.method === selectedDemoPaymentMethod); });
+}
+function updateDemoCheckoutSummary() {
+ const select = document.getElementById("paymentPlanSelect");
+ const option = select && select.options[select.selectedIndex];
+ const parts = option ? option.textContent.split("·") : [];
+ setText("demoPaymentAmount", option && option.value ? (parts[1] || "—").trim() : "—");
+}
+function openDemoCheckout(payment) {
+ setText("demoCheckoutTitle", "Заказ создан");
+ setText("demoCheckoutDescription", "Предпросмотр будущей защищённой оплаты FrostVPN.");
+ setText("demoCheckoutRef", payment.payment_ref || "DEMO-ORDER");
+ setText("demoCheckoutAmount", Number(payment.amount_rub || 0).toLocaleString("ru-RU") + " ₽");
+ setText("demoCheckoutMethod", selectedDemoPaymentMethod === "sbp" ? "СБП" : "Банковская карта");
+ document.getElementById("demoCheckoutVisual").hidden = false;
+ document.getElementById("demoCheckoutSuccess").hidden = true;
+ document.getElementById("demoCheckoutNext").hidden = false;
+ document.getElementById("demoReviewText").value = "";
+ setText("demoReviewStatus", "");
+ document.getElementById("demoCheckoutModal").hidden = false;
+}
+function showDemoPaymentConfirmation() {
+ document.getElementById("demoCheckoutVisual").hidden = true;
+ document.getElementById("demoCheckoutSuccess").hidden = false;
+ document.getElementById("demoCheckoutNext").hidden = true;
+ setText("demoCheckoutTitle", "Подтверждение");
+ setText("demoCheckoutDescription", "Пример финального экрана после ответа платёжного провайдера.");
+}
+function closeDemoCheckout() { document.getElementById("demoCheckoutModal").hidden = true; loadUserPayments(); }
+function submitDemoReview() {
+ const review = document.getElementById("demoReviewText").value.trim();
+ if (!review) { setText("demoReviewStatus", "Напиши отзыв или закрой окно без него."); return; }
+ setText("demoReviewStatus", "Спасибо! Это демонстрация формы: отзыв пока никуда не отправлен.");
+ document.getElementById("demoReviewText").value = "";
 }
 
 async function notificationRequest(method = "GET", preferences = null) {
