@@ -268,6 +268,97 @@ button {
     line-height: 1.7;
 }
 
+/* Frost-styled code entry fields */
+.code-card {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 100% 0%, #39aaff22, transparent 48%),
+        linear-gradient(145deg, #173653, #0b1a2c 78%);
+    border-color: #75d9ff35;
+}
+.code-card::before {
+    content: "✧";
+    position: absolute;
+    right: 17px;
+    top: 10px;
+    color: #8be5ff;
+    opacity: .16;
+    font-size: 64px;
+    pointer-events: none;
+}
+.code-card > * { position: relative; }
+.code-card .card-title { color: #dff7ff; }
+.code-caption {
+    color: #a9c5dc;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: -7px 0 13px;
+}
+.code-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 56px;
+    padding: 0 15px;
+    border-radius: 16px;
+    border: 1px solid #65cfff55;
+    background: linear-gradient(110deg, #07182bdc, #102b45e8);
+    box-shadow: inset 0 1px 8px #0005, 0 0 18px #36baff0b;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.code-input-wrap:focus-within {
+    border-color: #83e3ff;
+    box-shadow: 0 0 0 3px #39aaff20, 0 0 22px #39aaff22;
+    background: #0b2238;
+}
+.code-input-icon {
+    flex: 0 0 auto;
+    font-size: 20px;
+    filter: drop-shadow(0 0 7px #55caff88);
+}
+input.field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 54px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    border-radius: 0;
+    background: transparent !important;
+    color: #effaff !important;
+    caret-color: #83e3ff;
+    font: 700 15px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    letter-spacing: .8px;
+    box-shadow: none !important;
+    appearance: none;
+    -webkit-appearance: none;
+}
+input.field::placeholder {
+    color: #7898b4 !important;
+    opacity: 1;
+    font-weight: 500;
+    letter-spacing: .2px;
+}
+input.field:-webkit-autofill,
+input.field:-webkit-autofill:hover,
+input.field:-webkit-autofill:focus {
+    -webkit-text-fill-color: #effaff;
+    transition: background-color 9999s ease-out;
+    box-shadow: 0 0 0 1000px #0b2238 inset !important;
+}
+.code-status {
+    min-height: 20px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+.code-card .action {
+    background: linear-gradient(110deg, #168fce, #3568ce 58%, #514bc3);
+    border-color: #8ce5ff66;
+}
+
 .section-heading {
     font-size: 24px;
     font-weight: 900;
@@ -629,18 +720,25 @@ button {
         <div id="customPlanStatus" class="muted" role="status"></div>
     </div>
 
-    <div class="card">
-        <div class="card-title">🎟️ Активировать промокод</div>
-        <input id="promoRedeemCode" class="field" placeholder="Введи промокод" autocomplete="off">
-        <button class="action" onclick="redeemPromo()">Активировать</button>
-        <div id="promoRedeemStatus" class="muted" role="status"></div>
+    <div class="card code-card">
+        <div class="card-title">🎟️ Секретный промокод</div>
+        <p class="code-caption">Есть код от Frost VPN? Введи его, чтобы проверить доступный бонус.</p>
+        <div class="code-input-wrap">
+            <span class="code-input-icon">🎁</span>
+            <input id="promoRedeemCode" class="field" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Промокод">
+        </div>
+        <button class="action" onclick="redeemPromo()">✨ Активировать бонус</button>
+        <div id="promoRedeemStatus" class="muted code-status" role="status"></div>
     </div>
-    <div class="card">
-        <div class="card-title">🛡️ Приглашение администратора</div>
-        <p class="muted">Если владелец выдал тебе приглашение, введи код здесь. Он одноразовый.</p>
-        <input id="adminInviteCode" class="field" placeholder="FROST_ADMIN-XXXXXXXXXXXXXXXX" autocomplete="off" maxlength="28">
-        <button class="action" onclick="redeemAdminInvitation()">Активировать приглашение</button>
-        <div id="adminInviteStatus" class="muted" role="status"></div>
+    <div class="card code-card">
+        <div class="card-title">🛡️ Код приглашения</div>
+        <p class="code-caption">Приглашение администратора выдаёт только владелец Frost VPN. Код одноразовый.</p>
+        <div class="code-input-wrap">
+            <span class="code-input-icon">🔑</span>
+            <input id="adminInviteCode" class="field" placeholder="FROST_ADMIN-XXXXXXXXXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="28" aria-label="Код приглашения">
+        </div>
+        <button class="action" onclick="redeemAdminInvitation()">❄️ Принять приглашение</button>
+        <div id="adminInviteStatus" class="muted code-status" role="status"></div>
     </div>
 
 </section>
