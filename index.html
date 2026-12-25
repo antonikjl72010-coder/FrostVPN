@@ -938,8 +938,8 @@ async function notificationRequest(method = "GET", preferences = null) {
         (method === "GET" ? "?initData=" + encodeURIComponent(tg.initData) : "");
     const response = await fetch(url, {
         method: method,
-        headers: { "Content-Type": "application/json" },
         ...(method === "POST" ? {
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 initData: tg.initData,
                 preferences: preferences
