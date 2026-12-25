@@ -1476,12 +1476,17 @@ checkAdminEntry();
 #v5support button,#v5open{border:0;border-radius:12px;padding:12px 16px;font:inherit;cursor:pointer;background:#79d9ff;color:#092033;font-weight:700}
 #v5open{position:fixed;right:14px;bottom:95px;z-index:50;box-shadow:0 5px 20px #0006}
 #v5online{font-size:11px;color:#8ce5b5;margin:5px 0}
+#v5tickets{max-height:38vh;overflow:auto;margin:14px 0;display:grid;gap:10px}
+#v5tickets .ticket{background:#0a1c2b;border:1px solid #34566d;border-radius:12px;padding:12px}
+#v5tickets .ticket p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+#v5tickets .ticket textarea{min-height:65px;margin-top:8px}
+#v5tickets .ticket button{margin-top:7px;padding:8px 12px;font-size:13px}
 </style>
 <button id="v5open" type="button">🛟 Поддержка</button>
 <div id="v5support" role="dialog" aria-modal="true" aria-label="Поддержка"><div class="panel">
 <h2>🛟 Поддержка FrostVPN</h2><p>Опиши проблему. Ответ придёт в личные сообщения бота.</p>
 <textarea id="v5message" maxlength="1500" placeholder="Твоё сообщение (от 5 символов)"></textarea>
-<p id="v5result" role="status"></p><div style="display:flex;gap:8px"><button id="v5send">Отправить</button><button id="v5close">Закрыть</button></div>
+<p id="v5result" role="status"></p><h3>Мои обращения</h3><div id="v5tickets">Загрузка обращений…</div><div style="display:flex;gap:8px"><button id="v5send">Отправить</button><button id="v5close">Закрыть</button></div>
 </div></div>
 <script>
 (function(){
@@ -1494,6 +1499,16 @@ if(msg.value.trim().length<5){result.textContent='Напиши минимум 5 
 send.disabled=true;result.textContent='Отправляем…';
 try{const r=await fetch(API_URL+'/webapp/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,message:msg.value.trim()})});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');result.textContent='Заявка #'+d.ticket+' отправлена.';msg.value=''}catch(e){result.textContent='Не удалось отправить: '+e.message}finally{send.disabled=false}
 };
+async function loadTickets(){
+const box=document.getElementById("v5tickets");if(!tg?.initData){box.textContent="Открой приложение в Telegram.";return}
+try{const r=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"list"})});const d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка");box.replaceChildren();
+if(!d.tickets.length){box.textContent="Пока нет обращений.";return}
+for(const t of d.tickets){const card=document.createElement("div");card.className="ticket";const title=document.createElement("strong");title.textContent="❄️ Тикет #"+t.id+" · "+(t.status==="closed"?"⚫ Закрыт":t.status==="waiting_user"?"🟡 Ожидает вас":t.status==="in_progress"?"🔵 В работе":"🟠 Новый");const original=document.createElement("p");original.textContent=t.message;card.append(title,original);
+if(t.reply){const answer=document.createElement("p");answer.textContent="🛟 Ответ поддержки: "+t.reply;card.append(answer)}
+if(t.status!=="closed"){const area=document.createElement("textarea");area.maxLength=1500;area.placeholder="Ваш ответ администратору…";const btn=document.createElement("button");btn.textContent="Ответить в тикете";btn.onclick=async()=>{const message=area.value.trim();if(!message)return;btn.disabled=true;btn.textContent="Отправляем…";try{const rr=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"reply",ticket:t.id,message})});const dd=await rr.json();if(!rr.ok)throw Error(dd.error||"Ошибка");area.value="";btn.textContent="✓ Отправлено";const note=document.createElement("p");note.textContent="👤 Ваш ответ отправлен администраторам.";card.append(note)}catch(e){btn.disabled=false;btn.textContent="Ответить в тикете";alert("Не удалось отправить: "+e.message)}};card.append(area,btn)}
+box.append(card)}
+}catch(e){box.textContent="Не удалось загрузить: "+e.message}}
+document.getElementById("v5open").onclick=()=>{modal.style.display="flex";msg.focus();loadTickets()};
 async function presence(){if(!tg?.initData||document.hidden)return;try{const r=await fetch(API_URL+'/webapp/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});if(!r.ok)return;const d=await r.json();let el=document.getElementById('v5online');if(!el){el=document.createElement('div');el.id='v5online';const header=document.querySelector('.header');if(header)header.insertAdjacentElement('afterend',el)}el.textContent='● В приложении: '+d.online+' (за 90 сек.)'}catch(e){}}
 presence();setInterval(presence,30000);
 })();
