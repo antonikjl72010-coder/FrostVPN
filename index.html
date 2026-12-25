@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>Frost VPN 4.3</title>
+<title>ForestVPN 5.0</title>
 
 <style>
 * {
@@ -610,11 +610,11 @@ input.field:-webkit-autofill:focus {
     <div class="brand">
         <div class="logo">❄️</div>
         <div>
-            <div class="brand-name">FROST VPN</div>
-            <div class="brand-version">PERSONAL CABINET • 4.3</div>
+            <div class="brand-name">FORESTVPN</div>
+            <div class="brand-version">PERSONAL CABINET • 5.0</div>
         </div>
     </div>
-    <div class="header-badge">❄ VERSION 4.3</div>
+    <div class="header-badge">❄ VERSION 5.0</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -624,7 +624,7 @@ input.field:-webkit-autofill:focus {
     <div class="hero">
         <span class="eyebrow">❄ WELCOME TO FROST</span>
         <h1>Твой цифровой<br>комфорт.</h1>
-        <p>Управляй подпиской, профилем и настройками Frost VPN в одном месте.</p>
+        <p>Управляй подпиской, профилем и настройками ForestVPN в одном месте.</p>
     </div>
 
     <div class="card">
@@ -710,7 +710,7 @@ input.field:-webkit-autofill:focus {
     <div class="card">
         <div class="card-title">🛡 Безопасность</div>
         <p class="muted">
-            Данные аккаунта загружаются через Telegram WebApp и API Frost VPN.
+            Данные аккаунта загружаются через Telegram WebApp и API ForestVPN.
         </p>
     </div>
 
@@ -721,7 +721,7 @@ input.field:-webkit-autofill:focus {
 <section id="subscription" class="page">
 
     <div class="section-heading">Подписка</div>
-    <div class="section-desc">Твой тариф Frost VPN.</div>
+    <div class="section-desc">Твой тариф ForestVPN.</div>
 
     <div class="card">
         <span class="eyebrow">💎 CURRENT PLAN</span>
@@ -811,7 +811,7 @@ input.field:-webkit-autofill:focus {
 
     <div class="card code-card">
         <div class="card-title">🎟️ Секретный промокод</div>
-        <p class="code-caption">Есть код от Frost VPN? Введи его, чтобы проверить доступный бонус.</p>
+        <p class="code-caption">Есть код от ForestVPN? Введи его, чтобы проверить доступный бонус.</p>
         <div class="code-input-wrap">
             <span class="code-input-icon">🎁</span>
             <input id="promoRedeemCode" class="field" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Промокод">
@@ -821,7 +821,7 @@ input.field:-webkit-autofill:focus {
     </div>
     <div class="card code-card">
         <div class="card-title">🛡️ Код приглашения</div>
-        <p class="code-caption">Приглашение администратора выдаёт только владелец Frost VPN. Код одноразовый.</p>
+        <p class="code-caption">Приглашение администратора выдаёт только владелец ForestVPN. Код одноразовый.</p>
         <div class="code-input-wrap">
             <span class="code-input-icon">🔑</span>
             <input id="adminInviteCode" class="field" placeholder="FROST_ADMIN-XXXXXXXXXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="28" aria-label="Код приглашения">
@@ -885,7 +885,7 @@ input.field:-webkit-autofill:focus {
 
 <section id="notifications" class="page">
     <div class="section-heading">Уведомления</div>
-    <div class="section-desc">Управляй сообщениями Frost VPN в приложении и Telegram.</div>
+    <div class="section-desc">Управляй сообщениями ForestVPN в приложении и Telegram.</div>
 
     <div class="card">
         <div class="card-title">⚙️ Каналы уведомлений</div>
@@ -929,19 +929,19 @@ input.field:-webkit-autofill:focus {
         <div class="card-title">🛟 Нужна помощь?</div>
 
         <p class="muted">
-            Если возникла проблема, сообщи администратору Frost VPN через Telegram-бота.
+            Если возникла проблема, сообщи администратору ForestVPN через Telegram-бота.
         </p>
 
         <div class="line"></div>
 
         <div class="info">
             <span>Приложение</span>
-            <strong>Frost VPN</strong>
+            <strong>ForestVPN</strong>
         </div>
 
         <div class="info">
             <span>Версия</span>
-            <strong>4.3</strong>
+            <strong>5.0</strong>
         </div>
 
         <div class="info">
@@ -1316,7 +1316,7 @@ async function activateCustomPlan() {
         return;
     }
     if (!tg?.initData) {
-        status.textContent = "Открой Frost VPN через Telegram.";
+        status.textContent = "Открой ForestVPN через Telegram.";
         return;
     }
 
@@ -1355,7 +1355,7 @@ async function activateCustomPlan() {
 
 async function activateTestPlan(code, button) {
     if (!tg?.initData) {
-        alert("Открой Frost VPN через Telegram.");
+        alert("Открой ForestVPN через Telegram.");
         return;
     }
     if (!confirm("Активировать этот тариф в тестовом режиме? Оплата не производится.")) return;
@@ -1468,5 +1468,35 @@ createSnow();
 checkAdminEntry();
 </script>
 
+
+<style>
+#v5support{position:fixed;inset:0;z-index:10000;background:#06131dbb;display:none;align-items:center;justify-content:center;padding:16px}
+#v5support .panel{width:min(440px,100%);background:#10263a;color:#f0f8ff;border:1px solid #47728a;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0008}
+#v5support textarea{width:100%;min-height:110px;border:1px solid #52758b;border-radius:12px;background:#081827;color:white;padding:12px;font:inherit;resize:vertical}
+#v5support button,#v5open{border:0;border-radius:12px;padding:12px 16px;font:inherit;cursor:pointer;background:#79d9ff;color:#092033;font-weight:700}
+#v5open{position:fixed;right:14px;bottom:95px;z-index:50;box-shadow:0 5px 20px #0006}
+#v5online{font-size:11px;color:#8ce5b5;margin:5px 0}
+</style>
+<button id="v5open" type="button">🛟 Поддержка</button>
+<div id="v5support" role="dialog" aria-modal="true" aria-label="Поддержка"><div class="panel">
+<h2>🛟 Поддержка ForestVPN</h2><p>Опиши проблему. Ответ придёт в личные сообщения бота.</p>
+<textarea id="v5message" maxlength="1500" placeholder="Твоё сообщение (от 5 символов)"></textarea>
+<p id="v5result" role="status"></p><div style="display:flex;gap:8px"><button id="v5send">Отправить</button><button id="v5close">Закрыть</button></div>
+</div></div>
+<script>
+(function(){
+const modal=document.getElementById('v5support'), msg=document.getElementById('v5message'), result=document.getElementById('v5result'), send=document.getElementById('v5send');
+document.getElementById('v5open').onclick=()=>{modal.style.display='flex';msg.focus()};
+document.getElementById('v5close').onclick=()=>{modal.style.display='none'};
+send.onclick=async()=>{
+if(!tg?.initData){result.textContent='Открой приложение в Telegram.';return}
+if(msg.value.trim().length<5){result.textContent='Напиши минимум 5 символов.';return}
+send.disabled=true;result.textContent='Отправляем…';
+try{const r=await fetch(API_URL+'/webapp/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,message:msg.value.trim()})});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');result.textContent='Заявка #'+d.ticket+' отправлена.';msg.value=''}catch(e){result.textContent='Не удалось отправить: '+e.message}finally{send.disabled=false}
+};
+async function presence(){if(!tg?.initData||document.hidden)return;try{const r=await fetch(API_URL+'/webapp/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData})});if(!r.ok)return;const d=await r.json();let el=document.getElementById('v5online');if(!el){el=document.createElement('div');el.id='v5online';const header=document.querySelector('.header');if(header)header.insertAdjacentElement('afterend',el)}el.textContent='● В приложении: '+d.online+' (за 90 сек.)'}catch(e){}}
+presence();setInterval(presence,30000);
+})();
+</script>
 </body>
 </html>
