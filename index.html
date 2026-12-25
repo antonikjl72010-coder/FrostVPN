@@ -911,12 +911,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  <div class="payment-plan-panel">
   <label class="payment-field-label" for="paymentPlanSelect">Доступные тарифы</label>
   <select id="paymentPlanSelect" class="payment-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select>
-  <div class="payment-total-row"><div><small>Итого к оплате</small><strong id="demoPaymentAmount">—</strong></div><span class="payment-total-mark">₽</span></div>
+  <div class="payment-total-row"><div><small>Сумма демо-заказа</small><strong id="demoPaymentAmount">—</strong></div><span class="payment-total-mark">₽</span></div>
  </div>
  <div class="payment-step-heading"><span class="payment-step-number">02</span><div><strong>Способ оплаты</strong><small>Выбери удобный вариант</small></div></div>
  <div class="payment-method-grid">
   <button type="button" class="payment-method-card selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>СБП · макет</strong><small>Без перевода денег</small></span><span class="payment-method-radio"></span></button>
-  <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Банковская карта</strong><small>Карта любого поддерживаемого банка</small></span><span class="payment-method-radio"></span></button>
+  <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Карта · макет</strong><small>Без ввода реквизитов и списания</small></span><span class="payment-method-radio"></span></button>
  </div>
  <div class="payment-demo-notice"><span>ⓘ</span><p><strong>Сейчас включён демонстрационный режим.</strong><br>Реальные деньги не списываются. QR-код и реквизиты не создаются. Тестовая запись не активирует подписку.</p></div>
  <button id="createPaymentButton" class="payment-submit" onclick="createUserTestPayment()"><span>Создать демо-заказ</span><span>→</span></button>
@@ -926,10 +926,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </section>
 <div id="demoCheckoutModal" class="demo-checkout-overlay" role="dialog" aria-modal="true" aria-labelledby="demoCheckoutTitle" hidden><div class="demo-checkout-panel payment-modal-redesign">
  <div class="demo-checkout-top"><span class="demo-checkout-logo">❄</span><span class="demo-demo-pill">DEMO MODE</span></div>
- <div class="payment-modal-kicker">FROSTVPN · CHECKOUT</div>
+ <div class="payment-modal-kicker">FROSTVPN · ДЕМО-ЗАКАЗ</div>
  <h2 id="demoCheckoutTitle">Заказ создан</h2><p id="demoCheckoutDescription" class="muted">Предпросмотр будущей защищённой оплаты.</p>
  <div class="demo-order-box"><span>Номер заказа</span><strong id="demoCheckoutRef">—</strong><span>Сумма заказа</span><strong id="demoCheckoutAmount" class="demo-checkout-amount">—</strong><span>Способ оплаты</span><strong id="demoCheckoutMethod">СБП</strong></div>
- <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Здесь появится QR-код СБП</strong><p>В реальном режиме QR-код или платёжную страницу предоставит банк либо платёжный провайдер.</p></div>
+ <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Макет блока QR-кода</strong><p>Реального QR-кода или платёжной ссылки сейчас нет. Этот экран нужен только для проверки интерфейса.</p></div>
  <div id="demoCheckoutSuccess" class="demo-checkout-success" hidden><div class="demo-success-icon">✓</div><strong>Предпросмотр подтверждения</strong><p>Оплата не происходила. Статус заказа не изменён, подписка не активирована.</p><label for="demoReviewText">Оставить отзыв (необязательно)</label><textarea id="demoReviewText" maxlength="500" placeholder="Поделись впечатлениями о FrostVPN..."></textarea><button class="action secondary" type="button" onclick="submitDemoReview()">Отправить отзыв в демо</button><div id="demoReviewStatus" class="muted" role="status"></div></div>
  <button id="demoCheckoutNext" class="action" type="button" onclick="showDemoPaymentConfirmation()">Показать демо-подтверждение</button><button class="action secondary" type="button" onclick="closeDemoCheckout()">Закрыть</button>
 </div></div>
@@ -1224,7 +1224,7 @@ async function loadProfile() {
             data.subscription_active ??
             sub.active;
 
-        setText("subPlan", sub.plan_title || (sub.plan ? sub.plan : "Нет активного тарифа"));
+        setText("subPlan", active ? (sub.plan_title || sub.plan || "Тестовый тариф") : "Нет активного тарифа");
         setText("subQuota", sub.quota_gb != null ? (sub.quota_gb >= 1024 ? (sub.quota_gb / 1024).toLocaleString("ru-RU") + " ТБ" : sub.quota_gb + " ГБ") : "—");
         if (data.vpn_server === "not_connected") {
             setText("subUsed", "Нет данных");
@@ -1235,7 +1235,7 @@ async function loadProfile() {
         }
         setText(
             "subReset",
-            sub.traffic_reset_rule || "30-го числа каждого месяца"
+            sub.traffic_reset_rule || (data.vpn_server === "not_connected" ? "Нет данных" : "30-го числа каждого месяца")
         );
         if (sub.expires_at) {
             const expiry = new Date(sub.expires_at);
@@ -1243,7 +1243,7 @@ async function loadProfile() {
                 ? "Не указано"
                 : expiry.toLocaleString("ru-RU"));
         } else {
-            setText("subExpiry", "После активации");
+            setText("subExpiry", active ? "После активации" : "—");
         }
 
         if (data.vpn_server === "not_connected") {
