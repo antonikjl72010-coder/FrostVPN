@@ -661,6 +661,43 @@ button {
 
 </section>
 
+<!-- УВЕДОМЛЕНИЯ -->
+
+<section id="notifications" class="page">
+    <div class="section-heading">Уведомления</div>
+    <div class="section-desc">Управляй сообщениями Frost VPN в приложении и Telegram.</div>
+
+    <div class="card">
+        <div class="card-title">⚙️ Каналы уведомлений</div>
+        <label class="info" for="notifyTelegram">
+            <span>✈️ Сообщения в Telegram</span>
+            <input id="notifyTelegram" type="checkbox" checked style="width:22px;height:22px;accent-color:#39aaff">
+        </label>
+        <label class="info" for="notifyApp">
+            <span>🔔 Уведомления в Mini App</span>
+            <input id="notifyApp" type="checkbox" checked style="width:22px;height:22px;accent-color:#39aaff">
+        </label>
+        <button class="action" onclick="saveNotificationPreferences()">Сохранить настройки</button>
+        <div id="notificationSettingsStatus" class="muted" role="status" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">📬 История уведомлений</div>
+        <div id="notificationHistory" class="muted">Загрузка...</div>
+        <button class="action secondary" onclick="loadNotifications()">Обновить</button>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Какие события предусмотрены</div>
+        <div class="feature">💳 Оплата и статус платежа</div>
+        <div class="feature">💎 Изменение и окончание подписки</div>
+        <div class="feature">📊 Обновление лимита трафика</div>
+        <div class="feature">🎟️ Активация промокода</div>
+        <div class="feature">↩️ Статус возврата</div>
+    </div>
+    <p class="muted">Центр уведомлений и настройки уже подключаются к API. Автоматическая отправка событий будет включаться вместе с платёжной системой, промокодами и реальным учётом трафика.</p>
+</section>
+
 <!-- ПОМОЩЬ -->
 
 <section id="support" class="page">
@@ -719,6 +756,10 @@ button {
 
     <button data-page="servers" onclick="go('servers')">
         <span>🌍</span>Серверы
+    </button>
+
+    <button data-page="notifications" onclick="go('notifications')">
+        <span>🔔</span>Уведомления
     </button>
 
     <button data-page="support" onclick="go('support')">
@@ -891,6 +932,73 @@ async function loadProfile() {
     }
 }
 
+async function notificationRequest(method = "GET", preferences = null) {
+    if (!tg?.initData) throw new Error("Открой Mini App через Telegram.");
+    const response = await fetch(API_URL + "/webapp/notifications", {
+        method: method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            initData: tg.initData,
+            ...(preferences ? { preferences } : {})
+        })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Ошибка API");
+    return data;
+}
+
+function renderNotificationHistory(items) {
+    const host = document.getElementById("notificationHistory");
+    host.replaceChildren();
+    if (!items.length) {
+        host.textContent = "Пока уведомлений нет. Когда появятся события, они будут отображаться здесь.";
+        return;
+    }
+    for (const item of items) {
+        const card = document.createElement("div");
+        card.style.cssText = "padding:12px 0;border-bottom:1px solid #ffffff19";
+        const title = document.createElement("strong");
+        title.textContent = item.title;
+        const message = document.createElement("div");
+        message.className = "muted";
+        message.textContent = item.message;
+        const date = document.createElement("div");
+        date.className = "muted";
+        const parsed = new Date(item.created_at);
+        date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU");
+        card.append(title, message, date);
+        host.append(card);
+    }
+}
+
+async function loadNotifications() {
+    const host = document.getElementById("notificationHistory");
+    host.textContent = "Загрузка...";
+    try {
+        const data = await notificationRequest("GET");
+        document.getElementById("notifyTelegram").checked = data.preferences.telegram;
+        document.getElementById("notifyApp").checked = data.preferences.app;
+        renderNotificationHistory(data.notifications || []);
+    } catch (error) {
+        host.textContent = "Не удалось загрузить уведомления: " + error.message;
+    }
+}
+
+async function saveNotificationPreferences() {
+    const status = document.getElementById("notificationSettingsStatus");
+    status.textContent = "Сохраняю...";
+    const preferences = {
+        telegram: document.getElementById("notifyTelegram").checked,
+        app: document.getElementById("notifyApp").checked
+    };
+    try {
+        await notificationRequest("POST", preferences);
+        status.textContent = "✅ Настройки сохранены.";
+    } catch (error) {
+        status.textContent = "⚠️ " + error.message;
+    }
+}
+
 function refreshAll() {
     checkApi();
     loadProfile();
@@ -926,6 +1034,7 @@ if (tg) {
 
 showTelegramUser();
 refreshAll();
+loadNotifications();
 createSnow();
 </script>
 
