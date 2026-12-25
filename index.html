@@ -622,6 +622,13 @@ button {
         <button class="action" onclick="redeemPromo()">Активировать</button>
         <div id="promoRedeemStatus" class="muted" role="status"></div>
     </div>
+    <div class="card">
+        <div class="card-title">🛡️ Приглашение администратора</div>
+        <p class="muted">Если владелец выдал тебе приглашение, введи код здесь. Он одноразовый.</p>
+        <input id="adminInviteCode" class="field" placeholder="FROST_ADMIN-XXXXXXXXXXXXXXXX" autocomplete="off" maxlength="28">
+        <button class="action" onclick="redeemAdminInvitation()">Активировать приглашение</button>
+        <div id="adminInviteStatus" class="muted" role="status"></div>
+    </div>
 
 </section>
 
@@ -1068,6 +1075,29 @@ async function loadPublicPlans() {
     } catch (error) {
         host.textContent = "Не удалось загрузить тарифы: " + error.message;
     }
+}
+
+async function redeemAdminInvitation() {
+    const status = document.getElementById("adminInviteStatus");
+    const code = document.getElementById("adminInviteCode").value.trim().toUpperCase();
+    if (!tg?.initData) { status.textContent = "Открой Mini App через Telegram."; return; }
+    if (!/^FROST_ADMIN-[A-Z0-9]{16}$/.test(code)) { status.textContent = "Проверь формат кода приглашения."; return; }
+    status.textContent = "Проверяю приглашение...";
+    try {
+        const response = await fetch(API_URL + "/webapp/admin/invitations/redeem", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": tg.initData },
+            body: JSON.stringify({ initData: tg.initData, code: code })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const messages = {invalid_invitation_code:"Код не найден.",invitation_already_used:"Код уже использован.",invitation_revoked:"Владелец отозвал приглашение.",invitation_expired:"Срок приглашения истёк.",already_admin:"У тебя уже есть права администратора."};
+            throw new Error(messages[data.error] || data.error || ("HTTP " + response.status));
+        }
+        document.getElementById("adminInviteCode").value = "";
+        status.textContent = "✅ Права администратора выданы. Обнови приложение, чтобы открыть панель.";
+        checkAdminEntry();
+    } catch (error) { status.textContent = "⚠️ " + error.message; }
 }
 
 async function redeemPromo() {
