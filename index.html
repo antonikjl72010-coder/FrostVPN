@@ -833,35 +833,28 @@ input.field:-webkit-autofill:focus {
 </section>
 
 <!-- МОИ ПЛАТЕЖИ -->
-
 <section id="payments" class="page">
-    <div class="section-heading">Мои платежи</div>
-    <div class="section-desc">История операций и проверка статуса.</div>
-
-    <div class="card payment-test-banner">
-        <div class="card-title">🧪 Тестовый режим</div>
-        <p class="muted">Это демонстрационные записи. Деньги не списываются, банковские карты не используются, а статус «Оплачен (тест)» не активирует подписку и не выдаёт VPN-доступ.</p>
-    </div>
-
-    <div class="card">
-        <div class="card-title">＋ Создать тестовый платёж</div>
-        <label class="muted" for="paymentPlanSelect">Выбери тариф</label>
-        <select id="paymentPlanSelect" class="payment-select">
-            <option value="">Загрузка тарифов...</option>
-        </select>
-        <button id="createPaymentButton" class="action" onclick="createUserTestPayment()">Создать тестовую запись</button>
-        <div id="paymentCreateStatus" class="muted" role="status" style="margin-top:10px"></div>
-    </div>
-
-    <div class="card">
-        <div class="payment-list-head">
-            <div class="card-title" style="margin:0">📄 История платежей</div>
-            <button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button>
-        </div>
-        <div id="userPaymentRows" class="payment-list muted" aria-live="polite">Загрузка...</div>
-    </div>
+ <div class="section-heading">Оплата FrostVPN</div>
+ <div class="section-desc">Выбери тариф и удобный способ оплаты.</div>
+ <div class="card payment-test-banner"><div class="card-title">🧪 Демонстрационный режим</div><p class="muted">Это макет будущей оплаты. Реальные деньги не списываются, QR-коды и платёжные реквизиты не создаются. Тестовая запись не активирует подписку.</p></div>
+ <div class="card"><div class="card-title">1. Выбери тариф</div><label class="muted" for="paymentPlanSelect">Доступные тарифы</label><select id="paymentPlanSelect" class="payment-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select><div class="info"><span>К оплате</span><strong id="demoPaymentAmount">—</strong></div></div>
+ <div class="card"><div class="card-title">2. Способ оплаты</div>
+  <div class="demo-payment-methods">
+   <button type="button" class="demo-method selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="demo-method-icon">⌗</span><span><strong>СБП</strong><small>По QR-коду или в приложении банка</small></span><span class="demo-method-check">✓</span></button>
+   <button type="button" class="demo-method" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="demo-method-icon">💳</span><span><strong>Банковская карта</strong><small>Поддерживаемые карты банков</small></span><span class="demo-method-check">✓</span></button>
+  </div>
+  <button id="createPaymentButton" class="action" onclick="createUserTestPayment()">Продолжить · демо-оплата</button><div id="paymentCreateStatus" class="muted" role="status" style="margin-top:10px"></div>
+ </div>
+ <div class="card"><div class="payment-list-head"><div class="card-title" style="margin:0">📄 История платежей</div><button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button></div><div id="userPaymentRows" class="payment-list muted" aria-live="polite">Загрузка...</div></div>
 </section>
-
+<div id="demoCheckoutModal" class="demo-checkout-overlay" role="dialog" aria-modal="true" aria-labelledby="demoCheckoutTitle" hidden><div class="demo-checkout-panel">
+ <div class="demo-checkout-top"><span class="demo-checkout-logo">❄</span><span class="demo-demo-pill">DEMO MODE</span></div>
+ <h2 id="demoCheckoutTitle">Заказ создан</h2><p id="demoCheckoutDescription" class="muted">Предпросмотр будущей защищённой оплаты.</p>
+ <div class="demo-order-box"><span>Номер заказа</span><strong id="demoCheckoutRef">—</strong><span>Сумма</span><strong id="demoCheckoutAmount" class="demo-checkout-amount">—</strong><span>Способ оплаты</span><strong id="demoCheckoutMethod">СБП</strong></div>
+ <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Здесь появится QR-код СБП</strong><p>В реальном режиме платёжную ссылку или QR-код предоставит банк или платёжный провайдер.</p></div>
+ <div id="demoCheckoutSuccess" class="demo-checkout-success" hidden><div class="demo-success-icon">✓</div><strong>Экран подтверждения оплаты</strong><p>Это только визуальный пример. Оплата не происходила, статус заказа в истории не меняется и подписка не активируется.</p><label for="demoReviewText">Оставить отзыв (необязательно)</label><textarea id="demoReviewText" maxlength="500" placeholder="Расскажи, что думаешь о FrostVPN..."></textarea><button class="action secondary" type="button" onclick="submitDemoReview()">Отправить отзыв в демо</button><div id="demoReviewStatus" class="muted" role="status"></div></div>
+ <button id="demoCheckoutNext" class="action" type="button" onclick="showDemoPaymentConfirmation()">Посмотреть экран подтверждения</button><button class="action secondary" type="button" onclick="closeDemoCheckout()">Закрыть</button>
+</div></div>
 <!-- СЕРВЕРЫ -->
 
 <section id="servers" class="page">
@@ -1250,6 +1243,7 @@ async function loadPaymentPlans() {
             select.append(option);
         }
         select.dataset.loaded = "true";
+        updateDemoCheckoutSummary();
         if (!data.plans?.length) {
             select.replaceChildren();
             const empty = document.createElement("option");
@@ -1329,14 +1323,54 @@ async function createUserTestPayment() {
     status.textContent = "";
     try {
         const data = await userPaymentRequest("create", planCode);
-        status.textContent = "Создана тестовая запись " + data.payment_ref + ". Деньги не списывались.";
+        status.textContent = "Тестовый заказ создан. Реальная оплата не выполнялась.";
+        openDemoCheckout(data);
         await loadUserPayments();
     } catch (error) {
         status.textContent = "Не удалось создать запись: " + error.message;
     } finally {
         button.disabled = false;
-        button.textContent = "Создать тестовую запись";
+        button.textContent = "Продолжить · демо-оплата";
     }
+}
+
+let selectedDemoPaymentMethod = "sbp";
+function selectDemoPaymentMethod(method) {
+ selectedDemoPaymentMethod = method === "card" ? "card" : "sbp";
+ document.querySelectorAll(".demo-method").forEach(function(button) { button.classList.toggle("selected", button.dataset.method === selectedDemoPaymentMethod); });
+}
+function updateDemoCheckoutSummary() {
+ const select = document.getElementById("paymentPlanSelect");
+ const option = select && select.options[select.selectedIndex];
+ const parts = option ? option.textContent.split("·") : [];
+ setText("demoPaymentAmount", option && option.value ? (parts[1] || "—").trim() : "—");
+}
+function openDemoCheckout(payment) {
+ setText("demoCheckoutTitle", "Заказ создан");
+ setText("demoCheckoutDescription", "Предпросмотр будущей защищённой оплаты FrostVPN.");
+ setText("demoCheckoutRef", payment.payment_ref || "DEMO-ORDER");
+ setText("demoCheckoutAmount", Number(payment.amount_rub || 0).toLocaleString("ru-RU") + " ₽");
+ setText("demoCheckoutMethod", selectedDemoPaymentMethod === "sbp" ? "СБП" : "Банковская карта");
+ document.getElementById("demoCheckoutVisual").hidden = false;
+ document.getElementById("demoCheckoutSuccess").hidden = true;
+ document.getElementById("demoCheckoutNext").hidden = false;
+ document.getElementById("demoReviewText").value = "";
+ setText("demoReviewStatus", "");
+ document.getElementById("demoCheckoutModal").hidden = false;
+}
+function showDemoPaymentConfirmation() {
+ document.getElementById("demoCheckoutVisual").hidden = true;
+ document.getElementById("demoCheckoutSuccess").hidden = false;
+ document.getElementById("demoCheckoutNext").hidden = true;
+ setText("demoCheckoutTitle", "Подтверждение");
+ setText("demoCheckoutDescription", "Пример финального экрана после ответа платёжного провайдера.");
+}
+function closeDemoCheckout() { document.getElementById("demoCheckoutModal").hidden = true; loadUserPayments(); }
+function submitDemoReview() {
+ const review = document.getElementById("demoReviewText").value.trim();
+ if (!review) { setText("demoReviewStatus", "Напиши отзыв или закрой окно без него."); return; }
+ setText("demoReviewStatus", "Спасибо! Это демонстрация формы: отзыв пока никуда не отправлен.");
+ document.getElementById("demoReviewText").value = "";
 }
 
 async function notificationRequest(method = "GET", preferences = null) {
@@ -1701,6 +1735,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .user-payment-amount{font-size:24px;font-weight:900;color:var(--ice);margin:7px 0}
 .payment-footnote{font-size:11px;color:#91a9c2;margin-top:8px}
 #createPaymentButton:disabled{opacity:.55;cursor:wait}
+.demo-payment-methods{display:grid;gap:10px;margin-top:12px}
+.demo-method{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px;border:1px solid #365a77;border-radius:15px;background:#0a1c30;color:#eefaff}
+.demo-method.selected{border-color:#72dcff;background:linear-gradient(110deg,#123b5a,#102a45);box-shadow:0 0 0 2px #47baff22}
+.demo-method-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#174365;font-size:23px}
+.demo-method strong,.demo-method small{display:block}.demo-method small{font-size:11px;color:#91a9c2;margin-top:4px}
+.demo-method-check{margin-left:auto;color:#8ce5ff;opacity:0}.demo-method.selected .demo-method-check{opacity:1}
+.demo-checkout-overlay{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:14px;background:#020914d9;backdrop-filter:blur(10px);overflow-y:auto}
+.demo-checkout-overlay[hidden],.demo-checkout-success[hidden]{display:none}
+.demo-checkout-panel{width:min(460px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:21px;border:1px solid #6ccfff55;border-radius:25px;background:linear-gradient(145deg,#142f4b,#081827);box-shadow:0 25px 80px #000b}
+.demo-checkout-top{display:flex;align-items:center;justify-content:space-between}
+.demo-checkout-logo{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#35b9ed,#17416d);font-size:25px}
+.demo-demo-pill{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#ffd98a;border:1px solid #b8893e66;border-radius:30px;padding:7px 10px}
+.demo-checkout-panel h2{font-size:23px;margin:17px 0 5px}
+.demo-order-box{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px;margin:16px 0;border-radius:15px;background:#071729;border:1px solid #ffffff16;font-size:12px}
+.demo-order-box span{color:#91a9c2}.demo-order-box strong{text-align:right;overflow-wrap:anywhere}
+.demo-checkout-amount{color:#9beaff;font-size:18px}
+.demo-checkout-visual{text-align:center;padding:20px 14px;border:1px dashed #5e9bbd66;border-radius:17px;background:#0b2136}
+.demo-qr-placeholder{width:88px;height:88px;margin:0 auto 12px;display:grid;place-items:center;border-radius:16px;background:repeating-linear-gradient(45deg,#183d59 0 6px,#0b2136 6px 12px);color:#bdefff;font-size:44px}
+.demo-checkout-visual strong,.demo-checkout-success strong{display:block;font-size:14px}
+.demo-checkout-visual p,.demo-checkout-success p{font-size:12px;line-height:1.6;color:#9bb4ca}
+.demo-checkout-success{padding:17px 0 4px;text-align:center}
+.demo-success-icon{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 12px;border-radius:50%;background:#164d43;color:#7ff0bd;font-size:30px}
+.demo-checkout-success label{display:block;text-align:left;font-size:12px;color:#b9d1e4;margin:14px 0 7px}
+.demo-checkout-success textarea{width:100%;min-height:90px;padding:12px;border:1px solid #365a77;border-radius:13px;background:#071729;color:#effaff;font:inherit;resize:vertical}
 @media(max-width:370px){.payment-status{font-size:10px}}
 
 @media(max-width:370px){.nav button{font-size:8px}.nav button span{font-size:18px}.header-badge{font-size:9px;padding:7px 8px}}
