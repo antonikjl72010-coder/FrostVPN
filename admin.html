@@ -83,7 +83,16 @@ body{background-attachment:scroll!important}
 .support-thread-message p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 .support-thread-message small{display:block;color:#91a9c2;font-size:9px;text-align:right}
 </style>
-</head><body>
+<style>
+.team-task-review{padding:13px 0;border-bottom:1px solid #ffffff18}
+.team-task-review:last-child{border-bottom:0}
+.team-task-review>strong,.team-task-review>small{display:block}
+.team-task-review>small{color:#91a9c2;font-size:10px;margin-top:4px}
+.team-task-review h3{margin:11px 0 5px;font-size:14px}
+.team-task-review p{line-height:1.55}
+.team-task-review .actions{justify-content:flex-start;margin-top:10px}
+.team-task-review button{font-size:11px}
+</style></head><body>
 <div class="holiday-lights" aria-hidden="true">
 <span class="holiday-lights-top"></span><span class="holiday-lights-bottom"></span>
 <span class="holiday-lights-left"></span><span class="holiday-lights-right"></span>
@@ -132,7 +141,9 @@ https://t.me/+jMxSaCvsUkxkMDgy
 <p class="muted news-note">Сообщение получат пользователи, которым уже выданы права администратора. Бот сможет написать только тем, кто ранее запускал его через /start.</p>
 <div class="news-actions"><button type="button" class="primary" id="sendTeamReminderButton" onclick="sendTeamReminder()">📨 Отправить всем администраторам</button></div>
 <div id="teamReminderFeedback" class="news-feedback" role="status"></div>
-</div></section><section id="news" class="section ownerOnly" hidden>
+</div>
+<div class="card"><div class="bar"><div><h2>🏆 Задания команды</h2><p class="muted">Проверяй отчёты сотрудников. Подтверждённые задания учитываются при автоматическом повышении ранга.</p></div><button onclick="loadTeamTasks()">↻ Обновить</button></div><div id="teamTaskRows" class="muted">Загрузка заданий...</div></div>
+</section><section id="news" class="section ownerOnly" hidden>
 <div class="card news-head"><div><div class="news-kicker">FROSTVPN BROADCAST</div><h2>📢 Центр публикаций</h2><p class="muted">Подготовь аккуратное объявление и проверь его перед отправкой в закрытый канал администрации.</p></div><span class="news-lock">🔒 Только владелец</span></div>
 <div class="news-layout">
 <div class="card news-editor">
@@ -168,7 +179,7 @@ async function loadSystem(){
  }catch(e){host.textContent="Не удалось проверить систему: "+e.message;}
 }
 function fmt(v){if(!v)return"—";const d=new Date(v);return Number.isNaN(d.getTime())?"—":d.toLocaleString("ru-RU")}
-function tab(n){document.querySelectorAll(".section").forEach(x=>x.hidden=x.id!==n);document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===n));({community:loadCommunity,overview:()=>{loadSummary();loadSystem()},audit:loadAudit,system:loadSystem,users:loadUsers,payments:loadPayments,plans:loadPlans,promos:loadPromos,admins:loadAdmins,invitations:loadInvitations,support:loadSupport})[n]?.()}
+function tab(n){document.querySelectorAll(".section").forEach(x=>x.hidden=x.id!==n);document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===n));({community:loadCommunity,overview:()=>{loadSummary();loadSystem()},audit:loadAudit,system:loadSystem,users:loadUsers,payments:loadPayments,plans:loadPlans,promos:loadPromos,admins:loadAdmins,invitations:loadInvitations,support:loadSupport,team:loadTeamTasks})[n]?.()}
 async function loadSummary(){try{const d=await api("/webapp/admin/summary","POST");$("total").textContent=d.total_users;$("active").textContent=d.active_subscriptions;$("inactive").textContent=d.inactive_subscriptions;$("promoCount").textContent=d.active_promos;const total=Math.max(1,Number(d.total_users)||0),active=Number(d.active_subscriptions)||0,inactive=Number(d.inactive_subscriptions)||0;$("subscriptionBars").innerHTML='<div class="chart-row"><span>Активные</span><div class="chart-track"><div class="chart-fill" style="width:'+Math.min(100,active/total*100)+'%"></div></div><strong>'+active+'</strong></div><div class="chart-row"><span>Неактивные</span><div class="chart-track"><div class="chart-fill inactive" style="width:'+Math.min(100,inactive/total*100)+'%"></div></div><strong>'+inactive+'</strong></div>'}catch(e){say(e.message)}}
 let paymentCache=[];
 const paymentLabels={pending:"Ожидает",paid_test:"Оплачен (тест)",failed:"Ошибка",cancelled:"Отменён"};
@@ -247,6 +258,27 @@ c.append(actions)
 h.append(c)}
 if(!d.tickets.length)h.textContent="❄️ Пока нет обращений. Новые заявки появятся здесь.";
 }catch(e){say(e.message)}}
+async function loadTeamTasks(){
+const host=$("teamTaskRows");if(!host)return;host.textContent="Загружаем задания...";
+try{
+const d=await api("/webapp/admin/team/tasks","POST",{action:"list"});host.replaceChildren();
+if(!d.tasks?.length){host.textContent="🟢 Нет заданий, ожидающих проверки.";return}
+for(const task of d.tasks){
+const card=document.createElement("article");card.className="team-task-review";
+const name=document.createElement("strong");name.textContent=[task.first_name,task.last_name].filter(Boolean).join(" ")||(task.username?"@"+task.username:"Пользователь "+task.user_id);
+const meta=document.createElement("small");meta.textContent="ID "+task.user_id+" · Задание #"+task.task_id+" · "+fmt(task.submitted_at);
+const title=document.createElement("h3");title.textContent=task.title;
+const desc=document.createElement("p");desc.className="muted";desc.textContent=task.description;
+const actions=document.createElement("div");actions.className="actions";
+for(const [action,label] of [["approve","✓ Подтвердить"],["reject","↩ Вернуть на доработку"]]){
+const button=document.createElement("button");button.textContent=label;button.className=action==="approve"?"primary":"";
+button.onclick=async()=>{button.disabled=true;try{const result=await api("/webapp/admin/team/tasks","POST",{action,user_id:task.user_id,task_id:task.task_id});say(action==="approve"?"Задание подтверждено."+(result.promoted?" Новый ранг: "+result.promoted:""):"Задание возвращено. Сотрудник сможет отправить его повторно.",true);await loadTeamTasks()}catch(e){say(e.message);button.disabled=false}};
+actions.append(button);
+}
+card.append(name,meta,title,desc,actions);host.append(card);
+}
+}catch(e){host.textContent="Не удалось загрузить задания: "+e.message;say(e.message)}
+}
 async function sendTeamReminder(){
 if(!confirm("Отправить шаблонное сообщение всем назначенным администраторам?"))return;
 const b=$("sendTeamReminderButton"),f=$("teamReminderFeedback");
