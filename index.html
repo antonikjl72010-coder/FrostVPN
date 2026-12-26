@@ -1072,6 +1072,27 @@ body{
         <div class="profile-account-label"><span></span> TELEGRAM ACCOUNT</div>
     </div>
 
+    <div class="profile2-overview">
+        <div class="profile2-overview-head"><div><span class="profile2-kicker">ACCOUNT OVERVIEW</span><strong>Твой Frost ID</strong></div><span class="profile2-orbit">❄</span></div>
+        <div class="profile2-id-row"><div><small>PERSONAL ACCOUNT ID</small><strong id="profile2Id">Ожидаем Telegram…</strong></div><button type="button" onclick="copyFrostProfileId()" aria-label="Скопировать ID">⧉</button></div>
+        <div class="profile2-stats">
+            <div><span>💎</span><small>ТАРИФ</small><strong id="profile2Plan">—</strong></div>
+            <div><span>🗓️</span><small>ДО ОКОНЧАНИЯ</small><strong id="profile2Expiry">—</strong></div>
+            <div><span>🌐</span><small>VPN-СТАТУС</small><strong id="profile2Vpn">DEMO</strong></div>
+        </div>
+        <div class="profile2-sync"><span class="profile2-sync-dot"></span><span id="profile2SyncText">Ожидаем синхронизацию профиля</span></div>
+    </div>
+
+    <div class="profile2-achievements">
+        <div class="profile2-achievements-head"><div><span class="profile2-kicker">ACCOUNT MILESTONES</span><strong>Статус аккаунта</strong></div><span>✦</span></div>
+        <div class="profile2-badges">
+            <div class="profile2-badge" id="profile2TelegramBadge"><span>✈️</span><div><strong>Telegram ID</strong><small>Проверяем данные</small></div><b>…</b></div>
+            <div class="profile2-badge" id="profile2SyncBadge"><span>🔄</span><div><strong>Синхронизация</strong><small>Ожидание API</small></div><b>…</b></div>
+            <div class="profile2-badge" id="profile2PlanBadge"><span>💠</span><div><strong>Тариф</strong><small>Проверяем статус</small></div><b>…</b></div>
+        </div>
+        <p>Это отметки состояния аккаунта, а не игровые достижения или реальные награды.</p>
+    </div>
+
     <div class="profile-section-caption"><span>01</span> ДАННЫЕ АККАУНТА</div>
     <div class="card profile-data-card">
         <div class="profile-data-row">
@@ -1830,6 +1851,43 @@ function showTelegramUser() {
     }
 }
 
+function copyFrostProfileId() {
+    const value = String(tg?.initDataUnsafe?.user?.id || "");
+    if (!value) {
+        setText("profile2SyncText", "Открой Mini App через Telegram, чтобы получить ID.");
+        return;
+    }
+    const done = () => setText("profile2SyncText", "Frost ID скопирован в буфер обмена.");
+    if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(value).then(done).catch(() => setText("profile2SyncText", "Не удалось скопировать ID автоматически."));
+    } else {
+        setText("profile2SyncText", "Копирование недоступно в этом браузере.");
+    }
+}
+
+function updateFrostProfileOverview(data, sub, active) {
+    const user = tg?.initDataUnsafe?.user;
+    const id = user?.id ? String(user.id) : "";
+    setText("profile2Id", id || "Нет Telegram ID");
+    setText("profile2Plan", active ? (sub.plan_title || sub.plan || "Тестовый тариф") : "Нет тарифа");
+    const expiry = sub.expires_at ? new Date(sub.expires_at) : null;
+    if (expiry && !Number.isNaN(expiry.getTime())) {
+        const days = Math.ceil((expiry.getTime() - Date.now()) / 86400000);
+        setText("profile2Expiry", days < 0 ? "Истёк" : days === 0 ? "Сегодня" : days + " дн.");
+    } else {
+        setText("profile2Expiry", active ? "Не указано" : "—");
+    }
+    const tunnelConnected = data.vpn_server !== "not_connected" && Boolean(data.vpn_server);
+    setText("profile2Vpn", tunnelConnected ? "По данным API" : "Не подключён");
+    setText("profile2SyncText", "Данные профиля получены от API FrostVPN");
+    const telegramBadge = document.getElementById("profile2TelegramBadge");
+    const syncBadge = document.getElementById("profile2SyncBadge");
+    const planBadge = document.getElementById("profile2PlanBadge");
+    if (telegramBadge) telegramBadge.innerHTML = '<span>✈️</span><div><strong>Telegram ID</strong><small>' + (id ? "Данные получены" : "Нет Telegram ID") + '</small></div><b>' + (id ? "✓" : "—") + '</b>';
+    if (syncBadge) syncBadge.innerHTML = '<span>🔄</span><div><strong>Синхронизация</strong><small>Ответ API получен</small></div><b>✓</b>';
+    if (planBadge) planBadge.innerHTML = '<span>💠</span><div><strong>Тариф</strong><small>' + (active ? "Есть запись тарифа" : "Не активирован") + '</small></div><b>' + (active ? "✓" : "—") + '</b>';
+}
+
 async function checkApi() {
     setText("apiStatus", "Проверка...");
     setText("supportApi", "Проверка...");
@@ -2073,6 +2131,7 @@ async function loadProfile() {
         }
 
         updateFrostIntelligence(data, sub, active);
+        updateFrostProfileOverview(data, sub, active);
         if (sub.expires_at) {
             const expiry = new Date(sub.expires_at);
             setText("subExpiry", Number.isNaN(expiry.getTime())
@@ -3818,4 +3877,16 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 .smart17-tags>.smart17-priority-important{background:#4b3022;border-color:#f1ad6b66;color:#ffd2a5}
 .smart17-tags>.smart17-priority-normal{background:#123a4c;border-color:#7edcff33;color:#b8eaff}
 @media(max-width:360px){.smart17-summary>div{padding:10px 5px}.smart17-summary strong{font-size:18px}.smart17-search-wrap input{font-size:10px}}
+</style>
+
+<style id="frost-profile-v18">
+/* FROSTVPN PROFILE 2.0 — V18 */
+.profile2-overview,.profile2-achievements{position:relative;overflow:hidden;margin:14px 0;padding:17px;border:1px solid rgba(126,211,255,.23);border-radius:22px;background:radial-gradient(circle at 100% 0%,rgba(69,178,231,.2),transparent 40%),linear-gradient(145deg,#12344e,#091d30);box-shadow:0 12px 30px #0003,inset 0 1px #ffffff0d}
+.profile2-overview-head,.profile2-achievements-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile2-overview-head>div,.profile2-achievements-head>div{display:grid;gap:5px}.profile2-kicker{font-size:8px;font-weight:900;letter-spacing:1.6px;color:#8bdfff}.profile2-overview-head strong,.profile2-achievements-head strong{font-size:17px;color:#f0f9ff}.profile2-orbit{display:grid;place-items:center;width:37px;height:37px;border:1px solid #8bdfff55;border-radius:13px;background:#1a5270;color:#c9f5ff;font-size:21px}
+.profile2-id-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0;padding:12px;border:1px solid #8bdfff2b;border-radius:14px;background:#071a2b}.profile2-id-row>div{display:grid;gap:5px;min-width:0}.profile2-id-row small{font-size:8px;letter-spacing:1px;color:#89abc1}.profile2-id-row strong{font-size:14px;letter-spacing:.7px;color:#eaf8ff;overflow-wrap:anywhere}.profile2-id-row button{flex:0 0 38px;width:38px;height:38px;border:1px solid #7ddcff55;border-radius:12px;background:#164362;color:#d9f7ff;font-size:20px}
+.profile2-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.profile2-stats>div{display:grid;gap:5px;min-width:0;padding:10px 8px;border:1px solid #8bdfff20;border-radius:13px;background:#0a2438}.profile2-stats>div>span{font-size:17px}.profile2-stats small{font-size:7px;letter-spacing:.7px;color:#91b4ca}.profile2-stats strong{font-size:11px;line-height:1.35;color:#effaff;overflow-wrap:anywhere}.profile2-sync{display:flex;align-items:center;gap:8px;margin-top:13px;color:#a8c9dc;font-size:10px}.profile2-sync-dot{width:7px;height:7px;border-radius:50%;background:#68e0b0;box-shadow:0 0 10px #68e0b088}
+.profile2-achievements-head>span{color:#8bdfff;font-size:23px}.profile2-badges{display:grid;gap:8px;margin-top:13px}.profile2-badge{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #8bdfff20;border-radius:13px;background:#0a2438}.profile2-badge>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#164362;font-size:17px}.profile2-badge>div{display:grid;gap:3px;flex:1;min-width:0}.profile2-badge strong{font-size:11px;color:#eaf8ff}.profile2-badge small{font-size:9px;color:#91b4ca}.profile2-badge>b{color:#8ce7c0;font-size:16px}.profile2-achievements>p{margin:11px 1px 0;color:#86a8bd;font-size:9px;line-height:1.5}
+@media(max-width:360px){.profile2-overview,.profile2-achievements{padding:13px}.profile2-stats{gap:5px}.profile2-stats>div{padding:8px 6px}.profile2-stats small{font-size:6px}}
+@media(prefers-reduced-motion:no-preference){.profile2-overview,.profile2-achievements{animation:profile2-enter .35s ease both}@keyframes profile2-enter{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 </style>
