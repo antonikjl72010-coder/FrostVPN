@@ -2095,6 +2095,9 @@ function setText(id, value) {
 }
 
 function go(page) {
+    const target = document.getElementById(page);
+    if (!target || !target.classList.contains("page")) return;
+    document.querySelectorAll(".nav button").forEach(el => el.removeAttribute("aria-current"));
     document.querySelectorAll(".page").forEach(el => {
         el.classList.remove("active");
     });
@@ -2109,6 +2112,7 @@ function go(page) {
         '[data-page="' + page + '"]'
     )?.classList.add("active");
 
+    document.querySelector('[data-page="' + page + '"]')?.setAttribute("aria-current", "page");
     if (page === "settings") { loadFrostSettings(); loadFrostPersonalization(); }
     if (page === "security") refreshSecurityCenter();
     if (page === "payments") {
@@ -2302,8 +2306,10 @@ function openFrostSearch() {
 
 function closeFrostSearch() {
     const overlay = document.getElementById("frostGlobalSearch");
-    if (overlay) overlay.hidden = true;
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
     document.body.classList.remove("frost-search-open");
+    document.querySelector(".frost-global-search-trigger")?.focus();
 }
 
 function renderFrostGlobalSearch(rawQuery) {
@@ -4598,6 +4604,23 @@ html.frost-reduce-motion #frost-snow-layer{display:none!important}
     window.addEventListener("online", updateConnectionNotice);
     window.addEventListener("offline", updateConnectionNotice);
     updateConnectionNotice();
+})();
+</script>
+<script id="frost-navigation-accessibility">
+(function () {
+    const nav = document.querySelector(".nav");
+    if (nav) nav.setAttribute("aria-label", "Разделы кабинета");
+    const active = nav?.querySelector("button.active");
+    if (active) active.setAttribute("aria-current", "page");
+    document.addEventListener("keydown", function (event) {
+        const overlay = document.getElementById("frostGlobalSearch");
+        if (!overlay || overlay.hidden || event.key !== "Tab") return;
+        const items = Array.from(overlay.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])")).filter(el => el.getClientRects().length);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
 })();
 </script>
 </body>
