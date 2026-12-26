@@ -699,6 +699,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.page.active{animation:none}}
 
+
+/* FROST REFERRALS V11 */
+.referral-v11-card{margin:18px 0 22px;padding:19px;border:1px solid rgba(112,202,255,.22);border-radius:23px;background:radial-gradient(ellipse at 100% 0%,rgba(49,155,220,.2),transparent 48%),linear-gradient(145deg,#102b45,#0b1c30);box-shadow:0 15px 38px rgba(0,0,0,.18)}
+.referral-v11-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.referral-v11-top>div{display:grid;gap:5px}
+.referral-v11-kicker{font-size:9px;font-weight:900;letter-spacing:1.6px;color:#7ddcff}.referral-v11-top strong{font-size:20px;font-weight:900;color:#f1f9ff}.referral-v11-top small{font-size:12px;color:#9bb5cc}
+.referral-v11-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#236b9d,#14324f);font-size:25px;border:1px solid #78dfff44}
+.referral-v11-reward{margin:17px 0;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:15px;background:rgba(91,204,255,.08);border:1px solid rgba(91,204,255,.13)}
+.referral-v11-reward>span{font-size:12px;color:#c0d5e7}.referral-v11-reward strong{font-size:20px;color:#7fe0ff;white-space:nowrap}.referral-v11-reward strong small{font-size:10px;color:#9bb5cc}
+.referral-v11-link-label{margin-bottom:8px;font-size:9px;letter-spacing:1.4px;font-weight:900;color:#86a8c4}.referral-v11-link-row{display:flex;gap:7px;min-width:0}
+.referral-v11-link-row input{width:100%;min-width:0;height:43px;padding:0 10px;border:1px solid rgba(129,195,235,.2);border-radius:12px;background:#071727;color:#c7eaff;font-size:10px;outline:none}
+.referral-v11-link-row button,.referral-v11-share{border:0;border-radius:12px;font-weight:800;white-space:nowrap}.referral-v11-link-row button{padding:0 12px;background:#236b9d;color:white;font-size:11px}
+.referral-v11-share{width:100%;margin-top:9px;padding:13px;background:linear-gradient(100deg,#247fb7,#2e9fd0);color:white;font-size:13px}
+.referral-v11-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:13px;border-top:1px solid rgba(145,198,231,.14);font-size:12px;color:#b1c8dc}.referral-v11-foot strong{font-size:18px;color:#f3fbff}
+#communityReferralStatus{margin:10px 0 0;font-size:10px;line-height:1.5;color:#8daac2}
+@media(max-width:360px){.referral-v11-card{padding:15px}.referral-v11-top strong{font-size:18px}.referral-v11-link-row button{padding:0 9px}}
+
 </style>
 <style id="frost-winter-green-global">
 :root{--bg:#052719;--card:#0d3828;--card2:#124632;--green:#73f0a8;--border:rgba(127,239,174,.28);--muted:#b0d9bf;--holiday-red:#ff526b;--holiday-green:#5eff9a;--holiday-gold:#ffd45e;--holiday-blue:#74e7ff}
@@ -1144,6 +1160,15 @@ body{background-attachment:scroll!important}
   <div><span class="activity-stat-symbol">⭐</span><div><strong id="communityPointsShort">—</strong><small>Твои баллы</small></div></div>
   <div><span class="activity-stat-symbol">👥</span><div><strong id="communityReferrals">0</strong><small>Приглашено друзей</small></div></div>
  </div>
+  <div class="referral-v11-card">
+   <div class="referral-v11-top"><div><span class="referral-v11-kicker">FROST COMMUNITY · INVITE</span><strong>Приглашай друзей</strong><small>Поделись персональной ссылкой FrostVPN</small></div><span class="referral-v11-icon">🎁</span></div>
+   <div class="referral-v11-reward"><span>Награда за нового участника</span><strong>+10 <small>демо-баллов</small></strong></div>
+   <div class="referral-v11-link-label">ТВОЯ ПЕРСОНАЛЬНАЯ ССЫЛКА</div>
+   <div class="referral-v11-link-row"><input id="communityReferralLink" type="text" readonly value="Ссылка появится после загрузки профиля" aria-label="Персональная реферальная ссылка"><button type="button" onclick="copyCommunityReferral()">Копировать</button></div>
+   <button class="referral-v11-share" type="button" onclick="shareCommunityReferral()">↗ Поделиться приглашением</button>
+   <div class="referral-v11-foot"><span>👥 Приглашено друзей</span><strong id="communityReferralCount">—</strong></div>
+   <p id="communityReferralStatus" role="status" aria-live="polite">Ссылка формируется по Telegram ID твоего аккаунта.</p>
+  </div>
  <div class="activity-section-heading"><div><span>🎯</span><div><strong>Задания и награды</strong><small>Выполняй доступные задания и забирай баллы</small></div></div><span class="activity-section-index">01</span></div>
  <div class="card activity-panel"><div id="communityTasks" class="activity-task-list">Загружаем задания...</div></div>
  <div class="activity-section-heading activity-history-heading-v2"><div><span>📜</span><div><strong>История операций</strong><small>Последние начисления и действия</small></div></div><span class="activity-section-index">02</span></div>
@@ -2352,6 +2377,35 @@ async function claimCommunityTask(key, button) {
     }
 }
 
+function getCommunityReferralUrl() {
+    const userId = tg?.initDataUnsafe?.user?.id;
+    if (!userId) return "";
+    return "https://t.me/FrostVPN_Official_Bot?start=ref_" + encodeURIComponent(String(userId));
+}
+async function copyCommunityReferral() {
+    const field = document.getElementById("communityReferralLink");
+    const status = document.getElementById("communityReferralStatus");
+    const url = getCommunityReferralUrl();
+    if (!url || !field) { if (status) status.textContent = "Открой Mini App через Telegram, чтобы получить ссылку."; return; }
+    field.value = url;
+    try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+        else { field.focus(); field.select(); if (!document.execCommand("copy")) throw new Error("copy_failed"); }
+        if (status) status.textContent = "Ссылка скопирована. Отправь её другу в Telegram.";
+    } catch (_) {
+        field.focus(); field.select();
+        if (status) status.textContent = "Выделили ссылку — скопируй её вручную.";
+    }
+}
+function shareCommunityReferral() {
+    const url = getCommunityReferralUrl();
+    const status = document.getElementById("communityReferralStatus");
+    if (!url) { if (status) status.textContent = "Открой Mini App через Telegram, чтобы поделиться приглашением."; return; }
+    const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent("Присоединяйся к FrostVPN! ❄️");
+    if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+    else window.open(shareUrl, "_blank", "noopener");
+}
+
 async function loadCommunity() {
     const tasksHost = document.getElementById("communityTasks");
     const historyHost = document.getElementById("communityHistory");
@@ -2364,6 +2418,10 @@ async function loadCommunity() {
         setText("communityPoints", data.points + " демо-баллов");
         setText("communityPointsShort", String(data.points));
         setText("communityReferrals", String(data.referrals));
+        setText("communityReferralCount", String(data.referrals));
+        const referralField = document.getElementById("communityReferralLink");
+        const referralUrl = getCommunityReferralUrl();
+        if (referralField && referralUrl) referralField.value = referralUrl;
         const bar = document.getElementById("communityProgress");
         if (bar) bar.style.width = data.progress + "%";
         setText("communityProgressText", data.next_level
