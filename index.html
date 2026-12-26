@@ -1066,29 +1066,41 @@ body{background-attachment:scroll!important}
  <button id="demoCheckoutNext" class="action" type="button" onclick="showDemoPaymentConfirmation()">Показать демо-подтверждение</button><button class="action secondary" type="button" onclick="closeDemoCheckout()">Закрыть</button>
 </div></div>
 <!-- СЕРВЕРЫ -->
-
 <section id="servers" class="page">
-    <div class="section-heading">Серверы FrostVPN</div>
-    <div class="section-desc">Мониторинг основных и резервных регионов.</div>
+ <div class="servers-heading">
+  <div><div class="servers-kicker">FROSTVPN NETWORK</div><div class="section-heading">Серверы</div><div class="section-desc">Состояние регионов и доступность узлов мониторинга.</div></div>
+  <div class="servers-heading-icon">🌐</div>
+ </div>
 
-    <div class="card">
-        <div class="card-title">🌐 Основные регионы</div>
-        <div id="primaryServerList"><p class="muted">Загрузка статусов...</p></div>
-    </div>
+ <div class="servers-overview">
+  <div class="servers-overview-top"><div><small>СЕТЕВОЙ МОНИТОРИНГ</small><strong>Обзор инфраструктуры</strong></div><span class="servers-demo-tag">LIVE STATUS</span></div>
+  <div class="servers-stats">
+   <div><span class="servers-stat-icon">🖥️</span><small>Всего узлов</small><strong id="serverTotalCount">—</strong></div>
+   <div><span class="servers-stat-icon">🟢</span><small>Онлайн</small><strong id="serverOnlineCount">—</strong></div>
+   <div><span class="servers-stat-icon">🔴</span><small>Недоступны</small><strong id="serverOfflineCount">—</strong></div>
+  </div>
+  <div class="servers-overview-foot"><span><i></i> Данные от API мониторинга</span><span id="serverCheckedAt">Ожидание проверки…</span></div>
+ </div>
 
-    <div class="card">
-        <div class="card-title">🧊 Резервные регионы</div>
-        <div id="backupServerList"><p class="muted">Загрузка статусов...</p></div>
-    </div>
+ <div class="servers-region-title"><div><span>01</span><div><strong>Основные регионы</strong><small>Приоритетные узлы сети</small></div></div><b>🌍</b></div>
+ <div class="card servers-list-card"><div id="primaryServerList"><p class="muted">Загрузка статусов...</p></div></div>
 
-    <div class="card">
-        <div class="card-title">🔁 Проверка доступности</div>
-        <div class="info"><span>Рекомендуемый узел</span><strong id="recommendedServer">Проверяем...</strong></div>
-        <div class="info"><span>Переключение VPN</span><strong id="failoverStatus">Не подключено</strong></div>
-        <p class="muted" id="serverMonitorNote">Проверяются только серверы, которые администратор подключил к мониторингу. Рекомендация доступного узла не переключает VPN-туннель автоматически.</p>
-        <button class="action secondary" type="button" onclick="loadServerStatuses()">Обновить статусы</button>
-        <div class="muted" id="serverCheckedAt" role="status"></div>
-    </div>
+ <div class="servers-region-title"><div><span>02</span><div><strong>Резервные регионы</strong><small>Дополнительные узлы мониторинга</small></div></div><b>🧊</b></div>
+ <div class="card servers-list-card"><div id="backupServerList"><p class="muted">Загрузка статусов...</p></div></div>
+
+ <div class="servers-recommend-card">
+  <div class="servers-recommend-head"><span>🧭</span><div><small>SMART ROUTING</small><strong>Рекомендация системы</strong></div></div>
+  <div class="servers-recommend-value" id="recommendedServer">Проверяем доступные узлы…</div>
+  <div class="servers-divider"></div>
+  <div class="servers-failover-row"><span>Автоматическое переключение</span><strong id="failoverStatus">Не подключено</strong></div>
+  <p id="serverMonitorNote">Мониторинг показывает доступность настроенных узлов. Рекомендация не означает, что VPN-туннель подключён.</p>
+ </div>
+
+ <div class="servers-refresh-panel">
+  <div><strong>Обновить мониторинг</strong><small>Запросить актуальные статусы у сервера API.</small></div>
+  <button id="serverRefreshButton" class="servers-refresh-button" type="button" onclick="loadServerStatuses()">↻ Обновить</button>
+ </div>
+ <div class="servers-disclaimer">ⓘ <span>Важно: в текущей демо-версии реальное VPN-подключение и автоматическое переключение туннеля не настроены. Здесь отображается только ответ API мониторинга.</span></div>
 </section>
 
 <!-- АКТИВНОСТЬ И ДОСТИЖЕНИЯ -->
@@ -1387,32 +1399,33 @@ function renderServerGroup(targetId, servers) {
 
     if (!servers.length) {
         const empty = document.createElement("p");
-        empty.className = "muted";
-        empty.textContent = "Нет данных.";
+        empty.className = "servers-empty";
+        empty.textContent = "Узлы этого типа пока не добавлены в мониторинг.";
         target.appendChild(empty);
         return;
     }
 
     servers.forEach(server => {
         const row = document.createElement("div");
-        row.className = "server";
+        row.className = "server servers-node";
         const details = document.createElement("div");
+        details.className = "servers-node-details";
         const name = document.createElement("div");
         name.className = "server-name";
-        name.textContent = (server.flag || "") + " " + server.name;
+        name.textContent = ((server.flag || "🌐") + " " + (server.name || "Без названия")).trim();
         const region = document.createElement("div");
         region.className = "server-desc";
-        region.textContent = server.region || "";
+        region.textContent = server.region || "Регион не указан";
         details.append(name, region);
 
         const status = document.createElement("div");
-        status.className = "server-status";
+        status.className = "server-status servers-node-status " + (server.status === "online" ? "is-online" : server.status === "offline" ? "is-offline" : "is-unknown");
         if (server.status === "online") {
-            status.textContent = "🟢 Онлайн" + (server.latency_ms != null ? " · " + server.latency_ms + " мс" : "");
+            status.textContent = "● Онлайн" + (server.latency_ms != null ? " · " + server.latency_ms + " мс" : "");
         } else if (server.status === "offline") {
-            status.textContent = "🔴 Недоступен";
+            status.textContent = "● Недоступен";
         } else {
-            status.textContent = "⚪ Не настроен";
+            status.textContent = "● Не настроен";
         }
         row.append(details, status);
         target.appendChild(row);
@@ -1420,38 +1433,53 @@ function renderServerGroup(targetId, servers) {
 }
 
 async function loadServerStatuses() {
-    setText("recommendedServer", "Проверяем...");
-    setText("serverMonitorNote", "Запрашиваем статус API...");
+    const refreshButton = document.getElementById("serverRefreshButton");
+    if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Проверка…";
+    }
+    setText("recommendedServer", "Проверяем доступные узлы…");
+    setText("serverMonitorNote", "Запрашиваем актуальные данные у API мониторинга...");
     try {
         const response = await fetch(API_URL + "/servers/status", { cache: "no-store" });
-        if (!response.ok) {
-            throw new Error("API вернул HTTP " + response.status);
-        }
+        if (!response.ok) throw new Error("API вернул HTTP " + response.status);
         let data;
         try {
             data = await response.json();
         } catch (parseError) {
             throw new Error("API ответил не в формате JSON");
         }
-        if (!Array.isArray(data.servers)) {
-            throw new Error("В ответе API нет списка серверов");
-        }
+        if (!Array.isArray(data.servers)) throw new Error("В ответе API нет списка серверов");
+
         const servers = data.servers;
+        const onlineCount = servers.filter(item => item.status === "online").length;
+        const offlineCount = servers.filter(item => item.status === "offline").length;
+        setText("serverTotalCount", String(servers.length));
+        setText("serverOnlineCount", String(onlineCount));
+        setText("serverOfflineCount", String(offlineCount));
         renderServerGroup("primaryServerList", servers.filter(item => item.kind === "primary"));
         renderServerGroup("backupServerList", servers.filter(item => item.kind === "backup"));
 
         const recommended = servers.find(item => item.id === data.recommended_server);
-        setText("recommendedServer", recommended ? recommended.flag + " " + recommended.name : "Нет доступных настроенных узлов");
+        setText("recommendedServer", recommended ? ((recommended.flag || "🌐") + " " + recommended.name) : "Нет доступных настроенных узлов");
         setText("failoverStatus", data.automatic_failover === "active" ? "Активно" : "Ожидает VPN-клиент");
         setText("serverMonitorNote", data.vpn_tunnel_connected
-            ? "Состояние узлов обновлено. Автоматическое переключение зависит от подключённого VPN-клиента."
-            : "Мониторинг проверяет доступность настроенных узлов. Сейчас VPN-туннель не подключён; выбор рекомендуемого узла не переключает VPN автоматически.");
-        setText("serverCheckedAt", data.checked_at ? "Последняя проверка: " + new Date(data.checked_at * 1000).toLocaleString("ru-RU") : "");
+            ? "Статусы узлов получены. Автоматическое переключение возможно только при подключённом и настроенном VPN-клиенте."
+            : "Узлы проверяются отдельно от VPN-подключения. Сейчас VPN-туннель не подключён, поэтому выбор рекомендуемого узла не переключает трафик.");
+        setText("serverCheckedAt", data.checked_at ? "Проверено: " + new Date(data.checked_at * 1000).toLocaleString("ru-RU") : "Проверка завершена");
     } catch (error) {
+        setText("serverTotalCount", "—");
+        setText("serverOnlineCount", "—");
+        setText("serverOfflineCount", "—");
         setText("recommendedServer", "Мониторинг недоступен");
         setText("failoverStatus", "Не подключено");
-        setText("serverMonitorNote", "Причина: " + (error && error.message ? error.message : "ошибка сети/CORS") + ". API: " + API_URL + "/servers/status");
-        setText("serverCheckedAt", "Нажми «Обновить статусы» после перезапуска backend.");
+        setText("serverMonitorNote", "Не удалось получить статусы: " + (error && error.message ? error.message : "ошибка сети или CORS") + ".");
+        setText("serverCheckedAt", "Проверь API и повтори запрос.");
+    } finally {
+        if (refreshButton) {
+            refreshButton.disabled = false;
+            refreshButton.textContent = "↻ Обновить";
+        }
     }
 }
 
@@ -2628,5 +2656,46 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 @media(max-width:370px){.subscription-plan-grid{gap:7px}.subscription-plan-grid .v6-plan-card{padding:10px}.subscription-plan-grid .v6-plan-price{font-size:20px}.subscription-current{padding:15px}.subscription-facts>div{padding:9px}}
 @media(min-width:520px){.subscription-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-\n</body>
+\n<style id="frost-servers-v4">
+.servers-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 2px 15px}
+.servers-heading .section-heading{margin:5px 0 3px}
+.servers-heading .section-desc{margin:0;max-width:290px}
+.servers-kicker{color:#8ce5ad;font-size:8px;font-weight:950;letter-spacing:1.8px}
+.servers-heading-icon{width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid #8ce2aa40;border-radius:17px;background:linear-gradient(145deg,#174d35,#0b3021);font-size:25px;box-shadow:0 8px 20px #0003}
+.servers-overview{padding:17px;border:1px solid #8ce2aa38;border-radius:21px;background:radial-gradient(circle at 100% 0%,#4bbd7925,transparent 42%),linear-gradient(145deg,#12442f,#082b1e);box-shadow:0 12px 27px #0003}
+.servers-overview-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.servers-overview-top>div{display:grid;gap:4px}.servers-overview-top small{color:#91d9aa;font-size:8px;font-weight:950;letter-spacing:1.4px}.servers-overview-top strong{font-size:14px}
+.servers-demo-tag{padding:5px 7px;border:1px solid #8fe6ae44;border-radius:8px;background:#082c1d;color:#b9f4c9;font-size:7px;font-weight:950;letter-spacing:.8px}
+.servers-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.servers-stats>div{display:grid;gap:5px;min-width:0;padding:10px 8px;border:1px solid #b5f0c51c;border-radius:13px;background:#041e1680}
+.servers-stat-icon{font-size:15px}.servers-stats small{color:#a7cbb4;font-size:8px;line-height:1.3}.servers-stats strong{color:#e6ffec;font-size:20px;line-height:1}
+.servers-overview-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid #ffffff19;color:#a8cfb5;font-size:8px}
+.servers-overview-foot>span:first-child{display:flex;align-items:center;gap:6px}.servers-overview-foot i{width:6px;height:6px;border-radius:50%;background:#83f0a8;box-shadow:0 0 8px #83f0a8}
+.servers-region-title{display:flex;align-items:center;justify-content:space-between;margin:23px 3px 9px}
+.servers-region-title>div{display:flex;align-items:center;gap:10px}.servers-region-title>div>span{display:grid;place-items:center;width:29px;height:29px;border:1px solid #8ce2aa3d;border-radius:9px;background:#103b29;color:#a7efbc;font-size:9px;font-weight:950}
+.servers-region-title>div>div{display:grid;gap:3px}.servers-region-title strong{font-size:13px}.servers-region-title small{color:#9fc4ac;font-size:9px}.servers-region-title>b{font-size:19px}
+.servers-list-card{padding:4px 14px!important;background:linear-gradient(145deg,#103b29,#08291d)!important;border-color:#8ce2aa32!important}
+.servers-node{gap:9px;padding:14px 0;border-bottom:1px solid #ffffff16}.servers-node:last-child{border-bottom:0}
+.servers-node-details{min-width:0;flex:1}.servers-node .server-name{font-size:12px;color:#edfff2}.servers-node .server-desc{font-size:9px;color:#a2c6af;line-height:1.4}
+.servers-node-status{flex:none;padding:6px 8px;border:1px solid transparent;border-radius:8px;font-size:8px;font-weight:900;white-space:nowrap}
+.servers-node-status.is-online{color:#a8f3bd;background:#164a30;border-color:#83e6a544}
+.servers-node-status.is-offline{color:#ffc0c5;background:#512b2e;border-color:#ff8f9a44}
+.servers-node-status.is-unknown{color:#d7d4b0;background:#494326;border-color:#e6d77b40}
+.servers-empty{margin:0;padding:16px 2px;color:#a9cdb6;font-size:10px;line-height:1.5}
+.servers-recommend-card{margin-top:22px;padding:17px;border:1px solid #7ddcff35;border-radius:20px;background:radial-gradient(circle at 100% 0%,#3aa9d526,transparent 42%),linear-gradient(145deg,#123b55,#0a263b);box-shadow:0 10px 24px #0003}
+.servers-recommend-head{display:flex;align-items:center;gap:10px}.servers-recommend-head>span{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#1a4b67;font-size:19px}
+.servers-recommend-head>div{display:grid;gap:3px}.servers-recommend-head small{color:#9edff4;font-size:8px;font-weight:950;letter-spacing:1.3px}.servers-recommend-head strong{font-size:13px}
+.servers-recommend-value{margin-top:15px;color:#c6f1ff;font-size:17px;font-weight:900;overflow-wrap:anywhere}
+.servers-divider{height:1px;margin:14px 0;background:#ffffff1c}
+.servers-failover-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px}.servers-failover-row span{color:#a9c9dc}.servers-failover-row strong{color:#ffdc9b;text-align:right}
+.servers-recommend-card>p{margin:11px 0 0;color:#a6c5d8;font-size:9px;line-height:1.55}
+.servers-refresh-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:13px;border:1px solid #8ce2aa2e;border-radius:16px;background:#0d3525}
+.servers-refresh-panel>div{display:grid;gap:4px;min-width:0}.servers-refresh-panel strong{font-size:11px}.servers-refresh-panel small{color:#a6cbb3;font-size:8px;line-height:1.4}
+.servers-refresh-button{flex:none;padding:10px 12px;border:1px solid #83e6a855!important;border-radius:11px;background:linear-gradient(110deg,#176b40,#238b51)!important;color:#effff4!important;font-size:10px;font-weight:900}
+.servers-refresh-button:disabled{opacity:.6}
+.servers-disclaimer{display:flex;gap:8px;margin:12px 2px 5px;color:#c9bd91;font-size:9px;line-height:1.55}.servers-disclaimer:first-letter{color:#f3ce72}
+@media(max-width:360px){.servers-overview{padding:14px}.servers-stats{gap:6px}.servers-stats>div{padding:9px 6px}.servers-stats small{font-size:7px}.servers-overview-foot{font-size:7px}.servers-node-status{font-size:7px;padding:5px 6px}.servers-refresh-panel{align-items:flex-start;flex-direction:column}.servers-refresh-button{width:100%}}
+</style>
+
+</body>
 </html>
