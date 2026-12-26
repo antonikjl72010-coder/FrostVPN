@@ -318,7 +318,13 @@ async function loadServers(){
     reality_public_key:configInputs.reality_public_key.value.trim(),
     reality_sni:configInputs.reality_sni.value.trim(),
     reality_short_id:configInputs.reality_short_id.value.trim()
-   });actions.append(save);const heartbeat=document.createElement("small");heartbeat.className="muted";heartbeat.textContent=node.heartbeat_configured?(node.last_seen_at?"Последний сигнал: "+new Date(node.last_seen_at).toLocaleString():"Ключ создан · ожидается первый сигнал"):"Heartbeat не настроен";card.append(heartbeat);if(node.last_latency_ms!==null&&node.last_latency_ms!==undefined){const latency=document.createElement("small");latency.className="muted";latency.textContent="Задержка: "+node.last_latency_ms+" мс";card.append(latency)}if(canWrite){const tokenBtn=document.createElement("button");tokenBtn.textContent=node.heartbeat_configured?"Перевыпустить ключ узла":"Создать ключ heartbeat";tokenBtn.onclick=()=>rotateNodeHeartbeatToken(node.id,node.code);actions.append(tokenBtn)}
+   });actions.append(save);const heartbeat=document.createElement("small");heartbeat.className="muted";heartbeat.textContent=node.heartbeat_configured?(node.last_seen_at?"Последний сигнал: "+new Date(node.last_seen_at).toLocaleString():"Ключ создан · ожидается первый сигнал"):"Heartbeat не настроен";card.append(heartbeat);
+   const syncInfo=document.createElement("small");syncInfo.className="muted";
+   if(node.last_sync_at){syncInfo.textContent=(node.last_sync_ok?"✓ Синхронизация успешна":"⚠ Ошибка синхронизации")+" · клиентов: "+(node.synced_clients||0)+" · "+new Date(node.last_sync_at).toLocaleString()+(node.agent_version?" · агент "+node.agent_version:"");if(!node.last_sync_ok)syncInfo.className="msg"}
+   else syncInfo.textContent="Синхронизация клиентов: ещё не получен отчёт агента";
+   card.append(syncInfo);
+   if(node.sync_error){const syncError=document.createElement("small");syncError.className="msg";syncError.textContent="Последняя ошибка: "+node.sync_error;card.append(syncError)}
+   if(node.last_latency_ms!==null&&node.last_latency_ms!==undefined){const latency=document.createElement("small");latency.className="muted";latency.textContent="Задержка: "+node.last_latency_ms+" мс";card.append(latency)}if(canWrite){const tokenBtn=document.createElement("button");tokenBtn.textContent=node.heartbeat_configured?"Перевыпустить ключ узла":"Создать ключ heartbeat";tokenBtn.onclick=()=>rotateNodeHeartbeatToken(node.id,node.code);actions.append(tokenBtn)}
    if(canWrite){const del=document.createElement("button");del.textContent="Удалить";del.onclick=()=>deleteServerNode(node.id,node.code);actions.append(del)}card.append(actions);host.append(card);
   }
   $("serverManagerMessage").textContent=canWrite?"Изменения доступны владельцу и заместителю владельца.":"Режим просмотра: изменение серверов доступно владельцу и заместителю владельца.";
