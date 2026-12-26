@@ -1128,43 +1128,16 @@ body{background-attachment:scroll!important}
 </section>
 
 <!-- УВЕДОМЛЕНИЯ -->
-
 <section id="notifications" class="page">
-    <div class="section-heading">Уведомления</div>
-    <div class="section-desc">Управляй сообщениями FrostVPN в приложении и Telegram.</div>
-
-    <div class="card">
-        <div class="card-title">⚙️ Каналы уведомлений</div>
-        <label class="info" for="notifyTelegram">
-            <span>✈️ Сообщения в Telegram</span>
-            <input id="notifyTelegram" type="checkbox" checked style="width:22px;height:22px;accent-color:#39aaff">
-        </label>
-        <label class="info" for="notifyApp">
-            <span>🔔 Уведомления в Mini App</span>
-            <input id="notifyApp" type="checkbox" checked style="width:22px;height:22px;accent-color:#39aaff">
-        </label>
-        <button class="action" onclick="saveNotificationPreferences()">Сохранить настройки</button>
-        <div id="notificationSettingsStatus" class="muted" role="status" style="margin-top:10px"></div>
-    </div>
-
-    <div class="card">
-        <div class="notification-history-heading">
-            <div class="card-title">📬 История уведомлений</div>
-            <button id="markAllNotificationsRead" class="notification-read-all" type="button" onclick="markAllNotificationsRead()">Прочитать все</button>
-        </div>
-        <div id="notificationHistory" class="muted" aria-live="polite">Загрузка...</div>
-        <button class="action secondary" onclick="loadNotifications()">↻ Обновить</button>
-    </div>
-
-    <div class="card">
-        <div class="card-title">Какие события предусмотрены</div>
-        <div class="feature">💳 Оплата и статус платежа</div>
-        <div class="feature">💎 Изменение и окончание подписки</div>
-        <div class="feature">📊 Обновление лимита трафика</div>
-        <div class="feature">🎟️ Активация промокода</div>
-        <div class="feature">↩️ Статус возврата</div>
-    </div>
-    <p class="muted">События тестовых заказов, промокодов и тестовых записей автоматически появляются здесь. Реальные платежи и VPN-трафик пока не подключены.</p>
+<div class="notify-heading"><div><div class="notify-kicker">FROSTVPN · MESSAGE CENTER</div><div class="section-heading">Уведомления</div><div class="section-desc">Важные события и обновления твоего кабинета.</div></div><div class="notify-heading-icon">🔔</div></div>
+<div class="notify-overview"><div class="notify-overview-top"><div><small>ТВОЙ ЦЕНТР СОБЫТИЙ</small><strong>Всё под контролем</strong></div><span class="notify-live-dot">● ONLINE</span></div><div class="notify-overview-stats"><div><strong id="notifyTotalCount">—</strong><small>Всего событий</small></div><div><strong id="notifyUnreadCount">—</strong><small>Не прочитано</small></div></div><div class="notify-overview-foot"><span>📬 История аккаунта</span><span id="notifyLastUpdated">Ожидание загрузки</span></div></div>
+<div class="notify-section-title"><div><strong>⚙️ Настройки доставки</strong><small>Выбери, где получать уведомления</small></div><span>01</span></div>
+<div class="card notify-settings-card"><label class="notify-setting-row" for="notifyTelegram"><span class="notify-setting-icon">✈️</span><span class="notify-setting-copy"><strong>Сообщения в Telegram</strong><small>Уведомления через Telegram-бота</small></span><input id="notifyTelegram" type="checkbox" checked></label><div class="notify-setting-divider"></div><label class="notify-setting-row" for="notifyApp"><span class="notify-setting-icon">🔔</span><span class="notify-setting-copy"><strong>Внутри Mini App</strong><small>События в истории приложения</small></span><input id="notifyApp" type="checkbox" checked></label><button class="notify-save-button" type="button" onclick="saveNotificationPreferences()">Сохранить настройки</button><div id="notificationSettingsStatus" class="notify-settings-status" role="status" aria-live="polite"></div></div>
+<div class="notify-section-title notify-history-title"><div><strong>📬 История уведомлений</strong><small>Платежи, подписка, промокоды и другие события</small></div><span>02</span></div>
+<div class="notify-filter-row" role="group" aria-label="Фильтр уведомлений"><button type="button" class="notify-filter active" data-notify-filter="all" onclick="setNotificationFilter('all',this)">Все</button><button type="button" class="notify-filter" data-notify-filter="unread" onclick="setNotificationFilter('unread',this)">Новые</button><button type="button" class="notify-filter" data-notify-filter="read" onclick="setNotificationFilter('read',this)">Прочитанные</button></div>
+<div class="notify-history-toolbar"><span id="notifyVisibleCount">Загрузка списка…</span><button id="markAllNotificationsRead" class="notification-read-all" type="button" onclick="markAllNotificationsRead()">Прочитать все</button></div>
+<div class="card notify-history-card"><div id="notificationHistory" class="notify-history-list" aria-live="polite">Загрузка...</div><button class="notify-refresh-button" type="button" onclick="loadNotifications()">↻ Обновить историю</button></div>
+<div class="notify-info-note"><span>ⓘ</span><p>Здесь отображаются события, которые действительно передал backend. Реальные платежи и VPN-трафик пока не подключены. Настройки каналов зависят от реализации уведомлений на сервере.</p></div>
 </section>
 
 <!-- ПОМОЩЬ -->
