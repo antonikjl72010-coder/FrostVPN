@@ -1793,26 +1793,48 @@ function updateNotificationBadge(count) {
     badge.setAttribute("aria-label", unread + " непрочитанных уведомлений");
 }
 
+let currentNotificationFilter = "all";
+
+function setNotificationFilter(filter, button) {
+    currentNotificationFilter = filter;
+    document.querySelectorAll("[data-notify-filter]").forEach(item => {
+        item.classList.toggle("active", item.dataset.notifyFilter === filter);
+    });
+    if (window.__frostNotificationItems) renderNotificationHistory(window.__frostNotificationItems);
+}
+
 function renderNotificationHistory(items) {
     const host = document.getElementById("notificationHistory");
+    if (!host) return;
+    window.__frostNotificationItems = items;
     host.replaceChildren();
     const markAll = document.getElementById("markAllNotificationsRead");
     const unreadCount = items.filter(item => !item.read).length;
     if (markAll) markAll.hidden = unreadCount === 0;
-    if (!items.length) {
-        host.textContent = "Пока уведомлений нет. Когда появятся события, они будут отображаться здесь.";
+    setText("notifyTotalCount", String(items.length));
+    setText("notifyUnreadCount", String(unreadCount));
+    const filtered = items.filter(item => currentNotificationFilter === "all" ||
+        (currentNotificationFilter === "unread" ? !item.read : !!item.read));
+    setText("notifyVisibleCount", filtered.length + " из " + items.length + " уведомлений");
+    if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "notify-empty-state";
+        empty.textContent = items.length
+            ? (currentNotificationFilter === "unread" ? "Новых уведомлений нет — всё прочитано!" : "В этой категории пока пусто.")
+            : "Пока уведомлений нет. Когда появятся события, они будут отображаться здесь.";
+        host.append(empty);
         return;
     }
-    for (const item of items) {
+    for (const item of filtered) {
         const card = document.createElement("article");
-        card.className = "notification-item" + (item.read ? " is-read" : " is-unread");
+        card.className = "notification-item notify-item-v6" + (item.read ? " is-read" : " is-unread");
         const top = document.createElement("div");
         top.className = "notification-item-top";
         const title = document.createElement("strong");
         title.textContent = item.title || "Уведомление FrostVPN";
         const state = document.createElement("span");
         state.className = "notification-state";
-        state.textContent = item.read ? "Прочитано" : "Новое";
+        state.textContent = item.read ? "✓ Прочитано" : "● Новое";
         top.append(title, state);
         const message = document.createElement("div");
         message.className = "muted notification-message";
@@ -1840,6 +1862,7 @@ async function refreshNotificationData() {
     document.getElementById("notifyApp").checked = !!data.preferences?.app;
     renderNotificationHistory(data.notifications || []);
     updateNotificationBadge(data.unread_count ?? (data.notifications || []).filter(item => !item.read).length);
+    setText("notifyLastUpdated", "Обновлено: " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"}));
     return data;
 }
 
@@ -2721,6 +2744,52 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .activity-demo-note{display:flex;gap:8px;margin:13px 3px 5px;padding:11px;border:1px solid #d6bd7440;border-radius:13px;background:#342d1b55;color:#d8c995}
 .activity-demo-note>span{flex:none;color:#f0d47f;font-size:13px}.activity-demo-note p{margin:0;font-size:8px;line-height:1.55}
 @media(max-width:360px){.activity-rank-hero{padding:15px}.activity-rank-copy strong{font-size:20px}.activity-stats-v2>div{padding:10px 8px;gap:7px}.activity-stat-symbol{width:30px;height:30px}.activity-task{align-items:flex-start}.activity-claim{padding:7px 8px}}
+</style>
+
+<style id="frost-notifications-v6">
+.notify-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 2px 16px}
+.notify-heading .section-heading{margin:5px 0 3px}.notify-heading .section-desc{margin:0;max-width:290px}
+.notify-kicker{color:#8ce5ad;font-size:8px;font-weight:950;letter-spacing:1.7px}
+.notify-heading-icon{width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid #8ce2aa40;border-radius:17px;background:linear-gradient(145deg,#174d35,#0b3021);font-size:25px;box-shadow:0 8px 20px #0003}
+.notify-overview{padding:17px;border:1px solid #8ce2aa38;border-radius:21px;background:radial-gradient(circle at 100% 0%,#4bbd7925,transparent 42%),linear-gradient(145deg,#12442f,#082b1e);box-shadow:0 12px 27px #0003}
+.notify-overview-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.notify-overview-top>div{display:grid;gap:4px}
+.notify-overview-top small{color:#91d9aa;font-size:8px;font-weight:950;letter-spacing:1.4px}.notify-overview-top strong{font-size:14px}
+.notify-live-dot{color:#aef2c0;font-size:8px;font-weight:950;letter-spacing:.7px}
+.notify-overview-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.notify-overview-stats>div{display:grid;gap:5px;padding:12px;border:1px solid #b5f0c51c;border-radius:13px;background:#041e1680}
+.notify-overview-stats strong{color:#e6ffec;font-size:23px;line-height:1}.notify-overview-stats small{color:#a7cbb4;font-size:9px}
+.notify-overview-foot{display:flex;justify-content:space-between;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid #ffffff19;color:#a8cfb5;font-size:8px}
+.notify-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 3px 9px}
+.notify-section-title>div{display:grid;gap:3px}.notify-section-title strong{font-size:12px;color:#effff3}.notify-section-title small{font-size:8px;color:#a4c7af}
+.notify-section-title>span{color:#7eaf90;font-size:9px;font-weight:950;letter-spacing:1px}
+.notify-settings-card{padding:5px 14px 13px!important;border:1px solid #8ce2aa2e!important;border-radius:17px!important;background:linear-gradient(145deg,#103727,#09271d)!important}
+.notify-setting-row{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer}
+.notify-setting-icon{width:35px;height:35px;display:grid;place-items:center;flex:none;border-radius:11px;background:#194a32;font-size:16px}
+.notify-setting-copy{display:grid;gap:3px;flex:1;min-width:0}.notify-setting-copy strong{font-size:10px;color:#effff3}.notify-setting-copy small{font-size:8px;color:#a4c7af}
+.notify-setting-row input{width:20px;height:20px;flex:none;accent-color:#58d58a}
+.notify-setting-divider{height:1px;background:#ffffff16}
+.notify-save-button{width:100%;margin-top:7px;padding:11px;border:1px solid #83e6a855;border-radius:11px;background:linear-gradient(110deg,#176b40,#238b51);color:#effff4;font-size:10px;font-weight:900}
+.notify-settings-status{min-height:14px;margin-top:8px;color:#a8dfb8;font-size:9px}
+.notify-history-title{margin-top:23px}
+.notify-filter-row{display:flex;gap:7px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}.notify-filter-row::-webkit-scrollbar{display:none}
+.notify-filter{flex:none;padding:8px 13px;border:1px solid #8ce2aa32;border-radius:20px;background:#0d3022;color:#b5d4bf;font-size:9px;font-weight:850}
+.notify-filter.active{border-color:#8ce2aa88;background:#1a6840;color:#edfff2;box-shadow:0 4px 12px #0002}
+.notify-history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#9fc4ac;font-size:8px}
+.notify-history-toolbar .notification-read-all{border-color:#83e6a855;background:#123f2b;color:#dffff0}
+.notify-history-card{padding:11px!important;border:1px solid #8ce2aa2c!important;border-radius:17px!important;background:linear-gradient(145deg,#103727,#09271d)!important}
+.notify-history-list{display:grid;gap:8px}.notify-item{margin:0;padding:13px;border:1px solid #ffffff18;border-radius:14px;background:#08271c}
+.notify-item.is-unread{border-color:#83e6a866;background:linear-gradient(120deg,#16452e,#09271c)}
+.notify-item.is-read{opacity:.82}.notify-item .notification-item-top strong{font-size:11px;color:#effff3}
+.notify-item .notification-state{padding:4px 7px;border-radius:20px;font-size:8px;color:#b9f4c9;border-color:#83e6a844}
+.notify-item.is-read .notification-state{color:#a5bba9;border-color:#78928244}
+.notify-item .notification-message{color:#b4d2bd;font-size:9px;line-height:1.55}
+.notify-item .notification-date{color:#83ad91;font-size:8px}
+.notify-item .notification-read-button{border-color:#83e6a855;background:#123f2b;color:#dffff0;font-size:9px}
+.notify-empty-state{padding:23px 12px;text-align:center;color:#a8cbb3;font-size:10px;line-height:1.6}
+.notify-refresh-button{width:100%;margin-top:10px;padding:10px;border:1px solid #83e6a844;border-radius:11px;background:#123f2b;color:#dffff0;font-size:9px;font-weight:850}
+.notify-info-note{display:flex;gap:8px;margin:12px 3px 5px;padding:11px;border:1px solid #d6bd7440;border-radius:13px;background:#342d1b55;color:#d8c995}
+.notify-info-note>span{flex:none;color:#f0d47f;font-size:13px}.notify-info-note p{margin:0;font-size:8px;line-height:1.55}
+@media(max-width:360px){.notify-overview{padding:14px}.notify-history-toolbar{align-items:flex-start}.notify-history-toolbar .notification-read-all{font-size:8px;padding:7px}.notify-item{padding:11px}.notify-item .notification-item-top{gap:6px}}
 </style>
 
 </body>
