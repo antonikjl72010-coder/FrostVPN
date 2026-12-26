@@ -1201,6 +1201,32 @@ body{background-attachment:scroll!important}
   <button class="support-v7-refresh-system" type="button" onclick="refreshAll()">Проверить систему ↗</button>
  </div>
  <div class="support-v7-footnote">Ответы поддержки зависят от работы команды. Реальное VPN-подключение пока не настроено.</div>
+</section></section>
+
+<!-- НАСТРОЙКИ -->
+<section id="settings" class="page">
+ <div class="set10-heading"><div><div class="set10-kicker">FROSTVPN · CONTROL CENTER</div><div class="section-heading">Настройки</div><div class="section-desc">Настрой внешний вид и поведение Mini App под себя.</div></div><div class="set10-heading-icon">⚙️</div></div>
+ <div class="set10-hero"><div class="set10-hero-top"><span>❄ PERSONAL SPACE</span><span class="set10-state"><i></i> ЛОКАЛЬНЫЕ НАСТРОЙКИ</span></div><h2>Твой FrostVPN.<br><span>Твои правила.</span></h2><p>Персонализация сохраняется на этом устройстве. Она не меняет тариф, VPN-подключение или настройки Telegram.</p><div class="set10-hero-foot"><span>🎨 Внешний вид</span><span>📱 Интерфейс</span><span>🔐 Приватность</span></div></div>
+ <div class="set10-group-title"><span>01</span><div><strong>Внешний вид</strong><small>Выбери акцент приложения</small></div></div>
+ <div class="set10-card"><div class="set10-card-head"><div><strong>Цветовая тема</strong><small>Измени цвет акцентов интерфейса</small></div><span>🎨</span></div>
+  <div class="set10-themes" role="group" aria-label="Цвет акцента">
+   <button type="button" class="set10-theme active" data-accent="blue" onclick="applyFrostAccent('blue')"><i class="set10-swatch set10-blue"></i><span>Ice Blue</span><small>Лёд</small></button>
+   <button type="button" class="set10-theme" data-accent="green" onclick="applyFrostAccent('green')"><i class="set10-swatch set10-green"></i><span>Emerald</span><small>Изумруд</small></button>
+   <button type="button" class="set10-theme" data-accent="purple" onclick="applyFrostAccent('purple')"><i class="set10-swatch set10-purple"></i><span>Violet</span><small>Фиолетовый</small></button>
+   <button type="button" class="set10-theme" data-accent="rose" onclick="applyFrostAccent('rose')"><i class="set10-swatch set10-rose"></i><span>Rose</span><small>Розовый</small></button>
+  </div>
+  <div class="set10-setting-row"><div><strong>Уменьшить анимации</strong><small>Меньше движения и переходов</small></div><label class="set10-switch"><input id="set10ReducedMotion" type="checkbox" onchange="applyFrostMotion(this.checked)"><span></span></label></div>
+ </div>
+ <div class="set10-group-title"><span>02</span><div><strong>Удобство</strong><small>Настрой плотность интерфейса</small></div></div>
+ <div class="set10-card"><div class="set10-card-head"><div><strong>Размер элементов</strong><small>Выбери комфортное расстояние между блоками</small></div><span>📐</span></div>
+  <div class="set10-density" role="group" aria-label="Плотность интерфейса"><button type="button" data-density="comfortable" class="active" onclick="applyFrostDensity('comfortable')"><strong>Комфортно</strong><small>Больше воздуха</small></button><button type="button" data-density="compact" onclick="applyFrostDensity('compact')"><strong>Компактно</strong><small>Больше на экране</small></button></div>
+  <div class="set10-setting-row"><div><strong>Язык приложения</strong><small>Доступный интерфейс</small></div><span class="set10-language">🇷🇺 Русский <small>Текущий</small></span></div>
+ </div>
+ <div class="set10-group-title"><span>03</span><div><strong>Уведомления</strong><small>Управление событиями аккаунта</small></div></div>
+ <div class="set10-card set10-link-card"><div class="set10-card-head"><div><strong>Центр уведомлений</strong><small>Настройки доставки и история событий</small></div><span>🔔</span></div><button type="button" class="set10-open-link" onclick="go('notifications')">Открыть настройки уведомлений <span>→</span></button></div>
+ <div class="set10-group-title"><span>04</span><div><strong>Приватность и приложение</strong><small>Информация о сохранении настроек</small></div></div>
+ <div class="set10-card"><div class="set10-privacy-row"><span>🔒</span><div><strong>Локальное хранение</strong><small>Выбранные акцент, плотность и анимации сохраняются в памяти браузера этого устройства. Они не отправляются на сервер.</small></div></div><div class="set10-privacy-row"><span>🧊</span><div><strong>FrostVPN Demo</strong><small>Настройки не создают VPN-туннель, не меняют подписку и не включают реальные платежи.</small></div></div><button type="button" class="set10-reset" onclick="resetFrostSettings()">↺ Сбросить настройки интерфейса</button><div id="set10Status" class="set10-status" role="status" aria-live="polite">Изменения применяются сразу и сохраняются автоматически.</div></div>
+ <div class="set10-version"><span>❄ FROSTVPN</span><span>PERSONAL CONTROL CENTER</span></div>
 </section>
 
 </div>
@@ -1240,6 +1266,8 @@ body{background-attachment:scroll!important}
     <button id="adminEntry" onclick="location.href='admin.html'" hidden>
         <span>🛡️</span>Админ-панель
     </button>
+
+    <button data-page="settings" onclick="go('settings')"><span>⚙️</span>Настройки</button>
 </nav>
 
 <script>
@@ -1265,6 +1293,63 @@ async function checkAdminEntry() {
     }
 }
 
+const FROST_SETTINGS_KEY = "frostvpn_miniapp_preferences_v1";
+const FROST_ACCENTS = {
+ blue: { primary:"#55c8ff", deep:"#176d9c", soft:"#163e59" },
+ green: { primary:"#8ce5ad", deep:"#247b4c", soft:"#17452f" },
+ purple: { primary:"#c4a4ff", deep:"#7250b2", soft:"#3b2b5b" },
+ rose: { primary:"#ff9fc4", deep:"#b64e79", soft:"#5b2b43" }
+};
+
+function readFrostSettings() {
+    try {
+        const value = JSON.parse(localStorage.getItem(FROST_SETTINGS_KEY) || "{}");
+        return value && typeof value === "object" ? value : {};
+    } catch (_) { return {}; }
+}
+function persistFrostSettings(patch) {
+    const current = readFrostSettings();
+    const next = { ...current, ...patch };
+    try { localStorage.setItem(FROST_SETTINGS_KEY, JSON.stringify(next)); } catch (_) {}
+    return next;
+}
+function applyFrostAccent(name, save = true) {
+    const key = FROST_ACCENTS[name] ? name : "blue";
+    const palette = FROST_ACCENTS[key];
+    document.documentElement.style.setProperty("--frost-user-accent", palette.primary);
+    document.documentElement.style.setProperty("--frost-user-accent-deep", palette.deep);
+    document.documentElement.style.setProperty("--frost-user-accent-soft", palette.soft);
+    document.querySelectorAll("[data-accent]").forEach(button => button.classList.toggle("active", button.dataset.accent === key));
+    if (save) persistFrostSettings({ accent: key });
+    setText("set10Status", "Акцент " + key + " применён и сохранён на этом устройстве.");
+}
+function applyFrostMotion(reduced, save = true) {
+    document.documentElement.classList.toggle("frost-reduce-motion", !!reduced);
+    const input = document.getElementById("set10ReducedMotion");
+    if (input) input.checked = !!reduced;
+    if (save) persistFrostSettings({ reducedMotion: !!reduced });
+    setText("set10Status", reduced ? "Анимации уменьшены." : "Стандартные анимации включены.");
+}
+function applyFrostDensity(density, save = true) {
+    const value = density === "compact" ? "compact" : "comfortable";
+    document.documentElement.classList.toggle("frost-compact-ui", value === "compact");
+    document.querySelectorAll("[data-density]").forEach(button => button.classList.toggle("active", button.dataset.density === value));
+    if (save) persistFrostSettings({ density: value });
+    setText("set10Status", value === "compact" ? "Компактный интерфейс включён." : "Комфортный интерфейс включён.");
+}
+function loadFrostSettings() {
+    const settings = readFrostSettings();
+    applyFrostAccent(settings.accent || "blue", false);
+    applyFrostMotion(!!settings.reducedMotion, false);
+    applyFrostDensity(settings.density || "comfortable", false);
+    setText("set10Status", "Твои настройки интерфейса загружены с этого устройства.");
+}
+function resetFrostSettings() {
+    try { localStorage.removeItem(FROST_SETTINGS_KEY); } catch (_) {}
+    loadFrostSettings();
+    setText("set10Status", "Настройки интерфейса сброшены до исходных.");
+}
+
 function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
@@ -1285,6 +1370,7 @@ function go(page) {
         '[data-page="' + page + '"]'
     )?.classList.add("active");
 
+    if (page === "settings") loadFrostSettings();
     if (page === "payments") {
         loadPaymentPlans();
         loadUserPayments();
@@ -3110,6 +3196,58 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .pay9-footer{display:flex;gap:9px;margin:12px 1px;padding:11px;border:1px solid #77cfff2b;border-radius:12px;background:#0b2a42;color:#a8c9dc}
 .pay9-footer>span{flex:none}.pay9-footer p{margin:0;font-size:8px;line-height:1.6}
 @media(max-width:360px){.pay9-hero{padding:15px}.pay9-hero h2{font-size:21px}.pay9-stat-grid{gap:5px}.pay9-stat-grid>div{padding:9px 7px}.pay9-stat-grid strong{font-size:14px}.pay9-order-card{padding:11px}}
+</style>
+
+<style id="frost-settings-v10">
+:root{--frost-user-accent:#55c8ff;--frost-user-accent-deep:#176d9c;--frost-user-accent-soft:#163e59}
+.set10-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 2px 14px}
+.set10-heading .section-heading{margin:5px 0 3px}.set10-heading .section-desc{margin:0;max-width:310px}
+.set10-kicker{color:var(--frost-user-accent);font-size:8px;font-weight:950;letter-spacing:1.5px}
+.set10-heading-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;border:1px solid color-mix(in srgb,var(--frost-user-accent) 45%,transparent);border-radius:17px;background:linear-gradient(145deg,var(--frost-user-accent-soft),#0b263c);font-size:24px;box-shadow:0 8px 20px #0003}
+.set10-hero{position:relative;overflow:hidden;padding:18px;border:1px solid color-mix(in srgb,var(--frost-user-accent) 45%,transparent);border-radius:21px;background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--frost-user-accent) 20%,transparent),transparent 43%),linear-gradient(145deg,#153f5b,#09263d);box-shadow:0 12px 27px #0003}
+.set10-hero:after{content:"⚙";position:absolute;right:4px;bottom:-45px;color:#d9f6ff12;font-size:150px;pointer-events:none}
+.set10-hero-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#bcecff;font-size:8px;font-weight:950;letter-spacing:1px}
+.set10-state{color:#9fc5dc;font-size:7px}.set10-state i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#82e6a8}
+.set10-hero h2{position:relative;z-index:1;margin:17px 0 8px;color:#f1fbff;font-size:23px;line-height:1.12;letter-spacing:-.6px}
+.set10-hero h2 span{color:var(--frost-user-accent)}
+.set10-hero p{position:relative;z-index:1;max-width:340px;margin:0 0 16px;color:#c0dcec;font-size:10px;line-height:1.65}
+.set10-hero-foot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;padding-top:11px;border-top:1px solid #ffffff20;color:#b5d9eb;font-size:8px;font-weight:750}
+.set10-group-title{display:flex;align-items:center;gap:10px;margin:21px 2px 10px}
+.set10-group-title>span{display:grid;place-items:center;flex:none;width:27px;height:27px;border:1px solid color-mix(in srgb,var(--frost-user-accent) 40%,transparent);border-radius:9px;background:var(--frost-user-accent-soft);color:var(--frost-user-accent);font-size:9px;font-weight:950}
+.set10-group-title>div{display:grid;gap:2px}.set10-group-title strong{color:#effaff;font-size:12px}.set10-group-title small{color:#9dbbd1;font-size:8px}
+.set10-card{padding:14px;border:1px solid color-mix(in srgb,var(--frost-user-accent) 23%,transparent);border-radius:16px;background:linear-gradient(145deg,#123b59,#09263e);box-shadow:0 7px 17px #0002}
+.set10-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.set10-card-head>div{display:grid;gap:3px}.set10-card-head strong{color:#effaff;font-size:11px}.set10-card-head small{color:#94b6cb;font-size:8px}.set10-card-head>span{font-size:19px}
+.set10-themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:13px}
+.set10-theme{display:grid;justify-items:center;gap:5px;min-width:0;padding:10px 4px;border:1px solid #75cfff33;border-radius:12px;background:#0a2b45;color:#dff5ff}
+.set10-theme.active{border-color:var(--frost-user-accent);background:var(--frost-user-accent-soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--frost-user-accent) 15%,transparent)}
+.set10-swatch{display:block;width:20px;height:20px;border:2px solid #ffffff66;border-radius:50%}
+.set10-blue{background:#55c8ff}.set10-green{background:#8ce5ad}.set10-purple{background:#c4a4ff}.set10-rose{background:#ff9fc4}
+.set10-theme span{font-size:8px;font-weight:900}.set10-theme small{color:#8fb4cb;font-size:7px}
+.set10-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;padding-top:13px;border-top:1px solid #ffffff16}
+.set10-setting-row>div{display:grid;gap:3px}.set10-setting-row strong{color:#eaf8ff;font-size:9px}.set10-setting-row small{color:#91b3c9;font-size:8px;line-height:1.5}
+.set10-switch{position:relative;display:block;flex:none;width:42px;height:24px}
+.set10-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.set10-switch>span{position:absolute;inset:0;border:1px solid #6b9db9;border-radius:30px;background:#183c55;transition:.2s}
+.set10-switch>span:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#d8eefa;transition:.2s}
+.set10-switch input:checked+span{border-color:var(--frost-user-accent);background:var(--frost-user-accent-deep)}
+.set10-switch input:checked+span:after{transform:translateX(18px);background:white}
+.set10-switch input:focus-visible+span{outline:2px solid white;outline-offset:3px}
+.set10-density{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.set10-density button{display:grid;gap:4px;padding:11px;border:1px solid #75cfff33;border-radius:12px;background:#0a2b45;color:#e5f6ff;text-align:left}
+.set10-density button.active{border-color:var(--frost-user-accent);background:var(--frost-user-accent-soft)}
+.set10-density strong{font-size:9px}.set10-density small{color:#91b3c9;font-size:8px}
+.set10-language{display:grid;gap:3px;color:#eaf8ff;font-size:9px;font-weight:850;text-align:right}.set10-language small{color:#91b3c9;font-size:7px;font-weight:500}
+.set10-open-link{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:13px;padding:11px;border:1px solid color-mix(in srgb,var(--frost-user-accent) 45%,transparent);border-radius:11px;background:var(--frost-user-accent-soft);color:#eaf8ff;font-size:9px;font-weight:850;text-align:left}
+.set10-open-link span{font-size:16px;color:var(--frost-user-accent)}
+.set10-privacy-row{display:flex;align-items:flex-start;gap:10px;padding:3px 0 12px}.set10-privacy-row+ .set10-privacy-row{padding-top:12px;border-top:1px solid #ffffff16}
+.set10-privacy-row>span{flex:none;font-size:17px}.set10-privacy-row>div{display:grid;gap:4px}.set10-privacy-row strong{color:#eaf8ff;font-size:9px}.set10-privacy-row small{color:#9bbbd0;font-size:8px;line-height:1.6}
+.set10-reset{width:100%;margin-top:4px;padding:10px;border:1px solid #ffaaa955;border-radius:10px;background:#542f3a;color:#ffd5d5;font-size:9px;font-weight:850}
+.set10-status{margin-top:9px;color:#8fb8cf;font-size:8px;line-height:1.5;text-align:center}
+.set10-version{display:flex;justify-content:space-between;gap:8px;margin:15px 3px;color:#789db7;font-size:7px;font-weight:900;letter-spacing:1px}
+html.frost-compact-ui .set10-card{padding:10px}html.frost-compact-ui .set10-group-title{margin-top:15px}
+html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+@media(max-width:360px){.set10-hero{padding:15px}.set10-hero h2{font-size:21px}.set10-themes{gap:5px}.set10-theme{padding:9px 2px}.set10-theme span{font-size:7px}}
 </style>
 
 </body>
