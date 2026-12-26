@@ -715,6 +715,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #communityReferralStatus{margin:10px 0 0;font-size:10px;line-height:1.5;color:#8daac2}
 @media(max-width:360px){.referral-v11-card{padding:15px}.referral-v11-top strong{font-size:18px}.referral-v11-link-row button{padding:0 9px}}
 
+
+/* FROST SECURITY CENTER V12 */
+.sec12-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 16px}.sec12-kicker{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#83dfff}.sec12-head-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:#173c5b;border:1px solid #7ddcff35;font-size:23px}
+.sec12-hero{padding:20px;border:1px solid #6ccfff35;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#287fb344,transparent 52%),linear-gradient(145deg,#102b45,#091b2d);margin-bottom:14px}.sec12-hero-top{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:1.5px;font-weight:900;color:#8bdfff}.sec12-pill{padding:5px 9px;border-radius:20px;background:#1b5579;color:#bcecff}.sec12-hero h2{margin:17px 0 8px;font-size:24px;line-height:1.15;color:#f0f9ff}.sec12-hero h2 span{color:#7edcff}.sec12-hero p{margin:0;color:#a6c1d5;font-size:11px;line-height:1.65}
+.sec12-card{padding:16px;margin:12px 0;border:1px solid rgba(123,195,235,.16);border-radius:19px;background:linear-gradient(145deg,#102b40,#0a1e30);box-shadow:0 10px 25px #0002}.sec12-card-title{display:flex;align-items:center;gap:10px;margin-bottom:14px}.sec12-card-title>span{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#1a4561;font-size:17px}.sec12-card-title>div{display:grid;gap:3px}.sec12-card-title strong{font-size:12px;color:#eff9ff}.sec12-card-title small{font-size:9px;color:#91aec4}
+.sec12-status-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:13px;background:#071a2a}.sec12-status-row>div{display:grid;gap:4px}.sec12-status-row strong{font-size:11px;color:#eaf8ff}.sec12-status-row small{font-size:9px;line-height:1.45;color:#91aec4}.sec12-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#7a8b99}.sec12-dot.is-loading{background:#f4c76b;box-shadow:0 0 10px #f4c76b88}.sec12-dot.is-online{background:#58d69a;box-shadow:0 0 10px #58d69a88}.sec12-dot.is-offline{background:#f07878}
+.sec12-data-row{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;color:#91aec4;font-size:10px}.sec12-data-row strong{color:#eaf8ff}.sec12-primary,.sec12-secondary{width:100%;padding:12px;border-radius:12px;font-size:11px;font-weight:800}.sec12-primary{border:0;background:linear-gradient(100deg,#247fb7,#2e9fd0);color:white}.sec12-secondary{margin-top:13px;border:1px solid #6ccfff35;background:#15334a;color:#c7eaff}.sec12-note{margin:9px 0 0;color:#8eabc0;font-size:9px;line-height:1.5}
+.sec12-info{padding:12px;border-radius:12px;background:#0a1d2c}.sec12-info strong{font-size:11px;color:#e6f5ff}.sec12-info p,.sec12-steps p{margin:5px 0 0;color:#96b1c6;font-size:9px;line-height:1.6}.sec12-steps{margin-top:12px;padding:12px;border:1px solid #6ccfff22;border-radius:12px}.sec12-steps>span{font-size:10px;font-weight:800;color:#8bdfff}
+.sec12-unavailable{display:flex;gap:10px;padding:12px;border-radius:12px;background:#0a1d2c}.sec12-unavailable>span{font-size:19px;color:#a6bfd1}.sec12-unavailable>div{display:grid;gap:5px}.sec12-unavailable strong{font-size:11px;color:#eaf8ff}.sec12-unavailable small{font-size:9px;line-height:1.6;color:#96b1c6}
+.sec12-privacy-item{display:flex;gap:9px;padding:10px 0;border-top:1px solid #ffffff12}.sec12-privacy-item>span{flex:none;color:#80d9ff;font-weight:900}.sec12-privacy-item p{display:grid;gap:4px;margin:0}.sec12-privacy-item strong{font-size:10px;color:#eaf8ff}.sec12-privacy-item small{font-size:9px;line-height:1.55;color:#96b1c6}.sec12-foot{text-align:center;padding:15px;color:#7596af;font-size:8px;letter-spacing:1.6px}
+
 </style>
 <style id="frost-winter-green-global">
 :root{--bg:#052719;--card:#0d3828;--card2:#124632;--green:#73f0a8;--border:rgba(127,239,174,.28);--muted:#b0d9bf;--holiday-red:#ff526b;--holiday-green:#5eff9a;--holiday-gold:#ffd45e;--holiday-blue:#74e7ff}
@@ -1249,9 +1260,34 @@ body{background-attachment:scroll!important}
  </div>
  <div class="set10-group-title"><span>03</span><div><strong>Уведомления</strong><small>Управление событиями аккаунта</small></div></div>
  <div class="set10-card set10-link-card"><div class="set10-card-head"><div><strong>Центр уведомлений</strong><small>Настройки доставки и история событий</small></div><span>🔔</span></div><button type="button" class="set10-open-link" onclick="go('notifications')">Открыть настройки уведомлений <span>→</span></button></div>
- <div class="set10-group-title"><span>04</span><div><strong>Приватность и приложение</strong><small>Информация о сохранении настроек</small></div></div>
+ <div class="set10-group-title"><span>04</span><div><strong>Безопасность и приватность</strong><small>Проверка авторизации и защита аккаунта</small></div></div>
+ <div class="set10-card set10-link-card"><div class="set10-card-head"><div><strong>Центр безопасности</strong><small>Авторизация, устройства и приватность</small></div><span>🛡️</span></div><button type="button" class="set10-open-link" onclick="go('security')">Открыть центр безопасности <span>→</span></button></div>
+ <div class="set10-group-title"><span>05</span><div><strong>Приватность и приложение</strong><small>Информация о сохранении настроек</small></div></div>
  <div class="set10-card"><div class="set10-privacy-row"><span>🔒</span><div><strong>Локальное хранение</strong><small>Выбранные акцент, плотность и анимации сохраняются в памяти браузера этого устройства. Они не отправляются на сервер.</small></div></div><div class="set10-privacy-row"><span>🧊</span><div><strong>FrostVPN Demo</strong><small>Настройки не создают VPN-туннель, не меняют подписку и не включают реальные платежи.</small></div></div><button type="button" class="set10-reset" onclick="resetFrostSettings()">↺ Сбросить настройки интерфейса</button><div id="set10Status" class="set10-status" role="status" aria-live="polite">Изменения применяются сразу и сохраняются автоматически.</div></div>
  <div class="set10-version"><span>❄ FROSTVPN</span><span>PERSONAL CONTROL CENTER</span></div>
+</section>
+
+<section id="security" class="page">
+ <div class="sec12-head"><div><div class="sec12-kicker">FROSTVPN · ACCOUNT PROTECTION</div><div class="section-heading">Безопасность</div><div class="section-desc">Проверка авторизации и понятная информация о защите аккаунта.</div></div><div class="sec12-head-icon">🛡️</div></div>
+ <div class="sec12-hero"><div class="sec12-hero-top"><span>SECURITY CENTER</span><span class="sec12-pill">V12</span></div><h2>Твоя безопасность<br><span>под контролем.</span></h2><p>FrostVPN использует авторизацию Telegram Mini App. Не передавай никому коды входа и данные своей учётной записи.</p></div>
+ <div class="sec12-card"><div class="sec12-card-title"><span>🔐</span><div><strong>Проверка авторизации</strong><small>Проверка текущего подключения к FrostVPN</small></div></div>
+  <div class="sec12-status-row"><span id="sec12AuthDot" class="sec12-dot"></span><div><strong id="sec12AuthState">Ожидает проверки</strong><small id="sec12AuthHint">Проверим Telegram-авторизацию через сервер FrostVPN.</small></div></div>
+  <div class="sec12-data-row"><span>Telegram ID</span><strong id="sec12TelegramId">—</strong></div><button type="button" class="sec12-primary" onclick="refreshSecurityCenter()">↻ Проверить авторизацию</button><p class="sec12-note" id="sec12CheckTime" role="status" aria-live="polite">Проверка не запускалась.</p>
+ </div>
+ <div class="sec12-card"><div class="sec12-card-title"><span>📱</span><div><strong>Активные сеансы</strong><small>Управление устройствами Telegram</small></div></div>
+  <div class="sec12-info"><strong>Список сеансов FrostVPN недоступен</strong><p>Приложение не получает список устройств Telegram и не может завершать другие сеансы. Проверить их можно в самом Telegram.</p></div>
+  <div class="sec12-steps"><span>Как проверить устройства</span><p>Telegram → Настройки → Устройства (или Активные сеансы). Заверши незнакомые сеансы непосредственно в Telegram.</p></div>
+ </div>
+ <div class="sec12-card"><div class="sec12-card-title"><span>🧾</span><div><strong>История входов</strong><small>Журнал активности аккаунта</small></div></div>
+  <div class="sec12-unavailable"><span>◷</span><div><strong>Журнал пока не ведётся</strong><small>FrostVPN не сохраняет отдельную историю входов с датой, IP-адресом или устройством. Не отображаем вымышленные события.</small></div></div>
+ </div>
+ <div class="sec12-card"><div class="sec12-card-title"><span>🕶️</span><div><strong>Приватность данных</strong><small>Что хранится на этом устройстве</small></div></div>
+  <div class="sec12-privacy-item"><span>✓</span><p><strong>Настройки интерфейса</strong><small>Цвет, плотность и режим анимаций хранятся локально в браузере.</small></p></div>
+  <div class="sec12-privacy-item"><span>✓</span><p><strong>Telegram-профиль</strong><small>Telegram ID и данные профиля используются для авторизации и работы функций Mini App.</small></p></div>
+  <div class="sec12-privacy-item"><span>!</span><p><strong>Не вводи секреты в приложение</strong><small>FrostVPN никогда не должен запрашивать у тебя пароль Telegram или код подтверждения.</small></p></div>
+  <button type="button" class="sec12-secondary" onclick="go('settings')">← Вернуться в настройки</button>
+ </div>
+ <div class="sec12-foot">FROSTVPN SECURITY · DEMO STATUS</div>
 </section>
 
 </div>
@@ -1396,6 +1432,7 @@ function go(page) {
     )?.classList.add("active");
 
     if (page === "settings") loadFrostSettings();
+    if (page === "security") refreshSecurityCenter();
     if (page === "payments") {
         loadPaymentPlans();
         loadUserPayments();
@@ -2375,6 +2412,18 @@ async function claimCommunityTask(key, button) {
         button.textContent = "Забрать награду";
         alert(error.message);
     }
+}
+
+async function refreshSecurityCenter() {
+ const state=document.getElementById("sec12AuthState"),hint=document.getElementById("sec12AuthHint"),dot=document.getElementById("sec12AuthDot"),checked=document.getElementById("sec12CheckTime");
+ const id=tg?.initDataUnsafe?.user?.id; setText("sec12TelegramId",id?String(id):"Недоступен");
+ if(state)state.textContent="Проверяем...";if(hint)hint.textContent="Отправляем данные Telegram для проверки подписи.";if(dot)dot.className="sec12-dot is-loading";if(checked)checked.textContent="Проверка выполняется...";
+ if(!tg?.initData){if(state)state.textContent="Открой через Telegram";if(hint)hint.textContent="Нет данных авторизации Telegram Mini App.";if(dot)dot.className="sec12-dot is-offline";if(checked)checked.textContent="Проверка невозможна вне Telegram.";return;}
+ try{
+  const response=await fetch(API_URL+"/webapp/me",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+  if(!response.ok)throw new Error("auth_rejected");const data=await response.json();if(data.status!=="ok")throw new Error("auth_rejected");
+  if(state)state.textContent="Авторизация подтверждена";if(hint)hint.textContent="Сервер FrostVPN принял и проверил данные Telegram.";if(dot)dot.className="sec12-dot is-online";if(checked)checked.textContent="Последняя проверка: "+new Date().toLocaleString("ru-RU");
+ }catch(_){if(state)state.textContent="Не удалось подтвердить";if(hint)hint.textContent="Сервер недоступен или данные авторизации не прошли проверку. Попробуй позже.";if(dot)dot.className="sec12-dot is-offline";if(checked)checked.textContent="Проверка завершилась ошибкой: "+new Date().toLocaleString("ru-RU");}
 }
 
 function getCommunityReferralUrl() {
