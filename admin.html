@@ -365,7 +365,8 @@ async function login(){
   $("app").hidden=false;
   $("roleTitle").textContent=role==="owner"?"Панель владельца":"Панель администратора";
   $("roleInfo").textContent="Telegram ID: "+d.user_id;
-  $("rolePill").textContent=role==="owner"?"ВЛАДЕЛЕЦ":"АДМИНИСТРАТОР";
+  $("rolePill").textContent=({owner:"ВЛАДЕЛЕЦ",deputy_owner:"ЗАМЕСТИТЕЛЬ ВЛАДЕЛЬЦА",senior_admin:"СТАРШИЙ АДМИНИСТРАТОР",admin:"АДМИНИСТРАТОР",moderator:"МОДЕРАТОР",trainee:"СТАЖЁР"}[role]||role).toUpperCase();
+  $("roleTitle").textContent="Панель · "+({owner:"Владелец",deputy_owner:"Заместитель владельца",senior_admin:"Старший администратор",admin:"Администратор",moderator:"Модератор",trainee:"Стажёр"}[role]||role);
   if(role!=="owner"){
    document.querySelectorAll(".ownerOnly").forEach(x=>x.hidden=true);
    $('tabs').querySelector('[data-tab="admins"]').hidden=true;
