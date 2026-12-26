@@ -567,4 +567,24 @@ function updateGiveCountdowns(){
  document.querySelectorAll("[data-give-end]").forEach(n=>{const ms=Date.parse(n.dataset.giveEnd)-Date.now();n.textContent=ms>0?"⏳ Осталось: "+format(ms):"⏳ Ожидает завершения"});
 }
 setInterval(updateGiveCountdowns,1000);updateGiveCountdowns();
+</script><style>
+.cc-finder{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:#0b2034}.cc-finder input{width:100%;padding:12px;background:#071727;border:1px solid var(--line);border-radius:10px;color:#eff8ff;font:inherit}.cc-finder input:focus{outline:2px solid var(--ice)}.cc-results{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.cc-results:empty{display:none}.cc-results button{font-size:13px}.cc-finder small{display:block;color:var(--muted);margin-bottom:7px}
+</style>
+<script>
+(function(){
+ const nav=document.getElementById("tabs"); if(!nav)return;
+ const panel=document.createElement("div");panel.className="cc-finder";
+ const label=document.createElement("small");label.textContent="❄️ Быстрый переход по панели";
+ const input=document.createElement("input");input.type="search";input.placeholder="Найти раздел…";input.setAttribute("aria-label","Поиск разделов панели");
+ const results=document.createElement("div");results.className="cc-results";results.setAttribute("aria-live","polite");
+ panel.append(label,input,results);nav.before(panel);
+ const aliases={support:"тикеты обращения помощь",news:"объявления рассылка",team:"сотрудники команда ранги",community:"сообщество розыгрыши",overview:"главная статистика",audit:"журнал история действия",system:"диагностика сервер",users:"клиенты поиск",payments:"платежи оплата",plans:"тарифы подписки",promos:"промокоды",admins:"администраторы права",invitations:"приглашения"};
+ function available(){return Array.from(nav.querySelectorAll("[data-tab]")).filter(b=>!b.hidden&&!b.disabled&&getComputedStyle(b).display!=="none")}
+ function matches(){const q=input.value.trim().toLowerCase();return available().filter(b=>(b.textContent+" "+(aliases[b.dataset.tab]||"")).toLowerCase().includes(q))}
+ function go(b){if(!available().includes(b))return;b.click();input.value="";results.replaceChildren();input.blur()}
+ function render(){results.replaceChildren();if(!input.value.trim())return;const list=matches();if(!list.length){const n=document.createElement("small");n.textContent="Доступных разделов не найдено.";results.append(n);return}for(const b of list){const x=document.createElement("button");x.type="button";x.textContent=b.textContent;x.onclick=()=>go(b);results.append(x)}}
+ input.addEventListener("input",render);
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const list=matches();if(list.length===1)go(list[0])}if(e.key==="Escape"){input.value="";render();input.blur()}});
+ new MutationObserver(render).observe(nav,{subtree:true,attributes:true,attributeFilter:["hidden","disabled","class"]});
+})();
 </script></body></html>
