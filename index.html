@@ -1502,6 +1502,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         </div>
         <div class="subscription-warning"><span>ⓘ</span><p>Это тестовый режим. Реальный VPN-сервер и VPN-туннель пока не подключены, поэтому статистика трафика недоступна.</p></div>
         <button class="subscription-refresh" type="button" onclick="loadProfile()">↻ Обновить статус подписки</button>
+        <div class="vpn-profile-panel">
+            <div class="subscription-label">🔐 VPN-ПОДКЛЮЧЕНИЕ</div>
+            <p>Получить личную VLESS-ссылку можно после активации подписки и настройки рабочего сервера.</p>
+            <button class="subscription-refresh" id="vpnProfileButton" type="button" onclick="loadVpnProfiles()">Получить конфигурацию</button>
+            <div id="vpnProfileStatus" role="status" aria-live="polite"></div>
+            <div id="vpnProfileList"></div>
+        </div>
     </div>
 
     <div class="premium-experience">
@@ -2755,6 +2762,67 @@ function updateFrostIntelligence(data, sub, active) {
     const action = document.getElementById("intel14Action");
     if (action) { action.textContent = actionLabel; action.onclick = () => go(actionPage); }
     setText("intel14Updated", "Обновлено: " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"}));
+}
+
+async function loadVpnProfiles() {
+    const button = document.getElementById("vpnProfileButton");
+    const status = document.getElementById("vpnProfileStatus");
+    const host = document.getElementById("vpnProfileList");
+    if (!tg?.initData) {
+        if (status) status.textContent = "Открой Mini App через Telegram.";
+        return;
+    }
+    if (button) button.disabled = true;
+    if (status) status.textContent = "Проверяем подписку и доступные серверы...";
+    if (host) host.replaceChildren();
+    try {
+        const response = await fetch(API_URL + "/webapp/vpn/profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ initData: tg.initData })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const messages = {
+                subscription_inactive: "Сначала активируй подписку.",
+                subscription_expired: "Срок подписки закончился.",
+                no_configured_online_nodes: "Рабочих VPN-серверов пока нет. Серверы ещё не настроены."
+            };
+            throw new Error(messages[data.error] || data.message || "Не удалось получить конфигурацию.");
+        }
+        if (!Array.isArray(data.profiles) || !data.profiles.length) {
+            throw new Error("Для аккаунта пока нет доступных серверов.");
+        }
+        if (status) status.textContent = "Конфигурации готовы. Каждая ссылка предназначена только для твоего аккаунта.";
+        for (const profile of data.profiles) {
+            const card = document.createElement("div");
+            card.className = "vpn-profile-item";
+            const title = document.createElement("strong");
+            title.textContent = "Сервер " + profile.server;
+            const copy = document.createElement("button");
+            copy.type = "button";
+            copy.textContent = "Скопировать VLESS-ссылку";
+            copy.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(profile.uri);
+                    copy.textContent = "Скопировано";
+                } catch (_) {
+                    const field = document.createElement("textarea");
+                    field.value = profile.uri;
+                    card.appendChild(field);
+                    field.focus();
+                    field.select();
+                    copy.textContent = "Выдели и скопируй ссылку";
+                }
+            });
+            card.append(title, copy);
+            host.appendChild(card);
+        }
+    } catch (error) {
+        if (status) status.textContent = error.message || "Ошибка получения конфигурации.";
+    } finally {
+        if (button) button.disabled = false;
+    }
 }
 
 async function loadProfile() {
@@ -4722,6 +4790,12 @@ html.frost-reduce-motion #frost-snow-layer{display:none!important}
 .frost-config-buttons{display:flex;gap:10px}
 .frost-config-buttons button{flex:1;padding:12px;border:1px solid #47718d;border-radius:12px;background:#0b2035;color:#dff6ff;font-weight:700}
 .frost-config-buttons button[aria-pressed="true"]{border-color:#83e1ff;background:#185478;color:white}
+.vpn-profile-panel{margin-top:16px;padding:16px;border:1px solid rgba(100,190,255,.25);border-radius:16px;background:rgba(15,48,75,.55)}
+.vpn-profile-panel p{font-size:13px;line-height:1.5;color:var(--muted,#a9c7dc)}
+.vpn-profile-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:12px;border-radius:12px;background:rgba(4,20,35,.55)}
+.vpn-profile-item button{padding:10px 12px;border:1px solid #65cfff66;border-radius:10px;background:#164866;color:#fff;font-weight:700}
+.vpn-profile-item textarea{width:100%;min-height:84px;margin-top:8px;overflow-wrap:anywhere}
+#vpnProfileStatus{margin-top:10px;font-size:13px;line-height:1.45}
 </style>
 <script>
 window.frostConfig = "happ";
