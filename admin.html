@@ -289,6 +289,7 @@ const time=document.createElement("small");time.textContent=fmt(entry.created_at
 bubble.append(who,body,time);timeline.append(bubble);
 }
 c.append(timeline);
+if(role==="trainee"){h.append(c);continue;}
 if(t.status==="closed"){status.textContent=labels.closed;const p=document.createElement("p");p.className="muted";p.textContent="Обращение закрыто.";c.append(p)}
 else{
 if(!t.admin_id){const take=document.createElement("button");take.className="primary";take.textContent="📥 Взять тикет";take.onclick=async()=>{take.disabled=true;take.textContent="…";try{await api("/webapp/admin/support/take","POST",{ticket:t.id});say("Тикет взят в работу.",true);await loadSupport()}catch(e){say(e.message);take.disabled=false;take.textContent="📥 Взять тикет"}};c.append(take)}
