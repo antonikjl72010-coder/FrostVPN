@@ -950,52 +950,27 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <!-- СЕРВЕРЫ -->
 
 <section id="servers" class="page">
-
     <div class="section-heading">Серверы FrostVPN</div>
-    <div class="section-desc">Основные и резервные регионы. Статусы показывают реальное состояние подключения.</div>
+    <div class="section-desc">Мониторинг основных и резервных регионов.</div>
 
     <div class="card">
         <div class="card-title">🌐 Основные регионы</div>
-
-        <div class="server">
-            <div><div class="server-name">🇳🇱 Нидерланды</div><div class="server-desc">Европа · основной регион</div></div>
-            <div class="server-status">🔴 Не подключён</div>
-        </div>
-        <div class="server">
-            <div><div class="server-name">🇩🇪 Германия</div><div class="server-desc">Европа</div></div>
-            <div class="server-status">🔴 Не подключён</div>
-        </div>
-        <div class="server">
-            <div><div class="server-name">🇫🇮 Финляндия</div><div class="server-desc">Северная Европа</div></div>
-            <div class="server-status">🔴 Не подключён</div>
-        </div>
-        <div class="server">
-            <div><div class="server-name">🇺🇸 США</div><div class="server-desc">Северная Америка</div></div>
-            <div class="server-status">🔴 Не подключён</div>
-        </div>
+        <div id="primaryServerList"><p class="muted">Загрузка статусов...</p></div>
     </div>
 
     <div class="card">
         <div class="card-title">🧊 Резервные регионы</div>
-        <div class="muted" style="margin-top:-5px;margin-bottom:8px">Дополнительные локации для будущего резервирования соединения.</div>
-
-        <div class="server"><div><div class="server-name">🇵🇱 Польша</div><div class="server-desc">Центральная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
-        <div class="server"><div><div class="server-name">🇸🇪 Швеция</div><div class="server-desc">Северная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
-        <div class="server"><div><div class="server-name">🇫🇷 Франция</div><div class="server-desc">Западная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
-        <div class="server"><div><div class="server-name">🇨🇭 Швейцария</div><div class="server-desc">Центральная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
-        <div class="server"><div><div class="server-name">🇬🇧 Великобритания</div><div class="server-desc">Западная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
-        <div class="server"><div><div class="server-name">🇨🇦 Канада</div><div class="server-desc">Северная Америка</div></div><div class="server-status">⚪ Планируется</div></div>
-        <div class="server"><div><div class="server-name">🇯🇵 Япония</div><div class="server-desc">Восточная Азия</div></div><div class="server-status">⚪ Планируется</div></div>
-        <div class="server"><div><div class="server-name">🇸🇬 Сингапур</div><div class="server-desc">Юго-Восточная Азия</div></div><div class="server-status">⚪ Планируется</div></div>
+        <div id="backupServerList"><p class="muted">Загрузка статусов...</p></div>
     </div>
 
     <div class="card">
-        <div class="card-title">🔁 Автоматическое переключение</div>
-        <div class="info"><span>Режим</span><strong>Автовыбор резервного региона</strong></div>
-        <div class="info"><span>Состояние</span><strong style="color:var(--red)">Ожидает подключения серверов</strong></div>
-        <p class="muted">Когда реальные узлы будут развёрнуты и подключены к FrostVPN, здесь можно будет включить проверку доступности и автоматическое переключение на резервный регион. Сейчас это только настройка интерфейса — VPN-соединение ещё не подключено.</p>
+        <div class="card-title">🔁 Проверка доступности</div>
+        <div class="info"><span>Рекомендуемый узел</span><strong id="recommendedServer">Проверяем...</strong></div>
+        <div class="info"><span>Переключение VPN</span><strong id="failoverStatus">Не подключено</strong></div>
+        <p class="muted" id="serverMonitorNote">Проверяются только серверы, которые администратор подключил к мониторингу. Рекомендация доступного узла не переключает VPN-туннель автоматически.</p>
+        <button class="action secondary" type="button" onclick="loadServerStatuses()">Обновить статусы</button>
+        <div class="muted" id="serverCheckedAt" role="status"></div>
     </div>
-
 </section>
 
 <!-- АКТИВНОСТЬ И ДОСТИЖЕНИЯ -->
@@ -1163,6 +1138,7 @@ function go(page) {
     }
     if (page === "support") loadTickets();
     if (page === "activity") loadCommunity();
+    if (page === "servers") loadServerStatuses();
 
     window.scrollTo(0, 0);
 }
@@ -1223,6 +1199,69 @@ async function checkApi() {
     } catch (error) {
         setText("apiStatus", "🔴 Недоступен");
         setText("supportApi", "🔴 Недоступен");
+    }
+}
+
+function renderServerGroup(targetId, servers) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    target.replaceChildren();
+
+    if (!servers.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Нет данных.";
+        target.appendChild(empty);
+        return;
+    }
+
+    servers.forEach(server => {
+        const row = document.createElement("div");
+        row.className = "server";
+        const details = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "server-name";
+        name.textContent = (server.flag || "") + " " + server.name;
+        const region = document.createElement("div");
+        region.className = "server-desc";
+        region.textContent = server.region || "";
+        details.append(name, region);
+
+        const status = document.createElement("div");
+        status.className = "server-status";
+        if (server.status === "online") {
+            status.textContent = "🟢 Онлайн" + (server.latency_ms != null ? " · " + server.latency_ms + " мс" : "");
+        } else if (server.status === "offline") {
+            status.textContent = "🔴 Недоступен";
+        } else {
+            status.textContent = "⚪ Не настроен";
+        }
+        row.append(details, status);
+        target.appendChild(row);
+    });
+}
+
+async function loadServerStatuses() {
+    setText("recommendedServer", "Проверяем...");
+    try {
+        const response = await fetch(API_URL + "/servers/status", { cache: "no-store" });
+        if (!response.ok) throw new Error("Server monitor unavailable");
+        const data = await response.json();
+        const servers = Array.isArray(data.servers) ? data.servers : [];
+        renderServerGroup("primaryServerList", servers.filter(item => item.kind === "primary"));
+        renderServerGroup("backupServerList", servers.filter(item => item.kind === "backup"));
+
+        const recommended = servers.find(item => item.id === data.recommended_server);
+        setText("recommendedServer", recommended ? recommended.flag + " " + recommended.name : "Нет доступных настроенных узлов");
+        setText("failoverStatus", data.automatic_failover === "active" ? "Активно" : "Ожидает VPN-клиент");
+        setText("serverMonitorNote", data.vpn_tunnel_connected
+            ? "Состояние узлов обновлено. Автоматическое переключение зависит от подключённого VPN-клиента."
+            : "Мониторинг проверяет доступность настроенных узлов. Сейчас VPN-туннель не подключён; выбор рекомендуемого узла не переключает VPN автоматически.");
+        setText("serverCheckedAt", data.checked_at ? "Последняя проверка: " + new Date(data.checked_at * 1000).toLocaleString("ru-RU") : "");
+    } catch (error) {
+        setText("recommendedServer", "Мониторинг недоступен");
+        setText("failoverStatus", "Не подключено");
+        setText("serverMonitorNote", "Не удалось получить статусы. Проверь подключение API и попробуй ещё раз.");
     }
 }
 
