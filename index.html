@@ -1286,7 +1286,22 @@ body{
     <button type="button" class="card-brand" data-brand="mastercard" onclick="selectDemoCardBrand('mastercard')"><strong>● ●</strong><small>Mastercard</small></button>
     <button type="button" class="card-brand" data-brand="mir" onclick="selectDemoCardBrand('mir')"><strong>МИР</strong><small>Мир</small></button>
    </div>
-   <div class="pay9-card-safe"><span>🔒</span> Поля банковских реквизитов намеренно отсутствуют. Для настоящих платежей потребуется защищённая страница провайдера.</div>
+   <div class="card-demo-fields" aria-label="Демонстрационный макет карты">
+    <div class="pay9-method-title"><strong>Предпросмотр карты</strong><small>Поля только для показа интерфейса</small></div>
+    <label>Номер карты
+     <input class="payment-select" type="text" value="0000 0000 0000 0000" readonly aria-label="Демо-номер карты">
+    </label>
+    <div class="card-demo-row">
+     <label>Срок действия
+      <input class="payment-select" type="text" value="ММ/ГГ" readonly aria-label="Демо-срок действия">
+     </label>
+     <label>Защитный код
+      <input class="payment-select" type="text" value="•••" readonly aria-label="Демо-защитный код">
+     </label>
+    </div>
+    <small class="pay9-card-safe">Это не настоящая форма оплаты. Поля заблокированы и не принимают данные.</small>
+   </div>
+   <div class="pay9-card-safe"><span>🔒</span> Не вводи сюда реквизиты настоящей карты. Реальная оплата пока не подключена.</div>
   </div>
   <button id="createPaymentButton" class="payment-submit pay9-submit" onclick="createUserTestPayment()"><span>Создать демо-заказ</span><span>→</span></button>
   <div id="paymentCreateStatus" class="payment-create-status" role="status" aria-live="polite"></div>
@@ -2654,7 +2669,7 @@ async function createUserTestPayment() {
         cardOptions.scrollIntoView({ behavior: "smooth", block: "center" });
         cardCheckoutReady = true;
         button.querySelector("span").textContent = "Создать демо-заказ";
-        status.textContent = "Выбери тип карты и посмотри демонстрационные поля ниже. Реальные реквизиты вводить нельзя.";
+        status.textContent = "Макет карты показан ниже. Поля демонстрационные и заблокированы; реальная оплата не подключена.";
         return;
     }
     button.disabled = true;
@@ -2690,7 +2705,7 @@ function selectDemoPaymentMethod(method) {
 function selectDemoCardBrand(brand) {
  selectedDemoCardBrand = ["visa", "mastercard", "mir"].includes(brand) ? brand : "visa";
  document.querySelectorAll(".card-brand").forEach(function(button) { button.classList.toggle("selected", button.dataset.brand === selectedDemoCardBrand); });
- setText("paymentCreateStatus", "Выбрана карта: " + ({visa:"Visa",mastercard:"Mastercard",mir:"МИР"}[selectedDemoCardBrand]) + ". Ниже показаны только демонстрационные поля.");
+ setText("paymentCreateStatus", "Выбрана карта: " + ({visa:"Visa",mastercard:"Mastercard",mir:"МИР"}[selectedDemoCardBrand]) + ". Ниже — заблокированный макет, не форма оплаты.");
 }
 function updateDemoCheckoutSummary() {
  const select = document.getElementById("paymentPlanSelect");
