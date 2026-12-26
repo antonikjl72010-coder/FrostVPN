@@ -74,6 +74,15 @@ body{background-attachment:scroll!important}
   }
 }
 </style>
+<style>
+.support-thread{display:grid;gap:9px;margin:13px 0}
+.support-thread-message{max-width:95%;padding:11px 12px;border:1px solid #ffffff18;border-radius:13px;background:#0a1c2b}
+.support-thread-message.user{justify-self:end;background:linear-gradient(145deg,#123b58,#0b2035);border-color:#65cfff35}
+.support-thread-message.admin{justify-self:start;background:linear-gradient(145deg,#153b32,#0b2924);border-color:#73e8ad35}
+.support-thread-message strong{display:block;color:#a8eaff;font-size:11px}
+.support-thread-message p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.support-thread-message small{display:block;color:#91a9c2;font-size:9px;text-align:right}
+</style>
 </head><body>
 <div class="holiday-lights" aria-hidden="true">
 <span class="holiday-lights-top"></span><span class="holiday-lights-bottom"></span>
@@ -209,14 +218,26 @@ const head=document.createElement("div");head.className="support-ticket-title";
 const title=document.createElement("h3");title.textContent="❄️ Обращение #"+t.id;title.style.margin="4px 0";
 const status=document.createElement("span");status.className="support-status";status.textContent=labels[t.status]||(!t.admin_id?labels.new:labels.in_progress);
 const meta=document.createElement("p");meta.className="muted";meta.textContent="👤 Telegram ID: "+t.user_id+" · 🕒 "+fmt(t.created_at)+(t.admin_name?" · 👨‍💻 "+t.admin_name:"");
-const msg=document.createElement("div");msg.className="support-message";msg.textContent=t.message;head.append(title,status);c.append(head,meta,msg);
-if(t.reply){const box=document.createElement("div");box.className="support-reply";const lab=document.createElement("label");lab.textContent="ПОСЛЕДНИЙ ОТПРАВЛЕННЫЙ ОТВЕТ";const p=document.createElement("p");p.className="support-message";p.textContent=t.reply;box.append(lab,p);c.append(box)}
+head.append(title,status);c.append(head,meta);
+const timeline=document.createElement("div");timeline.className="support-thread";
+const messages=Array.isArray(t.messages)&&t.messages.length?t.messages:[
+{sender_type:"user",message:t.message,created_at:t.created_at},
+...(t.reply?[{sender_type:"admin",message:t.reply,created_at:t.replied_at||t.created_at}]:[])
+];
+for(const entry of messages){
+const bubble=document.createElement("div");bubble.className="support-thread-message "+(entry.sender_type==="admin"?"admin":"user");
+const who=document.createElement("strong");who.textContent=entry.sender_type==="admin"?"❄ Команда FrostVPN":"👤 Пользователь";
+const body=document.createElement("p");body.className="support-message";body.textContent=entry.message;
+const time=document.createElement("small");time.textContent=fmt(entry.created_at);
+bubble.append(who,body,time);timeline.append(bubble);
+}
+c.append(timeline);
 if(t.status==="closed"){status.textContent=labels.closed;const p=document.createElement("p");p.className="muted";p.textContent="Обращение закрыто.";c.append(p)}
 else{
 if(!t.admin_id){const take=document.createElement("button");take.className="primary";take.textContent="📥 Взять тикет";take.onclick=async()=>{take.disabled=true;take.textContent="…";try{await api("/webapp/admin/support/take","POST",{ticket:t.id});say("Тикет взят в работу.",true);await loadSupport()}catch(e){say(e.message);take.disabled=false;take.textContent="📥 Взять тикет"}};c.append(take)}
 else{
 const form=document.createElement("div");form.className="support-reply";const lab=document.createElement("label");lab.textContent="✉️ ОТВЕТ ПОЛЬЗОВАТЕЛЮ";const input=document.createElement("textarea");input.placeholder="Напишите ответ пользователю…";input.maxLength=1500;const hint=document.createElement("p");hint.className="hint";hint.textContent="До 1500 символов.";const send=document.createElement("button");send.className="send-small";send.textContent="➤ Отправить";
-send.onclick=async()=>{const answer=input.value.trim();if(!answer){input.focus();return}send.disabled=true;send.textContent="…";try{await api("/webapp/admin/support","POST",{ticket:t.id,answer});t.reply=answer;t.status="waiting_user";status.textContent=labels.waiting_user;input.value="";input.disabled=true;send.textContent="✓ Отправлено";hint.textContent="Ответ отправлен · тикет ожидает пользователя.";say("Ответ отправлен.",true)}catch(e){say(e.message);send.disabled=false;send.textContent="➤ Отправить"}};
+send.onclick=async()=>{const answer=input.value.trim();if(!answer){input.focus();return}send.disabled=true;send.textContent="…";try{await api("/webapp/admin/support","POST",{ticket:t.id,answer});say("Ответ добавлен в переписку.",true);await loadSupport()}catch(e){say(e.message);send.disabled=false;send.textContent="➤ Отправить"}};
 form.append(lab,input,hint,send);c.append(form)
 }
 const actions=document.createElement("div");actions.className="support-actions";
