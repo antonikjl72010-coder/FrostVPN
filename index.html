@@ -700,6 +700,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.page.active{animation:none}}
 
 </style>
+<style id="frost-winter-green-global">
+:root{--bg:#06291d;--card:#0d3828;--card2:#124632;--green:#73f0a8;--border:rgba(127,239,174,.22);--muted:#a9d8bd;--holiday-red:#ff526b;--holiday-green:#5eff9a;--holiday-gold:#ffd45e;--holiday-blue:#74e7ff}
+html,body{min-height:100%;background:#05251a!important}
+body{background:radial-gradient(ellipse at 50% -10%,rgba(39,155,91,.58),transparent 52%),radial-gradient(ellipse at 0% 55%,rgba(22,112,65,.35),transparent 42%),radial-gradient(ellipse at 100% 80%,rgba(18,91,57,.32),transparent 44%),linear-gradient(160deg,#073622 0%,#052719 48%,#031d15 100%)!important;background-attachment:fixed!important}
+.card,.payment-plan-panel,.user-payment-card,.demo-checkout-panel{background:linear-gradient(145deg,rgba(17,70,47,.97),rgba(7,43,29,.98))!important;border-color:rgba(123,235,163,.25)!important;box-shadow:0 10px 26px rgba(0,0,0,.25),inset 0 1px rgba(205,255,220,.04)!important}
+.hero,.payment-hero{background:radial-gradient(circle at 100% 0%,rgba(103,238,151,.22),transparent 48%),linear-gradient(145deg,#17623d,#0a3826 76%)!important;border-color:rgba(150,255,186,.38)!important}
+.nav{background:rgba(3,30,19,.97)!important;border-color:rgba(120,235,160,.25)!important}.nav button.active{background:rgba(65,178,105,.24)!important;color:#baffd0!important}
+.action,.payment-submit{background:linear-gradient(110deg,#16834b,#239b5c 55%,#287a49)!important;border-color:#85e9a7!important}.secondary{background:#164a34!important}
+.header-badge{background:#12432d!important;color:#ffe5a0!important;border-color:#d6b85d88!important}
+.custom-slider-block,.code-input-wrap{background:linear-gradient(145deg,#0b3827,#124a32)!important}
+.holiday-lights{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;filter:drop-shadow(0 0 8px rgba(255,218,120,.35))}
+.holiday-lights span{position:absolute;display:block;opacity:1}
+.holiday-lights-top,.holiday-lights-bottom{left:7px;right:7px;height:38px;background-image:radial-gradient(circle at 24px 23px,var(--holiday-red) 0 4px,rgba(255,82,107,.45) 5px,transparent 9px),radial-gradient(circle at 48px 12px,var(--holiday-green) 0 4px,rgba(94,255,154,.45) 5px,transparent 9px),radial-gradient(circle at 72px 23px,var(--holiday-gold) 0 4px,rgba(255,212,94,.45) 5px,transparent 9px),radial-gradient(circle at 96px 12px,var(--holiday-blue) 0 4px,rgba(116,231,255,.45) 5px,transparent 9px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='38' viewBox='0 0 48 38'%3E%3Cpath d='M0 8 C12 8 12 29 24 29 S36 8 48 8' fill='none' stroke='%23d7e9d8' stroke-width='2'/%3E%3C/svg%3E");background-size:120px 38px,120px 38px,120px 38px,120px 38px,48px 38px;background-repeat:repeat-x;animation:festiveTwinkle 1.8s ease-in-out infinite alternate}
+.holiday-lights-top{top:env(safe-area-inset-top,0px)}.holiday-lights-bottom{bottom:env(safe-area-inset-bottom,0px);transform:rotate(180deg);animation-delay:-.9s}
+.holiday-lights-left,.holiday-lights-right{top:30px;bottom:30px;width:38px;background-image:radial-gradient(circle at 23px 24px,var(--holiday-green) 0 4px,rgba(94,255,154,.4) 5px,transparent 9px),radial-gradient(circle at 12px 48px,var(--holiday-gold) 0 4px,rgba(255,212,94,.4) 5px,transparent 9px),radial-gradient(circle at 23px 72px,var(--holiday-red) 0 4px,rgba(255,82,107,.4) 5px,transparent 9px),radial-gradient(circle at 12px 96px,var(--holiday-blue) 0 4px,rgba(116,231,255,.4) 5px,transparent 9px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='38' height='48' viewBox='0 0 38 48'%3E%3Cpath d='M8 0 C8 12 29 12 29 24 S8 36 8 48' fill='none' stroke='%23d7e9d8' stroke-width='2'/%3E%3C/svg%3E");background-size:38px 120px,38px 120px,38px 120px,38px 120px,38px 48px;background-repeat:repeat-y;animation:festiveTwinkle 2.1s ease-in-out infinite alternate}
+.holiday-lights-left{left:0;animation-delay:-.6s}.holiday-lights-right{right:0;animation-delay:-1.1s}
+@keyframes festiveTwinkle{0%{filter:brightness(.78);opacity:.78}100%{filter:brightness(1.55) drop-shadow(0 0 7px rgba(255,225,140,.8));opacity:1}}
+@media(max-width:420px){.holiday-lights-left,.holiday-lights-right{width:25px;opacity:.9}.app{padding-left:20px;padding-right:20px}}
+@media(prefers-reduced-motion:reduce){.holiday-lights span{animation:none!important}}
+</style>
 </head>
 
 <body>
@@ -2265,86 +2285,7 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 </style>
 
 
-<style id="frost-winter-global">
-/* FrostVPN Winter Edition 6.3 — shared festive skin for every Mini App section */
-:root{
-  --holiday-red:#ff6677;
-  --holiday-green:#5de2a0;
-  --holiday-gold:#ffd477;
-  --holiday-blue:#82e7ff;
-}
-body{
-  background:
-    radial-gradient(ellipse at 50% -12%,rgba(28,91,130,.72),transparent 48%),
-    radial-gradient(ellipse at 0% 78%,rgba(15,76,82,.22),transparent 38%),
-    radial-gradient(ellipse at 100% 55%,rgba(91,37,66,.16),transparent 38%),
-    var(--bg);
-}
-.holiday-lights{
-  position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;
-  filter:drop-shadow(0 0 5px rgba(130,225,255,.25));
-}
-.holiday-lights span{position:absolute;display:block;opacity:.96}
-.holiday-lights-top,.holiday-lights-bottom{
-  left:8px;right:8px;height:24px;
-  background:
-    radial-gradient(circle at 12px 12px,var(--holiday-red) 0 3px,rgba(255,102,119,.35) 4px,transparent 7px),
-    radial-gradient(circle at 42px 12px,var(--holiday-green) 0 3px,rgba(93,226,160,.35) 4px,transparent 7px),
-    radial-gradient(circle at 72px 12px,var(--holiday-gold) 0 3px,rgba(255,212,119,.35) 4px,transparent 7px),
-    radial-gradient(circle at 102px 12px,var(--holiday-blue) 0 3px,rgba(130,231,255,.35) 4px,transparent 7px),
-    linear-gradient(180deg,transparent 0 5px,rgba(194,220,224,.8) 5px 7px,transparent 7px);
-  background-size:120px 24px,120px 24px,120px 24px,120px 24px,100% 12px;
-  background-repeat:repeat-x;
-  animation:holidayGlow 2.8s ease-in-out infinite alternate;
-}
-.holiday-lights-top{top:env(safe-area-inset-top,0px)}
-.holiday-lights-bottom{bottom:env(safe-area-inset-bottom,0px);transform:rotate(180deg);animation-delay:-1.4s}
-.holiday-lights-left,.holiday-lights-right{
-  top:25px;bottom:25px;width:18px;
-  background:
-    radial-gradient(circle at 9px 12px,var(--holiday-green) 0 3px,rgba(93,226,160,.32) 4px,transparent 7px),
-    radial-gradient(circle at 9px 42px,var(--holiday-gold) 0 3px,rgba(255,212,119,.32) 4px,transparent 7px),
-    radial-gradient(circle at 9px 72px,var(--holiday-red) 0 3px,rgba(255,102,119,.32) 4px,transparent 7px),
-    radial-gradient(circle at 9px 102px,var(--holiday-blue) 0 3px,rgba(130,231,255,.32) 4px,transparent 7px),
-    linear-gradient(90deg,transparent 0 5px,rgba(194,220,224,.8) 5px 7px,transparent 7px);
-  background-size:18px 120px,18px 120px,18px 120px,18px 120px,12px 100%;
-  background-repeat:repeat-y;
-  animation:holidayGlow 3.2s ease-in-out infinite alternate;
-}
-.holiday-lights-left{left:0;animation-delay:-.8s}
-.holiday-lights-right{right:0;animation-delay:-2s}
-@keyframes holidayGlow{
-  0%{opacity:.68;filter:brightness(.85)}
-  100%{opacity:1;filter:brightness(1.35) drop-shadow(0 0 4px rgba(255,220,150,.45))}
-}
-/* Keep the decoration visible without blocking taps, scroll, or navigation. */
-.app{position:relative;z-index:1}
-.nav{z-index:100}
-.card{
-  border-color:rgba(132,211,237,.22);
-  box-shadow:0 9px 25px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.025);
-}
-.hero{
-  border-color:rgba(125,224,255,.42);
-  box-shadow:0 14px 35px rgba(0,0,0,.32),0 0 22px rgba(51,169,208,.08);
-}
-.header-badge{
-  border-color:rgba(255,212,119,.42);
-  color:#ffe3a2;
-  box-shadow:0 0 14px rgba(255,212,119,.1);
-}
-button.action,button.primary,.action.primary{
-  box-shadow:0 0 14px rgba(70,190,220,.12);
-}
-@media(max-width:420px){
-  .holiday-lights-left,.holiday-lights-right{width:12px;opacity:.8}
-  .holiday-lights-left{left:0}.holiday-lights-right{right:0}
-  .app{padding-left:17px;padding-right:17px}
-}
-@media(prefers-reduced-motion:reduce){
-  .holiday-lights span{animation:none!important}
-}
-</style>
+
 
 </body>
 </html>
