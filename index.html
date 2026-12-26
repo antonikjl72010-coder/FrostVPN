@@ -2015,6 +2015,7 @@ function persistFrostSettings(patch) {
     const current = readFrostSettings();
     const next = { ...current, ...patch };
     try { localStorage.setItem(FROST_SETTINGS_KEY, JSON.stringify(next)); } catch (_) {}
+    if (typeof syncFrostProfileToCloud === "function") syncFrostProfileToCloud();
     return next;
 }
 function applyFrostAccent(name, save = true) {
@@ -2138,6 +2139,7 @@ function toggleFrostFavorite(id) {
     const next = favorites.includes(id) ? favorites.filter(item => item !== id) : favorites.length < 6 ? [...favorites,id] : favorites;
     try { localStorage.setItem(FROST_PERSONAL_KEY, JSON.stringify({...prefs,favorites:next})); } catch (_) {}
     loadFrostPersonalization();
+    if (typeof syncFrostProfileToCloud === "function") syncFrostProfileToCloud();
     setText("frost21Status", favorites.includes(id) ? "Раздел убран из избранного." : favorites.length < 6 ? "Раздел добавлен в избранное." : "Можно выбрать не больше 6 разделов.");
 }
 function saveFrostPersonalization() {
@@ -2149,7 +2151,8 @@ function saveFrostPersonalization() {
         return;
     }
     loadFrostPersonalization();
-    setText("frost21Status", displayName ? "Персональное приветствие сохранено на этом устройстве." : "Будет использоваться имя из Telegram.");
+    if (typeof syncFrostProfileToCloud === "function") syncFrostProfileToCloud();
+    setText("frost21Status", displayName ? "Имя сохранено и синхронизируется с ботом." : "Будет использоваться имя из Telegram.");
 }
 function resetFrostPersonalization() {
     try { localStorage.removeItem(FROST_PERSONAL_KEY); } catch (_) {}
@@ -4728,6 +4731,98 @@ window.frostConfigSelect = function(value) {
  });
 };
 window.frostConfigSelect("happ");
+</script>
+<script id="frost-cloud-personalization">
+async function frostCloudRequest(method, payload) {
+    if (!tg?.initData) return null;
+    const response = await fetch(API_URL + "/webapp/profile", {
+        method,
+        headers: {
+            "Content-Type": "application/json",
+            "X-Telegram-Init-Data": tg.initData
+        },
+        ...(payload ? { body: JSON.stringify(payload) } : {})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+    return data.profile;
+}
+let frostCloudSyncTimer = null;
+let frostCloudSyncBusy = false;
+function syncFrostProfileToCloud() {
+    if (!tg?.initData) return;
+    clearTimeout(frostCloudSyncTimer);
+    frostCloudSyncTimer = setTimeout(async () => {
+        if (frostCloudSyncBusy) return;
+        frostCloudSyncBusy = true;
+        try {
+            const personal = readFrostPersonalization();
+            const settings = readFrostSettings();
+            await frostCloudRequest("POST", {
+                displayName: personal.displayName || "",
+                preferences: {
+                    favorites: getFrostFavorites(),
+                    accent: settings.accent || "blue",
+                    density: settings.density || "comfortable",
+                    reducedMotion: !!settings.reducedMotion
+                }
+            });
+            const status = document.getElementById("frost21Status");
+            if (status) status.textContent = "☁️ Профиль синхронизирован с FrostVPN Bot.";
+        } catch (error) {
+            console.warn("Frost profile cloud sync failed:", error);
+            const status = document.getElementById("frost21Status");
+            if (status) status.textContent = "Сохранено на устройстве. Облачная синхронизация временно недоступна.";
+        } finally {
+            frostCloudSyncBusy = false;
+        }
+    }, 350);
+}
+async function loadFrostProfileFromCloud() {
+    if (!tg?.initData) return;
+    try {
+        const profile = await frostCloudRequest("GET");
+        if (!profile) return;
+        const remotePrefs = profile.preferences || {};
+        const hasRemote = !!profile.display_name || Object.keys(remotePrefs).length > 0;
+        if (hasRemote) {
+            const personal = readFrostPersonalization();
+            const settings = readFrostSettings();
+            const mergedPersonal = {
+                ...personal,
+                displayName: profile.display_name || "",
+                ...(Array.isArray(remotePrefs.favorites) ? { favorites: remotePrefs.favorites } : {})
+            };
+            const mergedSettings = {
+                ...settings,
+                ...(remotePrefs.accent ? { accent: remotePrefs.accent } : {}),
+                ...(remotePrefs.density ? { density: remotePrefs.density } : {}),
+                ...(typeof remotePrefs.reducedMotion === "boolean" ? { reducedMotion: remotePrefs.reducedMotion } : {})
+            };
+            localStorage.setItem(FROST_PERSONAL_KEY, JSON.stringify(mergedPersonal));
+            localStorage.setItem(FROST_SETTINGS_KEY, JSON.stringify(mergedSettings));
+            applyFrostAccent(mergedSettings.accent || "blue", false);
+            applyFrostMotion(!!mergedSettings.reducedMotion, false);
+            applyFrostDensity(mergedSettings.density || "comfortable", false);
+            loadFrostPersonalization();
+        } else {
+            syncFrostProfileToCloud();
+        }
+        const syncLabel = document.getElementById("profile2SyncText");
+        if (syncLabel) syncLabel.textContent = "Профиль синхронизирован с Telegram";
+        if (profile.photo_url) {
+            const avatar = document.getElementById("avatar");
+            if (avatar) { avatar.src = profile.photo_url; avatar.style.display = "block"; }
+            const fallback = document.getElementById("avatarFallback");
+            if (fallback) fallback.style.display = "none";
+        }
+    } catch (error) {
+        console.warn("Frost profile cloud load failed:", error);
+        const syncLabel = document.getElementById("profile2SyncText");
+        if (syncLabel) syncLabel.textContent = "Локальный профиль · облако временно недоступно";
+    }
+}
+setTimeout(loadFrostProfileFromCloud, 450);
 </script>
 </body>
 </html>
