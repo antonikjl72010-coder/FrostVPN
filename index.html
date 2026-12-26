@@ -1204,11 +1204,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROSTVPN</div>
-            <div class="brand-version">PERSONAL CABINET • 8.0</div>
+            <div class="brand-version">PERSONAL CABINET • 9.0</div>
         </div>
     </div>
     <button type="button" class="frost-global-search-trigger" onclick="openFrostSearch()" aria-label="Открыть глобальный поиск"><span>⌕</span><b>Поиск</b><kbd>⌕</kbd></button>
-    <div class="header-badge">❄ FROST GLASS 8.0</div>
+    <div class="header-badge">❄ FROST GLASS 9.0</div>
 </header>
 
 <div id="frostGlobalSearch" class="frost-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="frostSearchTitle">
@@ -1235,7 +1235,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <p>Всё важное о твоём FrostVPN — в одном месте.</p>
         <div class="home-welcome-bottom">
             <span class="home-demo-pill"><i></i> DEMO MODE</span>
-            <span class="home-version-pill">WINTER EDITION · 8.0</span>
+            <span class="home-version-pill">WINTER EDITION · 9.0</span>
         </div>
         <div class="home-orbit" aria-hidden="true">❄</div>
     </div>
@@ -2545,19 +2545,38 @@ function updateFrostProfileOverview(data, sub, active) {
 async function checkApi() {
     setText("apiStatus", "Проверка...");
     setText("supportApi", "Проверка...");
+    setText("dash19Api", "Проверка...");
 
     try {
-        const response = await fetch(API_URL + "/health");
-
-        const status = response.ok ? "🟢 Онлайн" : "🔴 Ошибка";
+        const response = await fetch(API_URL + "/health", {
+            method: "GET",
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        });
+        const health = await response.json().catch(() => ({}));
+        const checks = health.checks || {};
+        const apiOnline = response.ok && checks.api === "online";
+        const databaseOnline = checks.database === "online";
+        const status = apiOnline
+            ? (databaseOnline ? "🟢 Онлайн" : "🟡 БД недоступна")
+            : "🔴 Ошибка";
 
         setText("apiStatus", status);
         setText("supportApi", status);
         setText("intel14Api", status);
         setText("cmd15Api", status);
-        setText("dash19Api", response.ok ? "Онлайн" : "Ошибка");
-        setText("cmd15Overall", response.ok ? "API отвечает · аккаунт проверяется отдельно" : "API вернул ошибку");
-
+        setText("dash19Api", apiOnline
+            ? (databaseOnline ? "Онлайн · БД OK" : "Онлайн · БД сбой")
+            : "Недоступен");
+        const botStatus = checks.telegram_bot === "configured"
+            ? "Telegram-бот настроен"
+            : "Требуется настройка Telegram-бота";
+        const vpnStatus = checks.vpn_server === "not_connected"
+            ? "VPN-сервер ещё не подключён"
+            : "Статус VPN-сервера получен";
+        setText("cmd15Overall", apiOnline
+            ? (databaseOnline ? "API и база данных доступны · " : "API доступен, база данных недоступна · ") + botStatus + " · " + vpnStatus
+            : "Backend API недоступен или работает с ошибкой");
     } catch (error) {
         setText("apiStatus", "🔴 Недоступен");
         setText("supportApi", "🔴 Недоступен");
