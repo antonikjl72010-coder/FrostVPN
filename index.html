@@ -961,6 +961,20 @@ body{
         <div class="home-orbit" aria-hidden="true">❄</div>
     </div>
 
+    <div class="dash19-panel">
+        <div class="dash19-panel-head"><div><span class="dash19-kicker">FROSTVPN DASHBOARD · V19</span><strong>Твой центр управления</strong></div><span class="dash19-mark">❄</span></div>
+        <div class="dash19-summary">
+            <div class="dash19-summary-main"><small>ТЕКУЩИЙ ТАРИФ</small><strong id="dash19Plan">Проверяем…</strong><span id="dash19PlanHint">Синхронизация с аккаунтом</span></div>
+            <button type="button" onclick="go('subscription')">Управлять <b>→</b></button>
+        </div>
+        <div class="dash19-metrics">
+            <div><span>◉</span><small>BACKEND API</small><strong id="dash19Api">Проверка…</strong></div>
+            <div><span>◷</span><small>ДО ОКОНЧАНИЯ</small><strong id="dash19Expiry">—</strong></div>
+            <div><span>◈</span><small>VPN-ТУННЕЛЬ</small><strong id="dash19Vpn">Не подключён</strong></div>
+        </div>
+        <div class="dash19-bottom"><span><i></i><b id="dash19Sync">Ожидаем данные</b></span><button type="button" onclick="refreshAll()">↻ Синхронизировать</button></div>
+    </div>
+
     <div class="home-section-head">
         <div><span class="home-overline">ОБЗОР</span><h2>Состояние аккаунта</h2></div>
         <span class="home-live-label"><i></i> LIVE STATUS</span>
@@ -1851,6 +1865,22 @@ function showTelegramUser() {
     }
 }
 
+function updateFrostDashboard(data, sub, active) {
+    const plan = active ? (sub.plan_title || sub.plan || "Тестовый тариф") : "Нет активного тарифа";
+    setText("dash19Plan", plan);
+    setText("dash19PlanHint", active ? "Запись тарифа найдена" : "Можно изучить доступные планы");
+    const expiry = sub.expires_at ? new Date(sub.expires_at) : null;
+    if (expiry && !Number.isNaN(expiry.getTime())) {
+        const days = Math.ceil((expiry.getTime() - Date.now()) / 86400000);
+        setText("dash19Expiry", days < 0 ? "Истёк" : days === 0 ? "Сегодня" : days + " дн.");
+    } else {
+        setText("dash19Expiry", active ? "Не указано" : "—");
+    }
+    const connected = data.vpn_server !== "not_connected" && Boolean(data.vpn_server);
+    setText("dash19Vpn", connected ? "По данным API" : "Не подключён");
+    setText("dash19Sync", "Профиль синхронизирован · " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"}));
+}
+
 function copyFrostProfileId() {
     const value = String(tg?.initDataUnsafe?.user?.id || "");
     if (!value) {
@@ -1901,6 +1931,7 @@ async function checkApi() {
         setText("supportApi", status);
         setText("intel14Api", status);
         setText("cmd15Api", status);
+        setText("dash19Api", response.ok ? "Онлайн" : "Ошибка");
         setText("cmd15Overall", response.ok ? "API отвечает · аккаунт проверяется отдельно" : "API вернул ошибку");
 
     } catch (error) {
@@ -1908,6 +1939,7 @@ async function checkApi() {
         setText("supportApi", "🔴 Недоступен");
         setText("intel14Api", "🔴 Недоступен");
         setText("cmd15Api", "🔴 Недоступен");
+        setText("dash19Api", "Недоступен");
         setText("cmd15Overall", "Backend API недоступен");
     }
 }
@@ -2131,6 +2163,7 @@ async function loadProfile() {
         }
 
         updateFrostIntelligence(data, sub, active);
+        updateFrostDashboard(data, sub, active);
         updateFrostProfileOverview(data, sub, active);
         if (sub.expires_at) {
             const expiry = new Date(sub.expires_at);
@@ -3889,4 +3922,16 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 .profile2-achievements-head>span{color:#8bdfff;font-size:23px}.profile2-badges{display:grid;gap:8px;margin-top:13px}.profile2-badge{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #8bdfff20;border-radius:13px;background:#0a2438}.profile2-badge>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#164362;font-size:17px}.profile2-badge>div{display:grid;gap:3px;flex:1;min-width:0}.profile2-badge strong{font-size:11px;color:#eaf8ff}.profile2-badge small{font-size:9px;color:#91b4ca}.profile2-badge>b{color:#8ce7c0;font-size:16px}.profile2-achievements>p{margin:11px 1px 0;color:#86a8bd;font-size:9px;line-height:1.5}
 @media(max-width:360px){.profile2-overview,.profile2-achievements{padding:13px}.profile2-stats{gap:5px}.profile2-stats>div{padding:8px 6px}.profile2-stats small{font-size:6px}}
 @media(prefers-reduced-motion:no-preference){.profile2-overview,.profile2-achievements{animation:profile2-enter .35s ease both}@keyframes profile2-enter{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+
+<style id="frost-dashboard-v19">
+/* FROSTVPN DASHBOARD 2.0 — V19 */
+.dash19-panel{position:relative;overflow:hidden;margin:16px 0 22px;padding:17px;border:1px solid rgba(133,219,255,.28);border-radius:24px;background:radial-gradient(circle at 100% 0%,rgba(62,183,235,.22),transparent 38%),linear-gradient(145deg,#153d5b 0%,#0b263e 58%,#081b2d 100%);box-shadow:0 16px 34px #0004,inset 0 1px #ffffff12}
+.dash19-panel:after{content:"";position:absolute;right:-46px;top:75px;width:130px;height:130px;border:1px solid #8ce7ff18;border-radius:50%;box-shadow:0 0 0 17px #8ce7ff08,0 0 0 34px #8ce7ff05;pointer-events:none}
+.dash19-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dash19-panel-head>div{display:grid;gap:5px}.dash19-kicker{font-size:8px;letter-spacing:1.6px;font-weight:900;color:#8ee4ff}.dash19-panel-head strong{font-size:17px;color:#f0faff}.dash19-mark{display:grid;place-items:center;width:37px;height:37px;border:1px solid #9cecff55;border-radius:13px;background:#1a5270;color:#d5f8ff;font-size:20px}
+.dash19-summary{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 12px;padding:13px;border:1px solid #8bdfff30;border-radius:16px;background:linear-gradient(110deg,#0b263b,#123c59)}.dash19-summary-main{display:grid;gap:5px;min-width:0}.dash19-summary small{font-size:8px;letter-spacing:1px;color:#9bc5da}.dash19-summary strong{font-size:18px;color:#f4fbff;overflow-wrap:anywhere}.dash19-summary span{font-size:9px;color:#a8c8db}.dash19-summary button{flex:0 0 auto;padding:10px 11px;border:1px solid #8ce5ff55;border-radius:11px;background:#1a5a7c;color:#e5faff;font-size:10px;font-weight:800}.dash19-summary button b{margin-left:4px}
+.dash19-metrics{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dash19-metrics>div{display:grid;gap:5px;min-width:0;padding:10px 8px;border:1px solid #8bdfff21;border-radius:13px;background:#071e31aa}.dash19-metrics>div>span{font-size:16px;color:#8ee4ff}.dash19-metrics small{font-size:7px;letter-spacing:.6px;color:#91b6ca}.dash19-metrics strong{font-size:10px;line-height:1.35;color:#eaf8ff;overflow-wrap:anywhere}
+.dash19-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid #8bdfff25}.dash19-bottom>span{display:flex;align-items:center;gap:7px;min-width:0;color:#a9c9dc;font-size:9px}.dash19-bottom>span i{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#72e6b5;box-shadow:0 0 9px #72e6b577}.dash19-bottom>span b{font-weight:600;overflow-wrap:anywhere}.dash19-bottom button{border:0;background:transparent;color:#9beaff;font-size:9px;font-weight:800;white-space:nowrap}
+@media(max-width:360px){.dash19-panel{padding:13px}.dash19-summary{padding:10px}.dash19-summary strong{font-size:15px}.dash19-summary button{padding:9px 8px;font-size:9px}.dash19-metrics{gap:5px}.dash19-metrics>div{padding:8px 6px}.dash19-metrics small{font-size:6px}}
+@media(prefers-reduced-motion:no-preference){.dash19-panel{animation:dash19-enter .35s ease both}@keyframes dash19-enter{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}}
 </style>
