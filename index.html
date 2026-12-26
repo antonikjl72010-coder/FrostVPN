@@ -1243,11 +1243,22 @@ function renderServerGroup(targetId, servers) {
 
 async function loadServerStatuses() {
     setText("recommendedServer", "Проверяем...");
+    setText("serverMonitorNote", "Запрашиваем статус API...");
     try {
         const response = await fetch(API_URL + "/servers/status", { cache: "no-store" });
-        if (!response.ok) throw new Error("Server monitor unavailable");
-        const data = await response.json();
-        const servers = Array.isArray(data.servers) ? data.servers : [];
+        if (!response.ok) {
+            throw new Error("API вернул HTTP " + response.status);
+        }
+        let data;
+        try {
+            data = await response.json();
+        } catch (parseError) {
+            throw new Error("API ответил не в формате JSON");
+        }
+        if (!Array.isArray(data.servers)) {
+            throw new Error("В ответе API нет списка серверов");
+        }
+        const servers = data.servers;
         renderServerGroup("primaryServerList", servers.filter(item => item.kind === "primary"));
         renderServerGroup("backupServerList", servers.filter(item => item.kind === "backup"));
 
@@ -1261,7 +1272,8 @@ async function loadServerStatuses() {
     } catch (error) {
         setText("recommendedServer", "Мониторинг недоступен");
         setText("failoverStatus", "Не подключено");
-        setText("serverMonitorNote", "Не удалось получить статусы. Проверь подключение API и попробуй ещё раз.");
+        setText("serverMonitorNote", "Причина: " + (error && error.message ? error.message : "ошибка сети/CORS") + ". API: " + API_URL + "/servers/status");
+        setText("serverCheckedAt", "Нажми «Обновить статусы» после перезапуска backend.");
     }
 }
 
