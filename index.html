@@ -918,7 +918,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <button type="button" class="payment-method-card selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>СБП · макет</strong><small>Без перевода денег</small></span><span class="payment-method-radio"></span></button>
   <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Карта · макет</strong><small>Без ввода реквизитов и списания</small></span><span class="payment-method-radio"></span></button>
  </div>
- <div class="payment-demo-notice"><span>ⓘ</span><p><strong>Сейчас включён демонстрационный режим.</strong><br>Реальные деньги не списываются. QR-код и реквизиты не создаются. Тестовая запись не активирует подписку.</p></div>
+ <div id="cardDemoOptions" class="card-demo-options" hidden>
+  <div class="payment-step-heading"><span class="payment-step-number">03</span><div><strong>Тип карты</strong><small>Выбери карту для демонстрации</small></div></div>
+  <div class="card-brand-grid">
+   <button type="button" class="card-brand selected" data-brand="visa" onclick="selectDemoCardBrand('visa')"><strong>VISA</strong><small>Visa</small></button>
+   <button type="button" class="card-brand" data-brand="mastercard" onclick="selectDemoCardBrand('mastercard')"><strong>● ●</strong><small>Mastercard</small></button>
+   <button type="button" class="card-brand" data-brand="mir" onclick="selectDemoCardBrand('mir')"><strong>МИР</strong><small>Мир</small></button>
+  </div>
+  <div class="payment-step-heading"><span class="payment-step-number">04</span><div><strong>Реквизиты карты</strong><small>Только пример — поля не принимают реальные данные</small></div></div>
+  <div class="card-demo-fields">
+   <label>Номер карты<input class="payment-select" value="0000 0000 0000 0000" readonly aria-label="Демонстрационный номер карты"></label>
+   <div class="card-demo-row"><label>Срок действия<input class="payment-select" value="ММ/ГГ" readonly></label><label>Имя владельца<input class="payment-select" value="DEMO USER" readonly></label></div>
+  </div>
+  <p class="muted">Это безопасный макет формы. Не вводи сюда данные настоящей банковской карты. Для реальной оплаты будет использоваться защищённая страница платёжного провайдера.</p>
+ </div>
+ <div class="payment-demo-notice"><span>ⓘ</span><p><strong>Сейчас включён демонстрационный режим.</strong><br>Реальные деньги не списываются. Данные банковских карт не запрашиваются и не сохраняются. Тестовая запись не активирует подписку.</p></div>
  <button id="createPaymentButton" class="payment-submit" onclick="createUserTestPayment()"><span>Создать демо-заказ</span><span>→</span></button>
  <div id="paymentCreateStatus" class="payment-create-status" role="status"></div>
  <div class="payment-history-heading"><div><div class="payment-history-kicker">ACCOUNT ACTIVITY</div><h2>История платежей</h2></div><button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button></div>
@@ -1444,9 +1458,16 @@ async function createUserTestPayment() {
 }
 
 let selectedDemoPaymentMethod = "sbp";
+let selectedDemoCardBrand = "visa";
 function selectDemoPaymentMethod(method) {
  selectedDemoPaymentMethod = method === "card" ? "card" : "sbp";
  document.querySelectorAll(".payment-method-card").forEach(function(button) { button.classList.toggle("selected", button.dataset.method === selectedDemoPaymentMethod); });
+ const cardOptions = document.getElementById("cardDemoOptions");
+ if (cardOptions) cardOptions.hidden = selectedDemoPaymentMethod !== "card";
+}
+function selectDemoCardBrand(brand) {
+ selectedDemoCardBrand = ["visa", "mastercard", "mir"].includes(brand) ? brand : "visa";
+ document.querySelectorAll(".card-brand").forEach(function(button) { button.classList.toggle("selected", button.dataset.brand === selectedDemoCardBrand); });
 }
 function updateDemoCheckoutSummary() {
  const select = document.getElementById("paymentPlanSelect");
@@ -2001,6 +2022,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .payment-modal-kicker{margin-top:17px;font-size:9px;letter-spacing:1.8px;color:#82dfff;font-weight:900}
 .payment-modal-redesign h2{margin-top:7px}
 @media(max-width:380px){.payment-hero{padding:18px}.payment-method-card{padding:12px}.payment-method-copy strong{font-size:12px}.payment-hero-foot{font-size:9px}}
+
+
+.card-demo-options[hidden]{display:none}
+.card-brand-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.card-brand{min-width:0;padding:13px 8px;border:1px solid #31516b;border-radius:14px;background:#0a1a2c;color:#effaff;text-align:center}
+.card-brand strong{display:block;font-size:15px;letter-spacing:.5px;color:#bceeff}
+.card-brand small{display:block;margin-top:5px;font-size:10px;color:#91a9c2}
+.card-brand.selected{border-color:#75ddff;background:linear-gradient(120deg,#153f5d,#10283f);box-shadow:inset 0 0 0 1px #6edbff22}
+.card-demo-fields{display:grid;gap:10px;padding:14px;border:1px solid #31516b;border-radius:15px;background:#091b2d}
+.card-demo-fields label{display:grid;gap:6px;color:#a9c2d6;font-size:11px;font-weight:700}
+.card-demo-fields .payment-select{width:100%;margin:0;opacity:.8}
+.card-demo-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 
 @media(max-width:370px){.payment-status{font-size:10px}}
 
