@@ -1140,29 +1140,43 @@ body{background-attachment:scroll!important}
 <div class="notify-info-note"><span>ⓘ</span><p>Здесь отображаются события, которые действительно передал backend. Реальные платежи и VPN-трафик пока не подключены. Настройки каналов зависят от реализации уведомлений на сервере.</p></div>
 </section>
 
-<!-- ПОМОЩЬ -->
-
+<!-- ЦЕНТР ПОДДЕРЖКИ -->
 <section id="support" class="page">
-    <div class="section-heading">Центр поддержки</div>
-    <div class="section-desc">Создай обращение и следи за ответами команды FrostVPN.</div>
-    <div class="card">
-        <div class="card-title">🛟 Новое обращение</div>
-        <p class="muted">Опиши вопрос или проблему. Не отправляй пароли, коды входа и данные банковских карт.</p>
-        <textarea id="v5message" maxlength="1500" placeholder="Напиши сообщение (минимум 5 символов)" aria-label="Сообщение в поддержку"></textarea>
-        <button id="v5send" class="action" type="button">Отправить обращение</button>
-        <p id="v5result" class="muted" role="status" aria-live="polite"></p>
-    </div>
-    <div class="card">
-        <div class="payment-list-head"><div class="card-title">📬 Мои обращения</div><button class="payment-refresh" type="button" onclick="loadTickets()">Обновить</button></div>
-        <div id="v5tickets" class="v6-ticket-list">Загрузка обращений...</div>
-    </div>
-    <div class="card">
-        <div class="card-title">📡 Состояние FrostVPN</div>
-        <div class="info"><span>Версия приложения</span><strong>6.7</strong></div>
-        <div class="info"><span>API</span><strong id="supportApi">Проверка...</strong></div>
-        <div class="info"><span>VPN-сервер</span><strong>Не подключён</strong></div>
-        <button class="action secondary" onclick="refreshAll()">Проверить систему</button>
-    </div>
+ <div class="support-v7-heading"><div><div class="support-v7-kicker">FROSTVPN · HELP DESK</div><div class="section-heading">Центр поддержки</div><div class="section-desc">Мы поможем разобраться. Создай обращение и продолжай диалог прямо здесь.</div></div><div class="support-v7-icon">🛟</div></div>
+ <div class="support-v7-hero">
+  <div class="support-v7-hero-top"><span class="support-v7-online"><i></i> SUPPORT CENTER</span><span class="support-v7-version">FROST · 06</span></div>
+  <div class="support-v7-hero-title">Нужна помощь?</div>
+  <p>Опиши ситуацию как можно понятнее — обращение появится в твоём кабинете, а ответ команды будет в этой же переписке.</p>
+  <div class="support-v7-hero-bottom"><span>🔐 Личный диалог</span><span>💬 История сохраняется</span></div>
+ </div>
+ <div class="support-v7-section-head"><div><strong>✉️ Новое обращение</strong><small>Расскажи, что случилось</small></div><span>01</span></div>
+ <div class="card support-v7-compose">
+  <label class="support-v7-label" for="v7topic">Тема обращения</label>
+  <select id="v7topic" class="support-v7-topic"><option value="Общий вопрос">Общий вопрос</option><option value="Проблема с аккаунтом">Проблема с аккаунтом</option><option value="Подписка и тариф">Подписка и тариф</option><option value="Платёж">Платёж</option><option value="Ошибка приложения">Ошибка приложения</option><option value="Предложение">Предложение</option></select>
+  <label class="support-v7-label" for="v5message">Сообщение</label>
+  <textarea id="v5message" maxlength="1500" placeholder="Подробно опиши вопрос или проблему…" aria-label="Сообщение в поддержку"></textarea>
+  <div class="support-v7-compose-meta"><span>Минимум 5 символов</span><span id="supportMessageCount">0 / 1500</span></div>
+  <div class="support-v7-safety">🔒 Не отправляй пароли, коды входа и данные банковских карт.</div>
+  <button id="v5send" class="support-v7-send" type="button"><span>Отправить обращение</span><b>→</b></button>
+  <p id="v5result" class="support-v7-result" role="status" aria-live="polite"></p>
+ </div>
+ <div class="support-v7-section-head"><div><strong>📬 Мои обращения</strong><small>Переписка и статус каждого запроса</small></div><span>02</span></div>
+ <div class="support-v7-ticket-toolbar"><span id="supportTicketHint">Твои диалоги с командой</span><button class="support-v7-refresh" type="button" onclick="loadTickets()">↻ Обновить</button></div>
+ <div id="v5tickets" class="v6-ticket-list support-v7-ticket-list">Загрузка обращений...</div>
+ <div class="support-v7-section-head"><div><strong>❔ Быстрые ответы</strong><small>Полезная информация перед обращением</small></div><span>03</span></div>
+ <div class="support-v7-faq">
+  <details><summary>Как узнать статус обращения?</summary><p>Открой раздел «Мои обращения». Статус отображается рядом с номером запроса, а ответы команды появятся в переписке.</p></details>
+  <details><summary>Почему не получается отправить сообщение?</summary><p>Проверь, что Mini App открыто через Telegram и сообщение содержит не менее пяти символов. Если ошибка повторяется, попробуй обновить раздел.</p></details>
+  <details><summary>Можно ли отправить данные для входа?</summary><p>Нет. Никогда не отправляй пароли, одноразовые коды, секретные ключи или данные банковской карты.</p></details>
+ </div>
+ <div class="support-v7-system">
+  <div class="support-v7-system-head"><strong>📡 Состояние сервиса</strong><span>ДИАГНОСТИКА</span></div>
+  <div class="info"><span>Версия Mini App</span><strong>6.7</strong></div>
+  <div class="info"><span>API</span><strong id="supportApi">Проверка...</strong></div>
+  <div class="info"><span>VPN-сервер</span><strong>Не подключён</strong></div>
+  <button class="support-v7-refresh-system" type="button" onclick="refreshAll()">Проверить систему ↗</button>
+ </div>
+ <div class="support-v7-footnote">Ответы поддержки зависят от работы команды. Реальное VPN-подключение пока не настроено.</div>
 </section>
 
 </div>
@@ -2401,11 +2415,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <script>
 (function(){
 const msg=document.getElementById("v5message"), result=document.getElementById("v5result"), send=document.getElementById("v5send");
+if(msg){const counter=document.getElementById("supportMessageCount");const updateCount=()=>{if(counter)counter.textContent=msg.value.length+" / 1500";};msg.addEventListener("input",updateCount);updateCount();}
 if(send) send.addEventListener("click",async()=>{
  if(!tg?.initData){result.textContent="Открой приложение в Telegram.";return;}
  if(msg.value.trim().length<5){result.textContent="Напиши минимум 5 символов.";return;}
+ const topic=document.getElementById("v7topic")?.value||"Общий вопрос";
+ const fullMessage="Тема: "+topic+"\n\n"+msg.value.trim();
  send.disabled=true;send.textContent="Отправляем...";result.textContent="";
- try{const r=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,message:msg.value.trim()})});const d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка");result.textContent="Обращение #"+d.ticket+" отправлено.";msg.value="";await loadTickets();}
+ try{const r=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,message:fullMessage})});const d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка");result.textContent="Обращение #"+d.ticket+" отправлено.";msg.value="";await loadTickets();}
  catch(e){result.textContent="Не удалось отправить: "+e.message;}
  finally{send.disabled=false;send.textContent="Отправить обращение";}
 });
@@ -2790,6 +2807,64 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .notify-info-note{display:flex;gap:8px;margin:12px 3px 5px;padding:11px;border:1px solid #d6bd7440;border-radius:13px;background:#342d1b55;color:#d8c995}
 .notify-info-note>span{flex:none;color:#f0d47f;font-size:13px}.notify-info-note p{margin:0;font-size:8px;line-height:1.55}
 @media(max-width:360px){.notify-overview{padding:14px}.notify-history-toolbar{align-items:flex-start}.notify-history-toolbar .notification-read-all{font-size:8px;padding:7px}.notify-item{padding:11px}.notify-item .notification-item-top{gap:6px}}
+</style>
+
+<style id="frost-support-v7">
+.support-v7-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 2px 15px}
+.support-v7-heading .section-heading{margin:5px 0 3px}.support-v7-heading .section-desc{margin:0;max-width:300px}
+.support-v7-kicker{color:#8ce5ad;font-size:8px;font-weight:950;letter-spacing:1.6px}
+.support-v7-icon{width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid #8ce2aa40;border-radius:17px;background:linear-gradient(145deg,#174d35,#0b3021);font-size:25px;box-shadow:0 8px 20px #0003}
+.support-v7-hero{position:relative;overflow:hidden;padding:18px;border:1px solid #8ce2aa44;border-radius:21px;background:radial-gradient(circle at 100% 0%,#65e99c2a,transparent 42%),linear-gradient(145deg,#124b32,#08291d);box-shadow:0 12px 27px #0003}
+.support-v7-hero:after{content:"❄";position:absolute;right:4px;bottom:-38px;color:#b8ffd015;font-size:126px;line-height:1;pointer-events:none}
+.support-v7-hero-top,.support-v7-hero-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.support-v7-online{display:flex;align-items:center;gap:6px;color:#b8f5c8;font-size:8px;font-weight:950;letter-spacing:1px}
+.support-v7-online i{width:7px;height:7px;border-radius:50%;background:#7cf2a4;box-shadow:0 0 10px #7cf2a4}
+.support-v7-version{color:#b4d7bf;font-size:8px;font-weight:900;letter-spacing:1px}
+.support-v7-hero-title{margin-top:16px;color:#f0fff4;font-size:23px;font-weight:950;letter-spacing:-.6px}
+.support-v7-hero p{position:relative;z-index:1;max-width:340px;margin:7px 0 15px;color:#c0ddc9;font-size:10px;line-height:1.65}
+.support-v7-hero-bottom{position:relative;z-index:1;padding-top:11px;border-top:1px solid #ffffff20;color:#a8d7b6;font-size:8px;font-weight:750}
+.support-v7-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 3px 9px}
+.support-v7-section-head>div{display:grid;gap:3px}.support-v7-section-head strong{color:#effff3;font-size:12px}.support-v7-section-head small{color:#a4c7af;font-size:8px}
+.support-v7-section-head>span{color:#7eaf90;font-size:9px;font-weight:950;letter-spacing:1px}
+.support-v7-compose{padding:15px!important;border:1px solid #8ce2aa32!important;border-radius:18px!important;background:linear-gradient(145deg,#103727,#09271d)!important}
+.support-v7-label{display:block;margin:2px 0 7px;color:#c4e6ce;font-size:9px;font-weight:850}
+.support-v7-topic{width:100%;min-height:43px;margin:0 0 14px;padding:10px 12px;border:1px solid #83e6a844!important;border-radius:11px!important;background:#08291d!important;color:#effff3!important;font-size:10px}
+#v5message{width:100%;min-height:125px;resize:vertical;padding:12px;border:1px solid #83e6a844!important;border-radius:12px!important;background:#08291d!important;color:#effff3!important;font:inherit;font-size:11px;line-height:1.6}
+#v5message::placeholder{color:#719a7e}
+.support-v7-compose-meta{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:#83ad91;font-size:8px}
+.support-v7-safety{margin-top:13px;padding:10px;border:1px solid #d6bd7440;border-radius:10px;background:#342d1b55;color:#e3d49e;font-size:8px;line-height:1.5}
+.support-v7-send{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;padding:12px 14px;border:1px solid #83e6a877!important;border-radius:12px;background:linear-gradient(110deg,#176b40,#238b51)!important;color:#effff4!important;font-size:10px;font-weight:900}
+.support-v7-send b{display:grid;place-items:center;width:23px;height:23px;border-radius:8px;background:#ffffff20;font-size:14px}
+.support-v7-result{min-height:14px;margin:9px 0 0;color:#a8dfb8;font-size:9px;line-height:1.5}
+.support-v7-ticket-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:#9fc4ac;font-size:8px}
+.support-v7-refresh,.support-v7-refresh-system{padding:8px 11px;border:1px solid #83e6a855!important;border-radius:10px;background:#123f2b!important;color:#dffff0!important;font-size:8px;font-weight:850}
+.support-v7-ticket-list{display:grid;gap:10px}
+.support-v7-ticket-list:empty:after{content:"Пока нет обращений";display:block;padding:18px;text-align:center;color:#a8cbb3;font-size:10px}
+.support-v7-ticket-list .v6-ticket-card{padding:14px;border:1px solid #83e6a833;border-radius:16px;background:linear-gradient(145deg,#103727,#09271d);box-shadow:0 7px 18px #0002}
+.support-v7-ticket-list .v6-ticket-head strong{font-size:11px;color:#effff3}
+.support-v7-ticket-list .v6-ticket-status{border-color:#83e6a844;background:#123f2b;color:#c9f5d5}
+.support-v7-ticket-list .v6-ticket-message.from-user{background:#123d2a;border-color:#83e6a833}
+.support-v7-ticket-list .v6-ticket-message.from-admin{background:#174a32;border-color:#83e6a855}
+.support-v7-ticket-list .v6-ticket-message small{color:#a9e8ba}
+.support-v7-ticket-list .v6-ticket-message p{color:#effff3;font-size:10px}
+.support-v7-ticket-list .v6-ticket-message time{color:#8fb69b}
+.support-v7-ticket-list .v6-ticket-card textarea{min-height:82px;border:1px solid #83e6a844;background:#08291d;color:#effff3;font-size:10px}
+.support-v7-ticket-list .v6-ticket-card .action{width:100%;border:1px solid #83e6a855;background:#123f2b;color:#dffff0}
+.support-v7-faq{display:grid;gap:7px}
+.support-v7-faq details{padding:12px 13px;border:1px solid #83e6a833;border-radius:13px;background:linear-gradient(145deg,#103727,#09271d)}
+.support-v7-faq summary{color:#eaffef;font-size:10px;font-weight:850;cursor:pointer;list-style:none}
+.support-v7-faq summary::-webkit-details-marker{display:none}
+.support-v7-faq summary:after{content:"＋";float:right;color:#9be9b1;font-size:13px}
+.support-v7-faq details[open] summary:after{content:"−"}
+.support-v7-faq p{margin:10px 0 0;color:#b4d2bd;font-size:9px;line-height:1.65}
+.support-v7-system{margin-top:17px;padding:14px;border:1px solid #83e6a833;border-radius:16px;background:linear-gradient(145deg,#103727,#09271d)}
+.support-v7-system-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.support-v7-system-head strong{color:#effff3;font-size:11px}.support-v7-system-head span{color:#83ad91;font-size:7px;font-weight:950;letter-spacing:1px}
+.support-v7-system .info{border-bottom:1px solid #ffffff13;color:#a9cdb4;font-size:9px}
+.support-v7-system .info strong{color:#eaffef}
+.support-v7-refresh-system{width:100%;margin-top:10px;padding:10px}
+.support-v7-footnote{margin:11px 3px 4px;color:#83a98e;font-size:8px;line-height:1.6}
+@media(max-width:360px){.support-v7-hero{padding:15px}.support-v7-hero-title{font-size:21px}.support-v7-ticket-toolbar{align-items:flex-start}}
 </style>
 
 </body>
