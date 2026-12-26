@@ -1921,7 +1921,7 @@ async function checkAdminEntry() {
         });
         if (!response.ok) return;
         const data = await response.json();
-        if (data.role === "owner" || data.role === "admin") {
+        if (["owner", "deputy_owner", "senior_admin", "admin", "moderator", "trainee"].includes(data.role)) {
             document.getElementById("adminEntry").hidden = false;
         }
     } catch (error) {
