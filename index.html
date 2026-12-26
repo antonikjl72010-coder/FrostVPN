@@ -786,67 +786,86 @@ body{background-attachment:scroll!important}
 <!-- ГЛАВНАЯ -->
 
 <section id="home" class="page active">
-
-    <div class="hero">
-        <span class="eyebrow">❄ FROSTVPN • WINTER EDITION</span>
-        <h1>Твой кабинет.<br><span class="v6-gradient-text">Новый уровень.</span></h1>
-        <p>Тарифы, профиль, тестовые заказы и поддержка — в одном ледяном интерфейсе.</p>
-        <div class="v6-hero-pills"><span>💎 9 тарифов</span><span>🧊 Frost Custom</span><span>📱 Telegram Mini App</span></div>
+    <div class="home-welcome">
+        <div class="home-welcome-top">
+            <span class="home-kicker">❄ FROSTVPN · PERSONAL SPACE</span>
+            <span class="home-date" id="homeDate">ТВОЙ КАБИНЕТ</span>
+        </div>
+        <h1>Привет, <span id="homeGreetingName">пользователь</span> 👋</h1>
+        <p>Всё важное о твоём FrostVPN — в одном месте.</p>
+        <div class="home-welcome-bottom">
+            <span class="home-demo-pill"><i></i> DEMO MODE</span>
+            <span class="home-version-pill">WINTER EDITION · 6.7</span>
+        </div>
+        <div class="home-orbit" aria-hidden="true">❄</div>
     </div>
 
-    <div class="card">
-        <div class="card-title">📡 Состояние системы</div>
+    <div class="home-section-head">
+        <div><span class="home-overline">ОБЗОР</span><h2>Состояние аккаунта</h2></div>
+        <span class="home-live-label"><i></i> LIVE STATUS</span>
+    </div>
 
-        <div class="connection">
-            <div class="connection-icon">🌐</div>
-            <div>
-                <div class="connection-title">VPN-подключение</div>
-                <div class="connection-desc">
-                    <span class="status-dot"></span>
-                    <span class="status-text">Сервер не подключён</span>
-                </div>
+    <div class="home-status-card">
+        <div class="home-status-main">
+            <div class="home-status-icon">🧊</div>
+            <div class="home-status-copy">
+                <strong>VPN-туннель</strong>
+                <span>Реальное подключение пока не настроено</span>
+            </div>
+            <span class="home-status-tag">НЕ ПОДКЛЮЧЁН</span>
+        </div>
+        <div class="home-status-divider"></div>
+        <div class="home-metrics">
+            <div class="home-metric">
+                <span class="home-metric-icon">🔌</span>
+                <small>Backend API</small>
+                <strong id="apiStatus">Проверка...</strong>
+            </div>
+            <div class="home-metric">
+                <span class="home-metric-icon">💎</span>
+                <small>Подписка</small>
+                <strong id="homeSubStatus">Проверка...</strong>
             </div>
         </div>
-
-        <div class="line"></div>
-
-        <div class="info">
-            <span>🔌 API</span>
-            <strong id="apiStatus">Проверка...</strong>
+        <div class="home-refresh-row">
+            <span id="homeUpdatedAt">Данные ещё не обновлялись</span>
+            <button type="button" id="homeRefreshButton" onclick="refreshAll()">↻ Обновить</button>
         </div>
+    </div>
 
-        <div class="info">
-            <span>💎 Подписка</span>
-            <strong id="homeSubStatus">Проверка...</strong>
+    <div class="home-section-head home-plan-heading">
+        <div><span class="home-overline">ТВОЙ ДОСТУП</span><h2>Подписка</h2></div>
+        <button class="home-text-link" onclick="go('subscription')">Все тарифы <b>→</b></button>
+    </div>
+    <div class="home-plan-card">
+        <div class="home-plan-icon">💠</div>
+        <div class="home-plan-copy">
+            <small>ТЕКУЩИЙ ТАРИФ</small>
+            <strong id="homePlanTitle">Загрузка...</strong>
+            <span id="homePlanHint">Проверяем данные аккаунта</span>
         </div>
-
-        <button class="action" onclick="refreshAll()">
-            🔄 Обновить данные
-        </button>
+        <button type="button" class="home-plan-arrow" onclick="go('subscription')" aria-label="Открыть тарифы">→</button>
     </div>
 
-    <div class="card">
-        <div class="card-title">👤 Личный кабинет</div>
-        <p class="muted">
-            Посмотри информацию о своём аккаунте и управляй подпиской.
-        </p>
-        <button class="action secondary" onclick="go('profile')">
-            Открыть профиль →
-        </button>
+    <div class="home-section-head">
+        <div><span class="home-overline">БЫСТРЫЙ ДОСТУП</span><h2>Что будем делать?</h2></div>
+    </div>
+    <div class="home-shortcuts">
+        <button class="home-shortcut" onclick="go('profile')"><span class="home-shortcut-icon">👤</span><strong>Профиль</strong><small>Аккаунт и данные</small><b>→</b></button>
+        <button class="home-shortcut" onclick="go('payments')"><span class="home-shortcut-icon">💳</span><strong>Платежи</strong><small>История и заказы</small><b>→</b></button>
+        <button class="home-shortcut" onclick="go('servers')"><span class="home-shortcut-icon">🌍</span><strong>Серверы</strong><small>Регионы и статусы</small><b>→</b></button>
+        <button class="home-shortcut" onclick="go('activity')"><span class="home-shortcut-icon">⭐</span><strong>Активность</strong><small>Задания и награды</small><b>→</b></button>
     </div>
 
-    <div class="card">
-        <div class="card-title">🆕 Что нового?</div>
-        <p class="muted">Последние обновления, новые функции и исправления FrostVPN.</p>
-        <button class="action secondary" onclick="go('whatsnew')">Открыть журнал обновлений →</button>
-    </div>
-
-    <button class="support-shortcut" type="button" onclick="go('support')">
-        <span class="support-shortcut-icon">🛟</span>
-        <span class="support-shortcut-copy"><strong>Центр поддержки</strong><small>Помощь, вопросы и проверка системы</small></span>
-        <span class="support-shortcut-arrow">→</span>
+    <button class="home-support-banner" type="button" onclick="go('support')">
+        <span class="home-support-icon">🛟</span>
+        <span><strong>Нужна помощь?</strong><small>Перейди в центр поддержки FrostVPN</small></span>
+        <b>→</b>
     </button>
 
+    <button class="home-news-link" type="button" onclick="go('whatsnew')">
+        <span>📰</span><span><strong>Журнал обновлений</strong><small>Смотри, что нового в FrostVPN</small></span><b>→</b>
+    </button>
 </section>
 
 <!-- ЧТО НОВОГО -->
@@ -1299,6 +1318,9 @@ function showTelegramUser() {
     ].filter(Boolean).join(" ");
 
     setText("profileName", name || "Пользователь");
+    setText("homeGreetingName", user.first_name || "пользователь");
+    const homeDate = document.getElementById("homeDate");
+    if (homeDate) homeDate.textContent = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long" }).toUpperCase();
     setText("telegramId", String(user.id));
 
     setText(
@@ -1449,6 +1471,8 @@ async function loadProfile() {
             data.active ??
             data.subscription_active ??
             sub.active;
+        setText("homePlanTitle", active ? (sub.plan_title || sub.plan || "Тестовый тариф") : "Нет активного тарифа");
+        setText("homePlanHint", active ? (data.vpn_server === "not_connected" ? "Тестовая запись · VPN не подключён" : "Подписка активна") : "Выбери тариф в каталоге FrostVPN");
 
         setText("subPlan", active ? (sub.plan_title || sub.plan || "Тестовый тариф") : "Нет активного тарифа");
         setText("subQuota", sub.quota_gb != null ? (sub.quota_gb >= 1024 ? (sub.quota_gb / 1024).toLocaleString("ru-RU") + " ТБ" : sub.quota_gb + " ГБ") : "—");
@@ -2127,9 +2151,19 @@ async function loadCommunity() {
     }
 }
 
-function refreshAll() {
-    checkApi();
-    loadProfile();
+async function refreshAll() {
+    const button = document.getElementById("homeRefreshButton");
+    if (button) {
+        button.disabled = true;
+        button.textContent = "↻ Обновляем...";
+    }
+    await Promise.all([checkApi(), loadProfile()]);
+    const updated = document.getElementById("homeUpdatedAt");
+    if (updated) updated.textContent = "Обновлено: " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    if (button) {
+        button.disabled = false;
+        button.textContent = "↻ Обновить";
+    }
 }
 
 function createSnow() {
@@ -2411,6 +2445,68 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 
 
 
+
+
+<style id="frost-home-v1">
+.home-welcome{position:relative;overflow:hidden;padding:23px 20px 19px;border:1px solid rgba(147,241,190,.34);border-radius:25px;background:radial-gradient(circle at 90% 15%,rgba(106,235,162,.23),transparent 34%),linear-gradient(145deg,#15583a,#0a3525 68%,#08291e);box-shadow:0 15px 34px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.09)}
+.home-welcome-top,.home-welcome-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.home-kicker{font-size:9px;font-weight:950;letter-spacing:1.6px;color:#b5ffd0}
+.home-date{font-size:9px;color:#b1d9bf;letter-spacing:1px}
+.home-welcome h1{position:relative;z-index:1;margin:24px 0 7px;font-size:clamp(27px,7vw,35px);line-height:1.12;letter-spacing:-.8px;overflow-wrap:anywhere}
+.home-welcome h1 span{color:#9fffc0}
+.home-welcome p{position:relative;z-index:1;margin:0;color:#c3e4ce;font-size:12px;line-height:1.6;max-width:275px}
+.home-welcome-bottom{justify-content:flex-start;margin-top:20px}
+.home-demo-pill,.home-version-pill{padding:6px 9px;border-radius:20px;font-size:8px;font-weight:900;letter-spacing:.8px}
+.home-demo-pill{display:flex;align-items:center;gap:6px;background:#082a1d88;border:1px solid #9af4b655;color:#c7ffda}
+.home-demo-pill i,.home-live-label i{width:6px;height:6px;display:inline-block;border-radius:50%;background:#79f3a5;box-shadow:0 0 9px #79f3a5}
+.home-version-pill{border:1px solid #b5e9c52b;color:#b9d9c4}
+.home-orbit{position:absolute;right:-8px;bottom:-37px;font-size:145px;line-height:1;color:#d9ffe5;opacity:.07;transform:rotate(-18deg);pointer-events:none}
+.home-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:23px 2px 11px}
+.home-section-head h2{margin:4px 0 0;font-size:17px;letter-spacing:-.3px}
+.home-overline{font-size:8px;font-weight:950;letter-spacing:1.8px;color:#8ce5ad}
+.home-live-label{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #75dfa044;border-radius:20px;color:#b9f4ca;font-size:8px;font-weight:900;letter-spacing:.6px;white-space:nowrap}
+.home-status-card{padding:15px;border:1px solid rgba(128,229,166,.25);border-radius:20px;background:linear-gradient(145deg,#103b2a,#09291e);box-shadow:0 8px 20px #0002}
+.home-status-main{display:flex;align-items:center;gap:11px;min-width:0}
+.home-status-icon{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:14px;background:#1a593b;font-size:21px}
+.home-status-copy{display:grid;gap:4px;min-width:0;flex:1}
+.home-status-copy strong{font-size:13px}
+.home-status-copy span{font-size:10px;line-height:1.4;color:#afd1bc}
+.home-status-tag{flex:none;padding:5px 7px;border-radius:8px;background:#583b254d;border:1px solid #e6b76b55;color:#ffd69a;font-size:7px;font-weight:950;letter-spacing:.5px}
+.home-status-divider{height:1px;background:#ffffff17;margin:14px 0}
+.home-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-metric{display:grid;grid-template-columns:24px 1fr;align-items:center;column-gap:7px;padding:11px;border:1px solid #b5f0c51c;border-radius:13px;background:#041e1680;min-width:0}
+.home-metric-icon{grid-row:span 2;font-size:17px}
+.home-metric small{font-size:9px;color:#a6cbb3}
+.home-metric strong{font-size:11px;color:#e5ffeb;overflow-wrap:anywhere}
+.home-refresh-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.home-refresh-row span{font-size:9px;color:#9fc4ac}
+.home-refresh-row button,.home-text-link{border:1px solid #7ddda24d;border-radius:10px;background:#164a32;color:#dffff0;padding:8px 10px;font-size:10px;font-weight:850}
+.home-refresh-row button:disabled{opacity:.6}
+.home-plan-heading{margin-top:24px}
+.home-text-link{background:transparent;color:#a9efc0;border-color:transparent;padding:5px 0}
+.home-plan-card{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #8ce2aa35;border-radius:18px;background:linear-gradient(110deg,#12442e,#0b3021)}
+.home-plan-icon{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:14px;background:#1b5b3b;font-size:21px}
+.home-plan-copy{display:grid;gap:4px;min-width:0;flex:1}
+.home-plan-copy small{font-size:8px;font-weight:900;letter-spacing:1.3px;color:#9edab1}
+.home-plan-copy strong{font-size:14px;overflow-wrap:anywhere}
+.home-plan-copy span{font-size:10px;color:#afd1bc;line-height:1.4}
+.home-plan-arrow{width:34px;height:34px;flex:none;border:1px solid #85e2a84d;border-radius:11px;background:#174a32;color:#dffff0;font-size:19px}
+.home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-shortcut{position:relative;display:grid;grid-template-columns:36px 1fr 16px;grid-template-rows:auto auto;align-items:center;column-gap:9px;text-align:left;min-width:0;padding:12px;border:1px solid #8bdfaa2b!important;border-radius:16px;background:linear-gradient(145deg,#10402b,#0a2b1e)!important;color:#effff3!important}
+.home-shortcut-icon{grid-row:span 2;width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#1b593b;font-size:17px}
+.home-shortcut strong{font-size:12px}
+.home-shortcut small{font-size:9px;color:#a8cdb5;line-height:1.3}
+.home-shortcut>b{grid-column:3;grid-row:1/3;color:#8ee9ac;font-size:15px}
+.home-support-banner,.home-news-link{width:100%;display:flex;align-items:center;gap:11px;text-align:left;margin-top:12px;padding:13px;border:1px solid #8bdfaa30!important;border-radius:16px;background:linear-gradient(110deg,#164d34,#0c3223)!important;color:#f0fff4!important}
+.home-support-icon{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:12px;background:#236b45;font-size:19px}
+.home-support-banner>span:nth-child(2),.home-news-link>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
+.home-support-banner strong,.home-news-link strong{font-size:12px}
+.home-support-banner small,.home-news-link small{font-size:10px;color:#afd1bc}
+.home-support-banner>b,.home-news-link>b{font-size:18px;color:#a4f0ba}
+.home-news-link{background:#0b3022!important}
+.home-news-link>span:first-child{font-size:20px;width:39px;text-align:center}
+@media(max-width:360px){.home-status-tag{font-size:6px;padding:5px}.home-metric{padding:9px}.home-shortcut{padding:10px;column-gap:7px}}
+</style>
 
 </body>
 </html>
