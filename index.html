@@ -1510,6 +1510,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <div><div class="subscription-kicker">CHOOSE YOUR PLAN</div><h2>Каталог тарифов</h2><p>Выбери вариант, который тебе подходит.</p></div>
         <span class="subscription-catalog-icon">❄️</span>
     </div>
+    <div class="frost-config-picker"><strong>📲 Конфигуратор VPN</strong><small>Выбери приложение для ссылки подписки</small><div class="frost-config-buttons"><button type="button" data-frost-config="happ" onclick="frostConfigSelect('happ')">Happ</button><button type="button" data-frost-config="incy" onclick="frostConfigSelect('incy')">Incy</button></div></div>
     <div id="publicPlans" class="subscription-plan-grid"><div class="muted">Загрузка каталога...</div></div>
     <div class="subscription-demo-note"><span>🧪</span><p><strong>Только демонстрация</strong><br>Активация создаёт тестовую запись. Деньги не списываются, реальный VPN-доступ не выдаётся.</p></div>
 
@@ -1573,6 +1574,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <label class="pay9-label" for="paymentPlanSelect">Тариф FrostVPN</label>
   <select id="paymentPlanSelect" class="payment-select pay9-plan-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select>
   <div class="pay9-total"><div><small>ЦЕНЫ В КАТАЛОГЕ · ДЕМО</small><strong id="demoPaymentAmount">— ⭐</strong><small id="demoPaymentRubAmount">— ₽</small></div><span>❄</span></div>
+  <div class="frost-config-picker"><strong>📲 Конфигуратор VPN</strong><small>Выбери приложение для ссылки подписки</small><div class="frost-config-buttons"><button type="button" data-frost-config="happ" onclick="frostConfigSelect('happ')">Happ</button><button type="button" data-frost-config="incy" onclick="frostConfigSelect('incy')">Incy</button></div></div>
   <div class="pay9-method-title"><strong>Способ оплаты в макете</strong><small>Это только выбор сценария, не платёж</small></div>
   <div class="payment-method-grid pay9-method-grid">
    <button type="button" class="payment-method-card selected" data-method="stars" onclick="selectDemoPaymentMethod('stars')"><span class="payment-method-symbol">⭐</span><span class="payment-method-copy"><strong>Telegram Stars · демо</strong><small>Цена в звёздах · без списания</small></span><span class="payment-method-radio"></span></button>
@@ -2854,7 +2856,7 @@ async function userPaymentRequest(action = "list", planCode = "", paymentMethod 
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ initData: tg.initData, action, plan_code: planCode,
-            payment_method: paymentMethod, payment_id: paymentId })
+            payment_method: paymentMethod, payment_id: paymentId, configurator: window.frostConfig || "happ" })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
@@ -4691,6 +4693,24 @@ html.frost-reduce-motion #frost-snow-layer{display:none!important}
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
 })();
+</script>
+<style>
+.frost-config-picker{margin:14px 0;padding:14px;border:1px solid #65cfff55;border-radius:16px;background:#102b43;color:#e4f6ff}
+.frost-config-picker small{display:block;margin:5px 0 10px;color:#a9c7dc}
+.frost-config-buttons{display:flex;gap:10px}
+.frost-config-buttons button{flex:1;padding:12px;border:1px solid #47718d;border-radius:12px;background:#0b2035;color:#dff6ff;font-weight:700}
+.frost-config-buttons button[aria-pressed="true"]{border-color:#83e1ff;background:#185478;color:white}
+</style>
+<script>
+window.frostConfig = "happ";
+window.frostConfigSelect = function(value) {
+ if (!["happ","incy"].includes(value)) return;
+ window.frostConfig = value;
+ document.querySelectorAll("[data-frost-config]").forEach(function(b) {
+  b.setAttribute("aria-pressed", String(b.dataset.frostConfig === value));
+ });
+};
+window.frostConfigSelect("happ");
 </script>
 </body>
 </html>
