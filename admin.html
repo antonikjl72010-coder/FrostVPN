@@ -55,6 +55,24 @@ button.primary,.action,.payment-submit{background:linear-gradient(110deg,#16834b
 .holiday-lights-left{left:0;animation-delay:-.6s}.holiday-lights-right{right:0;animation-delay:-1.1s}
 @keyframes festiveTwinkle{0%{filter:brightness(.8);opacity:.8}100%{filter:brightness(1.45) drop-shadow(0 0 3px rgba(255,225,140,.7));opacity:1}}
 @media(prefers-reduced-motion:reduce){.holiday-lights span{animation:none!important}}
+
+/* Mobile scroll performance: avoid repaint-heavy fixed effects */
+html{scroll-behavior:auto!important}
+body{background-attachment:scroll!important}
+.nav,.tabs{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.holiday-lights{filter:none!important;contain:paint}
+.holiday-lights span{
+  animation:none!important;
+  filter:none!important;
+}
+@media(max-width:700px){
+  .card,.wrap .card,.stat,.section .card{
+    box-shadow:0 3px 10px rgba(0,0,0,.16)!important;
+  }
+}
 </style>
 </head><body>
 <div class="holiday-lights" aria-hidden="true">
