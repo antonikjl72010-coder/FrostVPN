@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>FrostVPN 6.1</title>
+<title>FrostVPN 6.3 • Winter Edition</title>
 
 <style>
 * {
@@ -704,6 +704,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 <body>
 
+<div class="holiday-lights" aria-hidden="true">
+    <span class="holiday-lights-top"></span>
+    <span class="holiday-lights-bottom"></span>
+    <span class="holiday-lights-left"></span>
+    <span class="holiday-lights-right"></span>
+</div>
+
 <div class="app">
 
 <header class="header">
@@ -711,10 +718,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROSTVPN</div>
-            <div class="brand-version">PERSONAL CABINET • 6.0</div>
+            <div class="brand-version">PERSONAL CABINET • 6.3</div>
         </div>
     </div>
-    <div class="header-badge">❄ VERSION 6.1</div>
+    <div class="header-badge">❄ WINTER EDITION 6.3</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -722,7 +729,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <section id="home" class="page active">
 
     <div class="hero">
-        <span class="eyebrow">❄ FROSTVPN • VERSION 6.1</span>
+        <span class="eyebrow">❄ FROSTVPN • WINTER EDITION</span>
         <h1>Твой кабинет.<br><span class="v6-gradient-text">Новый уровень.</span></h1>
         <p>Тарифы, профиль, тестовые заказы и поддержка — в одном ледяном интерфейсе.</p>
         <div class="v6-hero-pills"><span>💎 9 тарифов</span><span>🧊 Frost Custom</span><span>📱 Telegram Mini App</span></div>
@@ -2255,6 +2262,88 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 <style>
 .payment-cancel-button{margin-top:10px;padding:9px 12px;border-radius:10px;border:1px solid #ff9aab55;background:#53283a;color:#ffdce3;font-size:11px;font-weight:800}
 .payment-cancel-button:disabled{opacity:.6}
+</style>
+
+
+<style id="frost-winter-global">
+/* FrostVPN Winter Edition 6.3 — shared festive skin for every Mini App section */
+:root{
+  --holiday-red:#ff6677;
+  --holiday-green:#5de2a0;
+  --holiday-gold:#ffd477;
+  --holiday-blue:#82e7ff;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(28,91,130,.72),transparent 48%),
+    radial-gradient(ellipse at 0% 78%,rgba(15,76,82,.22),transparent 38%),
+    radial-gradient(ellipse at 100% 55%,rgba(91,37,66,.16),transparent 38%),
+    var(--bg);
+}
+.holiday-lights{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;
+  filter:drop-shadow(0 0 5px rgba(130,225,255,.25));
+}
+.holiday-lights span{position:absolute;display:block;opacity:.96}
+.holiday-lights-top,.holiday-lights-bottom{
+  left:8px;right:8px;height:24px;
+  background:
+    radial-gradient(circle at 12px 12px,var(--holiday-red) 0 3px,rgba(255,102,119,.35) 4px,transparent 7px),
+    radial-gradient(circle at 42px 12px,var(--holiday-green) 0 3px,rgba(93,226,160,.35) 4px,transparent 7px),
+    radial-gradient(circle at 72px 12px,var(--holiday-gold) 0 3px,rgba(255,212,119,.35) 4px,transparent 7px),
+    radial-gradient(circle at 102px 12px,var(--holiday-blue) 0 3px,rgba(130,231,255,.35) 4px,transparent 7px),
+    linear-gradient(180deg,transparent 0 5px,rgba(194,220,224,.8) 5px 7px,transparent 7px);
+  background-size:120px 24px,120px 24px,120px 24px,120px 24px,100% 12px;
+  background-repeat:repeat-x;
+  animation:holidayGlow 2.8s ease-in-out infinite alternate;
+}
+.holiday-lights-top{top:env(safe-area-inset-top,0px)}
+.holiday-lights-bottom{bottom:env(safe-area-inset-bottom,0px);transform:rotate(180deg);animation-delay:-1.4s}
+.holiday-lights-left,.holiday-lights-right{
+  top:25px;bottom:25px;width:18px;
+  background:
+    radial-gradient(circle at 9px 12px,var(--holiday-green) 0 3px,rgba(93,226,160,.32) 4px,transparent 7px),
+    radial-gradient(circle at 9px 42px,var(--holiday-gold) 0 3px,rgba(255,212,119,.32) 4px,transparent 7px),
+    radial-gradient(circle at 9px 72px,var(--holiday-red) 0 3px,rgba(255,102,119,.32) 4px,transparent 7px),
+    radial-gradient(circle at 9px 102px,var(--holiday-blue) 0 3px,rgba(130,231,255,.32) 4px,transparent 7px),
+    linear-gradient(90deg,transparent 0 5px,rgba(194,220,224,.8) 5px 7px,transparent 7px);
+  background-size:18px 120px,18px 120px,18px 120px,18px 120px,12px 100%;
+  background-repeat:repeat-y;
+  animation:holidayGlow 3.2s ease-in-out infinite alternate;
+}
+.holiday-lights-left{left:0;animation-delay:-.8s}
+.holiday-lights-right{right:0;animation-delay:-2s}
+@keyframes holidayGlow{
+  0%{opacity:.68;filter:brightness(.85)}
+  100%{opacity:1;filter:brightness(1.35) drop-shadow(0 0 4px rgba(255,220,150,.45))}
+}
+/* Keep the decoration visible without blocking taps, scroll, or navigation. */
+.app{position:relative;z-index:1}
+.nav{z-index:100}
+.card{
+  border-color:rgba(132,211,237,.22);
+  box-shadow:0 9px 25px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.hero{
+  border-color:rgba(125,224,255,.42);
+  box-shadow:0 14px 35px rgba(0,0,0,.32),0 0 22px rgba(51,169,208,.08);
+}
+.header-badge{
+  border-color:rgba(255,212,119,.42);
+  color:#ffe3a2;
+  box-shadow:0 0 14px rgba(255,212,119,.1);
+}
+button.action,button.primary,.action.primary{
+  box-shadow:0 0 14px rgba(70,190,220,.12);
+}
+@media(max-width:420px){
+  .holiday-lights-left,.holiday-lights-right{width:12px;opacity:.8}
+  .holiday-lights-left{left:0}.holiday-lights-right{right:0}
+  .app{padding-left:17px;padding-right:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  .holiday-lights span{animation:none!important}
+}
 </style>
 
 </body>
