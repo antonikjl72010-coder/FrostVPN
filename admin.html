@@ -188,7 +188,20 @@ async function loadCommunity(){
    const info=document.createElement("div");info.className="muted";
    const status={open:"Открыт",finished:"Завершён",cancelled:"Отменён"}[g.status]||g.status;
    info.textContent=status+" · Победителей: "+g.winners_count+(g.ends_at?" · До: "+fmt(g.ends_at):"");
-   item.append(title,info);list.append(item);
+   item.append(title,info);
+   if(g.status==="open"){
+    const actions=document.createElement("div");actions.className="actions";actions.style.marginTop="10px";
+    for(const [action,label] of [["finish","🏁 Завершить"],["cancel","❌ Отменить"]]){
+     const button=document.createElement("button");button.textContent=label;
+     button.addEventListener("click",async()=>{
+      if(!confirm(action==="finish"?"Завершить розыгрыш и выбрать победителей?":"Отменить розыгрыш?"))return;
+      actions.querySelectorAll("button").forEach(b=>b.disabled=true);
+      try{await api("/webapp/admin/giveaways/"+g.id+"/action","POST",{action});say("Действие выполнено. Итоги будут отправлены в канал.",true);await loadCommunity()}
+      catch(e){say("Ошибка: "+e.message);actions.querySelectorAll("button").forEach(b=>b.disabled=false)}
+     });actions.append(button);
+    }item.append(actions);
+   }
+   list.append(item);
   }
  }catch(e){host.textContent="Не удалось загрузить: "+e.message;list.textContent="";}
 }
