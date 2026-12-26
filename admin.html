@@ -353,7 +353,7 @@ async function login(){
  status.textContent="Проверяю подпись Telegram и права доступа…";
  try{
   const d=await api("/webapp/admin/me","POST",{});
-  role=d.role||"user";
+  role=String(d.role||"user").trim().toLowerCase();
   if(role==="user"){
    status.hidden=true;
    loginBox.hidden=true;
@@ -363,7 +363,6 @@ async function login(){
   status.hidden=true;
   loginBox.hidden=true;
   $("app").hidden=false;
-  $("roleTitle").textContent=role==="owner"?"Панель владельца":"Панель администратора";
   $("roleInfo").textContent="Telegram ID: "+d.user_id;
   $("rolePill").textContent=({owner:"ВЛАДЕЛЕЦ",deputy_owner:"ЗАМЕСТИТЕЛЬ ВЛАДЕЛЬЦА",senior_admin:"СТАРШИЙ АДМИНИСТРАТОР",admin:"АДМИНИСТРАТОР",moderator:"МОДЕРАТОР",trainee:"СТАЖЁР"}[role]||role).toUpperCase();
   $("roleTitle").textContent="Панель · "+({owner:"Владелец",deputy_owner:"Заместитель владельца",senior_admin:"Старший администратор",admin:"Администратор",moderator:"Модератор",trainee:"Стажёр"}[role]||role);
