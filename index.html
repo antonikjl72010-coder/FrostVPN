@@ -742,6 +742,23 @@ body{background-attachment:scroll!important}
   }
 }
 </style>
+<style>
+.notification-history-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notification-history-heading .card-title{margin:0}
+.notification-read-all{border:1px solid #67cfff55;border-radius:11px;padding:8px 10px;background:#123a55;color:#bceeff;font-size:10px;font-weight:800;white-space:nowrap}
+.notification-read-all[hidden]{display:none}
+.notification-item{padding:14px;margin:10px 0;border:1px solid #ffffff19;border-radius:15px;background:#0a1d30}
+.notification-item.is-unread{border-color:#65d5ff66;background:linear-gradient(120deg,#12344d,#0a1d30)}
+.notification-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.notification-item-top strong{font-size:13px;line-height:1.45}
+.notification-state{flex:none;font-size:9px;color:#8ce5ff;border:1px solid #70d7ff44;border-radius:20px;padding:4px 7px}
+.notification-item.is-read .notification-state{color:#9bb2c5;border-color:#7892a533}
+.notification-message{margin-top:7px;line-height:1.55;overflow-wrap:anywhere}
+.notification-date{font-size:10px;margin-top:8px}
+.notification-read-button{margin-top:10px;padding:8px 10px;border:1px solid #5ccfff55;border-radius:10px;background:#123d59;color:#d9f7ff;font-size:10px;font-weight:800}
+.notification-badge{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;margin-left:3px;border-radius:20px;background:#ef6578;color:white;font-size:9px;font-weight:900;vertical-align:top}
+.notification-badge[hidden]{display:none}
+</style>
 </head>
 
 <body>
@@ -1074,9 +1091,12 @@ body{background-attachment:scroll!important}
     </div>
 
     <div class="card">
-        <div class="card-title">📬 История уведомлений</div>
-        <div id="notificationHistory" class="muted">Загрузка...</div>
-        <button class="action secondary" onclick="loadNotifications()">Обновить</button>
+        <div class="notification-history-heading">
+            <div class="card-title">📬 История уведомлений</div>
+            <button id="markAllNotificationsRead" class="notification-read-all" type="button" onclick="markAllNotificationsRead()">Прочитать все</button>
+        </div>
+        <div id="notificationHistory" class="muted" aria-live="polite">Загрузка...</div>
+        <button class="action secondary" onclick="loadNotifications()">↻ Обновить</button>
     </div>
 
     <div class="card">
@@ -1146,7 +1166,7 @@ body{background-attachment:scroll!important}
     </button>
 
     <button data-page="notifications" onclick="go('notifications')">
-        <span>🔔</span>Уведомления
+        <span>🔔</span>Уведомления <small id="notificationBadge" class="notification-badge" hidden></small>
     </button>
 
     <button id="adminEntry" onclick="location.href='admin.html'" hidden>
@@ -1203,6 +1223,7 @@ function go(page) {
     }
     if (page === "support") loadTickets();
     if (page === "activity") loadCommunity();
+    if (page === "notifications") loadNotifications();
     if (page === "servers") loadServerStatuses();
     if (page === "whatsnew") loadChangelog();
 
@@ -1691,7 +1712,7 @@ function submitDemoReview() {
  document.getElementById("demoReviewText").value = "";
 }
 
-async function notificationRequest(method = "GET", preferences = null) {
+async function notificationRequest(method = "GET", payload = null) {
     if (!tg?.initData) throw new Error("Открой Mini App через Telegram.");
     const url = API_URL + "/webapp/notifications" +
         (method === "GET" ? "?initData=" + encodeURIComponent(tg.initData) : "");
@@ -1699,19 +1720,12 @@ async function notificationRequest(method = "GET", preferences = null) {
         method: method,
         ...(method === "POST" ? {
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                initData: tg.initData,
-                preferences: preferences
-            })
+            body: JSON.stringify({ initData: tg.initData, ...(payload || {}) })
         } : {})
     });
     const responseText = await response.text();
     let data = {};
-    try {
-        data = responseText ? JSON.parse(responseText) : {};
-    } catch (_) {
-        data = {};
-    }
+    try { data = responseText ? JSON.parse(responseText) : {}; } catch (_) {}
     if (!response.ok) {
         const detail = data.error || data.message || responseText.slice(0, 180);
         throw new Error("HTTP " + response.status + (detail ? ": " + detail : ""));
@@ -1719,40 +1733,111 @@ async function notificationRequest(method = "GET", preferences = null) {
     return data;
 }
 
+function updateNotificationBadge(count) {
+    const badge = document.getElementById("notificationBadge");
+    if (!badge) return;
+    const unread = Math.max(0, Number(count) || 0);
+    badge.textContent = unread > 99 ? "99+" : String(unread);
+    badge.hidden = unread === 0;
+    badge.setAttribute("aria-label", unread + " непрочитанных уведомлений");
+}
+
 function renderNotificationHistory(items) {
     const host = document.getElementById("notificationHistory");
     host.replaceChildren();
+    const markAll = document.getElementById("markAllNotificationsRead");
+    const unreadCount = items.filter(item => !item.read).length;
+    if (markAll) markAll.hidden = unreadCount === 0;
     if (!items.length) {
         host.textContent = "Пока уведомлений нет. Когда появятся события, они будут отображаться здесь.";
         return;
     }
     for (const item of items) {
-        const card = document.createElement("div");
-        card.style.cssText = "padding:12px 0;border-bottom:1px solid #ffffff19";
+        const card = document.createElement("article");
+        card.className = "notification-item" + (item.read ? " is-read" : " is-unread");
+        const top = document.createElement("div");
+        top.className = "notification-item-top";
         const title = document.createElement("strong");
-        title.textContent = item.title;
+        title.textContent = item.title || "Уведомление FrostVPN";
+        const state = document.createElement("span");
+        state.className = "notification-state";
+        state.textContent = item.read ? "Прочитано" : "Новое";
+        top.append(title, state);
         const message = document.createElement("div");
-        message.className = "muted";
-        message.textContent = item.message;
+        message.className = "muted notification-message";
+        message.textContent = item.message || "";
         const date = document.createElement("div");
-        date.className = "muted";
+        date.className = "muted notification-date";
         const parsed = new Date(item.created_at);
         date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU");
-        card.append(title, message, date);
+        card.append(top, message, date);
+        if (!item.read) {
+            const readButton = document.createElement("button");
+            readButton.type = "button";
+            readButton.className = "notification-read-button";
+            readButton.textContent = "✓ Отметить прочитанным";
+            readButton.addEventListener("click", () => markNotificationRead(item.id, readButton));
+            card.append(readButton);
+        }
         host.append(card);
     }
+}
+
+async function refreshNotificationData() {
+    const data = await notificationRequest("GET");
+    document.getElementById("notifyTelegram").checked = !!data.preferences?.telegram;
+    document.getElementById("notifyApp").checked = !!data.preferences?.app;
+    renderNotificationHistory(data.notifications || []);
+    updateNotificationBadge(data.unread_count ?? (data.notifications || []).filter(item => !item.read).length);
+    return data;
 }
 
 async function loadNotifications() {
     const host = document.getElementById("notificationHistory");
     host.textContent = "Загрузка...";
     try {
-        const data = await notificationRequest("GET");
-        document.getElementById("notifyTelegram").checked = data.preferences.telegram;
-        document.getElementById("notifyApp").checked = data.preferences.app;
-        renderNotificationHistory(data.notifications || []);
+        await refreshNotificationData();
     } catch (error) {
         host.textContent = "Не удалось загрузить уведомления: " + error.message;
+    }
+}
+
+async function markNotificationRead(notificationId, button) {
+    button.disabled = true;
+    button.textContent = "Сохраняю...";
+    try {
+        await notificationRequest("POST", { action: "mark_read", notification_id: notificationId });
+        await refreshNotificationData();
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "✓ Отметить прочитанным";
+        const host = document.getElementById("notificationHistory");
+        const message = document.createElement("p");
+        message.className = "muted";
+        message.textContent = "Не удалось обновить уведомление: " + error.message;
+        host.prepend(message);
+    }
+}
+
+async function markAllNotificationsRead() {
+    const button = document.getElementById("markAllNotificationsRead");
+    if (!button) return;
+    button.disabled = true;
+    button.textContent = "Обновляю...";
+    try {
+        await notificationRequest("POST", { action: "mark_all_read" });
+        await refreshNotificationData();
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    } catch (error) {
+        const host = document.getElementById("notificationHistory");
+        const message = document.createElement("p");
+        message.className = "muted";
+        message.textContent = "Не удалось отметить уведомления: " + error.message;
+        host.prepend(message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Прочитать все";
     }
 }
 
@@ -1764,7 +1849,7 @@ async function saveNotificationPreferences() {
         app: document.getElementById("notifyApp").checked
     };
     try {
-        await notificationRequest("POST", preferences);
+        await notificationRequest("POST", { action: "preferences", preferences });
         status.textContent = "✅ Настройки сохранены.";
     } catch (error) {
         status.textContent = "⚠️ " + error.message;
