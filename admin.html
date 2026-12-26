@@ -115,12 +115,31 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </div>
 <main class="wrap"><header class="top"><div><div class="brand">❄ FROSTVPN</div><div class="muted">ПАНЕЛЬ УПРАВЛЕНИЯ</div></div><button onclick="location.href='index.html'">← В приложение</button></header><section id="login" class="card"><h2>Вход в панель FrostVPN</h2><p class="muted">Авторизация выполняется через подписанные данные Telegram. Пароль или код доступа на этой странице не вводится.</p><button id="loginButton" class="primary" type="button" onclick="login()">Войти через Telegram</button><p class="muted" style="margin-bottom:0">Открой эту страницу внутри Telegram Mini App.</p></section><div id="status" class="card" hidden role="status">Проверяю права доступа через Telegram…</div><section id="denied" class="card" hidden><h2>Доступ закрыт</h2><p class="muted">Панель доступна только владельцу и назначенным администраторам. Открой её через Telegram Mini App.</p></section>
 <section id="app" hidden><div class="bar"><div><strong id="roleTitle">Панель</strong><div class="muted" id="roleInfo"></div></div><span class="pill" id="rolePill"></span></div><nav class="tabs" id="tabs"><button data-tab="support">Поддержка</button><button data-tab="news" class="ownerOnly">Новости</button><button data-tab="team" class="ownerOnly">Команда</button><button data-tab="community">Сообщество</button><button data-tab="overview" class="active">Обзор</button><button data-tab="audit">Журнал</button><button data-tab="system">Система</button><button data-tab="users">Пользователи</button><button data-tab="payments">💳 Оплата</button><button data-tab="plans">Тарифы</button><button data-tab="promos">Промокоды</button><button data-tab="admins" class="ownerOnly">Администраторы</button><button data-tab="invitations" class="ownerOnly">Приглашения</button></nav>
-<section id="community" class="section" hidden><div class="card"><h2>❄ Сообщество</h2><p class="muted">Статистика демо-баллов, приглашений и розыгрышей.</p><div id="communityStats" class="grid"></div><button class="primary" onclick="loadCommunity()">↻ Обновить</button></div><div class="card"><h3>Создать розыгрыш</h3>
-<p class="muted">Бесплатное участие, демонстрационные призы.</p>
-<label>Приз <select id="drawPrize"></select></label>
-<label>Победителей <select id="drawCount"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select></label>
-<label>Длительность <select id="drawHours"><option value="1">1 час</option><option value="24">1 день</option><option value="72">3 дня</option><option value="168">7 дней</option></select></label>
-<button class="primary" id="createDraw">Создать и опубликовать</button><p id="drawFeedback" class="muted"></p></div><div class="card"><h3>Последние розыгрыши</h3><div id="communityDraws" class="muted">Загрузка…</div></div></section><section id="overview" class="section"><div class="card"><h2>Состояние проекта</h2><div class="grid"><div class="stat"><div class="num" id="total">—</div>Пользователей</div><div class="stat"><div class="num" id="active">—</div>Активные подписки</div><div class="stat"><div class="num" id="inactive">—</div>Неактивные</div><div class="stat"><div class="num" id="promoCount">—</div>Активные промокоды</div></div><div class="card" style="margin-top:14px;background:#081a2b"><h3>Подписки · распределение</h3><div id="subscriptionBars"><div class="muted">Загрузка статистики…</div></div></div><div class="grid" style="margin-top:12px"><div class="stat"><div class="stat-label">API</div><div class="num" id="apiState" style="font-size:19px">Проверка…</div></div><div class="stat"><div class="stat-label">VPN-сервер</div><div class="num" id="vpnState" style="font-size:19px">Не подключён</div></div></div><p class="notice">Важно: сейчас FrostVPN работает в тестовом режиме. VPN-сервер и реальные платежи не подключены.</p><button class="primary" onclick="loadSummary();loadSystem();loadAudit()">↻ Обновить центр</button></div></section>
+<section id="community" class="section" hidden><div class="card"><h2>❄ Сообщество</h2><p class="muted">Статистика демо-баллов, приглашений и розыгрышей.</p><div id="communityStats" class="grid"></div><button class="primary" onclick="loadCommunity()">↻ Обновить</button></div><div class="card draw-studio">
+<div class="draw-kicker">❄ FROSTVPN · GIVEAWAY STUDIO</div>
+<h2>🎁 Создать розыгрыш</h2>
+<p class="muted">Настрой бесплатный демонстрационный розыгрыш и проверь параметры перед публикацией.</p>
+<div class="draw-layout"><div class="draw-settings">
+<label for="drawPrize">01 · 🎁 Приз</label><select class="field" id="drawPrize"></select>
+<label for="drawCount">02 · 🏆 Победители</label><select class="field" id="drawCount"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select>
+<label for="drawHours">03 · ⏳ Длительность</label><select class="field" id="drawHours"><option value="1">1 час</option><option value="24">1 день</option><option value="72">3 дня</option><option value="168">7 дней</option></select>
+</div><div class="draw-preview"><div class="draw-kicker">ПРЕДПРОСМОТР</div><h3>🎉 Розыгрыш FrostVPN</h3>
+<div class="draw-prize" id="drawPreviewPrize"></div>
+<div class="draw-detail">🏆 <span id="drawPreviewCount"></span></div>
+<div class="draw-detail">⏳ <span id="drawPreviewTime"></span></div>
+<div class="draw-detail">📅 Окончание: <span id="drawPreviewEnd"></span></div>
+<p class="muted">Участие бесплатное · Приз демонстрационный</p></div></div>
+<button class="primary" id="createDraw">🚀 Создать и опубликовать</button><p id="drawFeedback" class="muted" role="status"></p>
+</div>
+<style>
+.draw-kicker{font-size:10px;letter-spacing:.14em;color:#9be7ff;font-weight:800}
+.draw-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:16px 0}
+.draw-settings{display:flex;flex-direction:column;gap:8px}.draw-settings label{margin-top:5px;font-weight:600}
+.draw-preview{padding:16px;border:1px solid #6dcfff55;border-radius:16px;background:linear-gradient(135deg,#193c58,#0b1c31)}
+.draw-prize{font-size:21px;font-weight:800;color:#b8efff;margin:10px 0}.draw-detail{padding:6px 0;color:#d4e8f7}
+.draw-studio #createDraw{width:100%;margin-top:6px}
+</style>
+<div class="card"><h3>Последние розыгрыши</h3><div id="communityDraws" class="muted">Загрузка…</div></div></section><section id="overview" class="section"><div class="card"><h2>Состояние проекта</h2><div class="grid"><div class="stat"><div class="num" id="total">—</div>Пользователей</div><div class="stat"><div class="num" id="active">—</div>Активные подписки</div><div class="stat"><div class="num" id="inactive">—</div>Неактивные</div><div class="stat"><div class="num" id="promoCount">—</div>Активные промокоды</div></div><div class="card" style="margin-top:14px;background:#081a2b"><h3>Подписки · распределение</h3><div id="subscriptionBars"><div class="muted">Загрузка статистики…</div></div></div><div class="grid" style="margin-top:12px"><div class="stat"><div class="stat-label">API</div><div class="num" id="apiState" style="font-size:19px">Проверка…</div></div><div class="stat"><div class="stat-label">VPN-сервер</div><div class="num" id="vpnState" style="font-size:19px">Не подключён</div></div></div><p class="notice">Важно: сейчас FrostVPN работает в тестовом режиме. VPN-сервер и реальные платежи не подключены.</p><button class="primary" onclick="loadSummary();loadSystem();loadAudit()">↻ Обновить центр</button></div></section>
 <section id="payments" class="section" hidden>
 <div class="card"><h2>💳 Тестовые платежи</h2><p class="notice">Демонстрационный журнал. Здесь нет списаний, банковских карт или подтверждения получения денег. Статус «Оплачен (тест)» не активирует подписку.</p>
 <div class="grid" style="margin:12px 0"><div class="stat"><div class="stat-label">Всего записей</div><div class="num" id="payTotal">0</div></div><div class="stat"><div class="stat-label">Ожидают</div><div class="num" id="payPending">0</div></div><div class="stat"><div class="stat-label">Оплачено (тест)</div><div class="num" id="payPaid">0</div></div><div class="stat"><div class="stat-label">Тестовая сумма</div><div class="num" id="payAmount">0 ₽</div></div></div>
@@ -364,9 +383,18 @@ $("newsCategory").addEventListener("change",updateNewsPreview);$("newsTitle").ad
 
 const drawPrizes=["7 дней подписки","14 дней подписки","30 дней подписки","90 дней подписки","Mini","Start","Basic","Plus","Pro","Pro+","Ultra","Ultra+","Max"];
 for(const prize of drawPrizes){const o=document.createElement("option");o.value=prize;o.textContent=prize;$("drawPrize").append(o)}
+function updateDrawPreview(){
+ const prize=$("drawPrize"),count=$("drawCount"),hours=$("drawHours");
+ $("drawPreviewPrize").textContent=prize.value||"Выбери приз";
+ $("drawPreviewCount").textContent="Победителей: "+count.value;
+ $("drawPreviewTime").textContent=hours.selectedOptions[0]?.textContent||"";
+ $("drawPreviewEnd").textContent=new Date(Date.now()+Number(hours.value)*3600000).toLocaleString("ru-RU");
+}
+for(const id of ["drawPrize","drawCount","drawHours"])$(id).addEventListener("change",updateDrawPreview);
+updateDrawPreview();
 $("createDraw").onclick=async()=>{
  const prize=$("drawPrize").value,winners_count=Number($("drawCount").value),hours=Number($("drawHours").value);
- if(!confirm("Создать розыгрыш «"+prize+"» на "+winners_count+" победителей?"))return;
+ if(!confirm("Опубликовать розыгрыш?\nПриз: "+prize+"\nПобедителей: "+winners_count+"\nДлительность: "+$("drawHours").selectedOptions[0].textContent+"\nПриз демонстрационный."))return;
  const b=$("createDraw"),f=$("drawFeedback");b.disabled=true;f.textContent="Создание…";
  try{const d=await api("/webapp/admin/giveaways/create","POST",{prize,winners_count,hours});f.textContent="Розыгрыш #"+d.id+" создан. Публикация поставлена в очередь.";await loadCommunity()}
  catch(e){f.textContent="Ошибка: "+e.message}finally{b.disabled=false}
