@@ -951,47 +951,49 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 <section id="servers" class="page">
 
-    <div class="section-heading">Серверы</div>
-    <div class="section-desc">Доступные и запланированные локации.</div>
+    <div class="section-heading">Серверы FrostVPN</div>
+    <div class="section-desc">Основные и резервные регионы. Статусы показывают реальное состояние подключения.</div>
 
     <div class="card">
+        <div class="card-title">🌐 Основные регионы</div>
 
         <div class="server">
-            <div>
-                <div class="server-name">🇳🇱 Нидерланды</div>
-                <div class="server-desc">Европа</div>
-            </div>
-            <div class="server-status">🔴 Offline</div>
+            <div><div class="server-name">🇳🇱 Нидерланды</div><div class="server-desc">Европа · основной регион</div></div>
+            <div class="server-status">🔴 Не подключён</div>
         </div>
-
         <div class="server">
-            <div>
-                <div class="server-name">🇩🇪 Германия</div>
-                <div class="server-desc">Европа</div>
-            </div>
-            <div class="server-status">🔴 Offline</div>
+            <div><div class="server-name">🇩🇪 Германия</div><div class="server-desc">Европа</div></div>
+            <div class="server-status">🔴 Не подключён</div>
         </div>
-
         <div class="server">
-            <div>
-                <div class="server-name">🇫🇮 Финляндия</div>
-                <div class="server-desc">Северная Европа</div>
-            </div>
-            <div class="server-status">🔴 Offline</div>
+            <div><div class="server-name">🇫🇮 Финляндия</div><div class="server-desc">Северная Европа</div></div>
+            <div class="server-status">🔴 Не подключён</div>
         </div>
-
         <div class="server">
-            <div>
-                <div class="server-name">🇺🇸 США</div>
-                <div class="server-desc">Северная Америка</div>
-            </div>
-            <div class="server-status">🔴 Offline</div>
+            <div><div class="server-name">🇺🇸 США</div><div class="server-desc">Северная Америка</div></div>
+            <div class="server-status">🔴 Не подключён</div>
         </div>
+    </div>
 
-        <p class="muted">
-            Эти локации пока запланированы. Серверы ещё не запущены.
-        </p>
+    <div class="card">
+        <div class="card-title">🧊 Резервные регионы</div>
+        <div class="muted" style="margin-top:-5px;margin-bottom:8px">Дополнительные локации для будущего резервирования соединения.</div>
 
+        <div class="server"><div><div class="server-name">🇵🇱 Польша</div><div class="server-desc">Центральная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
+        <div class="server"><div><div class="server-name">🇸🇪 Швеция</div><div class="server-desc">Северная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
+        <div class="server"><div><div class="server-name">🇫🇷 Франция</div><div class="server-desc">Западная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
+        <div class="server"><div><div class="server-name">🇨🇭 Швейцария</div><div class="server-desc">Центральная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
+        <div class="server"><div><div class="server-name">🇬🇧 Великобритания</div><div class="server-desc">Западная Европа</div></div><div class="server-status">⚪ Планируется</div></div>
+        <div class="server"><div><div class="server-name">🇨🇦 Канада</div><div class="server-desc">Северная Америка</div></div><div class="server-status">⚪ Планируется</div></div>
+        <div class="server"><div><div class="server-name">🇯🇵 Япония</div><div class="server-desc">Восточная Азия</div></div><div class="server-status">⚪ Планируется</div></div>
+        <div class="server"><div><div class="server-name">🇸🇬 Сингапур</div><div class="server-desc">Юго-Восточная Азия</div></div><div class="server-status">⚪ Планируется</div></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🔁 Автоматическое переключение</div>
+        <div class="info"><span>Режим</span><strong>Автовыбор резервного региона</strong></div>
+        <div class="info"><span>Состояние</span><strong style="color:var(--red)">Ожидает подключения серверов</strong></div>
+        <p class="muted">Когда реальные узлы будут развёрнуты и подключены к FrostVPN, здесь можно будет включить проверку доступности и автоматическое переключение на резервный регион. Сейчас это только настройка интерфейса — VPN-соединение ещё не подключено.</p>
     </div>
 
 </section>
