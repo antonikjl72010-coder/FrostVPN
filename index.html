@@ -882,7 +882,7 @@ body{background-attachment:scroll!important}
   <div><small>ПОСЛЕДНЯЯ ВЕРСИЯ</small><strong id="newsLatestVersion">—</strong><span id="newsLatestDate">Ожидание данных</span></div>
  </div>
  <div class="news-v8-list-head"><div><strong>📚 Лента изменений</strong><small>Сначала самые свежие публикации</small></div><span>01</span></div>
- <div class="news-v8-search-wrap"><span>⌕</span><input id="newsSearch" type="search" placeholder="Найти обновление или функцию…" autocomplete="off" aria-label="Поиск по обновлениям"></div>
+ <div class="news-v8-search-wrap"><span>⌕</span><input id="newsSearch" type="search" oninput="renderChangelogEntries()" placeholder="Найти обновление или функцию…" autocomplete="off" aria-label="Поиск по обновлениям"></div>
  <div class="news-v8-toolbar"><span id="newsResultsCount">Загрузка журнала…</span><button type="button" class="news-v8-refresh" onclick="loadChangelog()">↻ Обновить</button></div>
  <div id="changelogList" class="news-v8-feed" aria-live="polite"><div class="news-v8-state">Загружаем журнал обновлений…</div></div>
  <div class="news-v8-footer"><span>🧊</span><p>Показываются только публикации, полученные из журнала FrostVPN. Если записей пока нет, они появятся после публикации обновлений.</p></div>
