@@ -882,6 +882,7 @@ body{background-attachment:scroll!important}
         <button class="home-shortcut" onclick="go('payments')"><span class="home-shortcut-icon">💳</span><strong>Платежи</strong><small>История и заказы</small><b>→</b></button>
         <button class="home-shortcut" onclick="go('servers')"><span class="home-shortcut-icon">🌍</span><strong>Серверы</strong><small>Регионы и статусы</small><b>→</b></button>
         <button class="home-shortcut" onclick="go('activity')"><span class="home-shortcut-icon">⭐</span><strong>Активность</strong><small>Задания и награды</small><b>→</b></button>
+        <button class="home-shortcut" onclick="go('intelligence')"><span class="home-shortcut-icon">🧠</span><strong>Аналитика</strong><small>Персональный обзор</small><b>→</b></button>
     </div>
 
     <button class="home-support-banner" type="button" onclick="go('support')">
@@ -1308,6 +1309,39 @@ body{background-attachment:scroll!important}
  <div class="sec12-foot">FROSTVPN SECURITY · DEMO STATUS</div>
 </section>
 
+<!-- FROSTVPN INTELLIGENCE V14 -->
+<section id="intelligence" class="page">
+ <div class="intel14-head">
+  <div class="intel14-kicker">FROSTVPN · PERSONAL INTELLIGENCE</div>
+  <div class="section-heading">Центр аналитики</div>
+  <div class="section-desc">Сводка по аккаунту и подсказки на основе доступных данных.</div>
+ </div>
+ <div class="intel14-hero">
+  <div class="intel14-orbit">✧</div><span class="intel14-live">ACCOUNT INSIGHTS · V14</span>
+  <h2>Понимай свой<br><strong>FrostVPN.</strong></h2>
+  <p>Ключевые показатели собраны в одном месте. Информация обновляется из API аккаунта.</p>
+  <div class="intel14-hero-foot"><span>🧊 Персональная сводка</span><span id="intel14Updated">Ожидание данных</span></div>
+ </div>
+ <div class="intel14-grid">
+  <article class="intel14-stat"><span>💎</span><small>ТЕКУЩИЙ ТАРИФ</small><strong id="intel14Plan">Загрузка...</strong><em id="intel14PlanHint">Данные аккаунта</em></article>
+  <article class="intel14-stat"><span>◉</span><small>СТАТУС ПОДПИСКИ</small><strong id="intel14SubStatus">Проверка...</strong><em>По ответу API</em></article>
+  <article class="intel14-stat"><span>◷</span><small>ДО ОКОНЧАНИЯ</small><strong id="intel14Expiry">Нет данных</strong><em id="intel14ExpiryHint">Дата окончания</em></article>
+  <article class="intel14-stat"><span>⌁</span><small>ИСПОЛЬЗОВАНИЕ</small><strong id="intel14Usage">Нет данных</strong><em id="intel14UsageHint">Статистика трафика</em></article>
+ </div>
+ <div class="intel14-card">
+  <div class="intel14-card-title"><span>✦</span><div><strong>Персональная рекомендация</strong><small>Формируется по текущему состоянию</small></div></div>
+  <p id="intel14Recommendation">Загружаем данные аккаунта...</p>
+  <button type="button" class="intel14-action" id="intel14Action" onclick="go('subscription')">Открыть тарифы →</button>
+ </div>
+ <div class="intel14-card intel14-api-card">
+  <div class="intel14-card-title"><span>⌘</span><div><strong>Состояние системы</strong><small>Доступность серверного API</small></div><b id="intel14Api">Проверка...</b></div>
+  <p>Статус API не означает, что VPN-туннель подключён. Реальное VPN-соединение в проекте пока не настроено.</p>
+ </div>
+ <div class="intel14-foot"><strong>Честная аналитика FrostVPN</strong><span>Показываем только данные, полученные от сервера. Если показатель недоступен, он не заменяется выдуманным значением.</span></div>
+ <button type="button" class="intel14-refresh" onclick="refreshAll()">↻ Обновить аналитику</button>
+ <button type="button" class="intel14-back" onclick="go('home')">← На главную</button>
+</section>
+
 </div>
 
 <!-- НИЖНЕЕ МЕНЮ -->
@@ -1336,6 +1370,9 @@ body{background-attachment:scroll!important}
 
     <button data-page="activity" onclick="go('activity')">
         <span>⭐</span>Активность
+    </button>
+    <button data-page="intelligence" onclick="go('intelligence')">
+        <span>🧠</span>Аналитика
     </button>
 
     <button data-page="notifications" onclick="go('notifications')">
@@ -1460,6 +1497,7 @@ function go(page) {
     if (page === "notifications") loadNotifications();
     if (page === "servers") loadServerStatuses();
     if (page === "whatsnew") loadChangelog();
+    if (page === "intelligence") refreshAll();
 
     window.scrollTo(0, 0);
 }
@@ -1620,10 +1658,12 @@ async function checkApi() {
 
         setText("apiStatus", status);
         setText("supportApi", status);
+        setText("intel14Api", status);
 
     } catch (error) {
         setText("apiStatus", "🔴 Недоступен");
         setText("supportApi", "🔴 Недоступен");
+        setText("intel14Api", "🔴 Недоступен");
     }
 }
 
@@ -1718,6 +1758,60 @@ async function loadServerStatuses() {
     }
 }
 
+function updateFrostIntelligence(data, sub, active) {
+    const planName = active ? (sub.plan_title || sub.plan || "Тестовый тариф") : "Нет активного тарифа";
+    setText("intel14Plan", planName);
+    setText("intel14PlanHint", data.vpn_server === "not_connected" ? "VPN не подключён" : "План из профиля API");
+    setText("intel14SubStatus", active === true || active === 1 ? (data.vpn_server === "not_connected" ? "Тестовая запись" : "Активна") : active === false || active === 0 ? "Неактивна" : "Нет данных");
+
+    let expiryText = "Нет данных";
+    let expiryHint = "Дата окончания не передана";
+    let recommendation = "Проверь каталог тарифов, чтобы выбрать подходящий вариант.";
+    let actionLabel = "Открыть тарифы →";
+    let actionPage = "subscription";
+    if (sub.expires_at) {
+        const expiry = new Date(sub.expires_at);
+        if (!Number.isNaN(expiry.getTime())) {
+            const days = Math.ceil((expiry.getTime() - Date.now()) / 86400000);
+            expiryText = days < 0 ? "Истёк" : days === 0 ? "Сегодня" : days + (days === 1 ? " день" : days < 5 ? " дня" : " дней");
+            expiryHint = expiry.toLocaleDateString("ru-RU");
+            if (days >= 0 && days <= 7 && (active === true || active === 1)) recommendation = "Срок действия тарифа скоро завершится. Проверь дату окончания и доступные варианты продления.";
+        }
+    }
+    setText("intel14Expiry", expiryText);
+    setText("intel14ExpiryHint", expiryHint);
+    const quota = Number(sub.quota_gb);
+    const used = Number(sub.used_gb);
+    const trafficKnown = data.vpn_server !== "not_connected" && sub.quota_gb != null && sub.used_gb != null && Number.isFinite(quota) && quota > 0 && Number.isFinite(used) && used >= 0;
+    if (trafficKnown) {
+        const percent = Math.max(0, Math.min(100, used / quota * 100));
+        setText("intel14Usage", percent.toLocaleString("ru-RU", {maximumFractionDigits:1}) + "%");
+        setText("intel14UsageHint", used.toLocaleString("ru-RU") + " / " + quota.toLocaleString("ru-RU") + " ГБ");
+    } else {
+        setText("intel14Usage", "Нет данных");
+        setText("intel14UsageHint", "Статистика трафика недоступна");
+    }
+    if (active === true || active === 1) {
+        if (data.vpn_server === "not_connected") {
+            recommendation = "Подписка отмечена в аккаунте как тестовая запись, но VPN-туннель не подключён. Реальный трафик через FrostVPN пока не проходит.";
+            actionLabel = "Посмотреть серверы →";
+            actionPage = "servers";
+        } else if (trafficKnown && used / quota >= 0.85) {
+            recommendation = "По данным API использовано не менее 85% лимита. Проверь остаток трафика и условия своего тарифа.";
+        } else if (!sub.expires_at) {
+            recommendation = "Тариф отмечен как активный. Сервер не передал дату окончания, поэтому срок действия пока нельзя оценить.";
+        } else if (!recommendation.includes("скоро завершится")) {
+            recommendation = "Тариф отмечен как активный. Следи за сроком действия и проверяй актуальные данные в разделе подписки.";
+        }
+    } else if (active === false || active === 0) {
+        recommendation = "Сейчас активный тариф не обнаружен. Посмотри опубликованные планы, чтобы ознакомиться с доступными вариантами.";
+    }
+    setText("intel14Recommendation", recommendation);
+    const action = document.getElementById("intel14Action");
+    if (action) { action.textContent = actionLabel; action.onclick = () => go(actionPage); }
+    setText("intel14Updated", "Обновлено: " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"}));
+}
+
 async function loadProfile() {
     if (!tg?.initData) {
         setStatus("Открой в Telegram");
@@ -1790,6 +1884,8 @@ async function loadProfile() {
                 usageHint.textContent = "VPN-туннель не подключён или сервер не передал статистику трафика.";
             }
         }
+
+        updateFrostIntelligence(data, sub, active);
         if (sub.expires_at) {
             const expiry = new Date(sub.expires_at);
             setText("subExpiry", Number.isNaN(expiry.getTime())
@@ -3422,5 +3518,33 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 .premium-usage-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#4bbfff,#a0f1ff);transition:width .35s ease}
 .premium-usage>small{color:#8eabc1;font-size:8px;line-height:1.4}
 @media(max-width:360px){.premium-experience{padding:15px}.premium-experience-title{font-size:24px}.premium-feature-grid>div{padding:8px}}
+
+</style>
+
+<style>
+
+/* FROSTVPN INTELLIGENCE V14 */
+.intel14-head{margin:5px 2px 16px}.intel14-kicker{margin-bottom:7px;color:#8bdfff;font-size:8px;font-weight:950;letter-spacing:1.6px}
+.intel14-hero{position:relative;isolation:isolate;overflow:hidden;padding:20px;border:1px solid #8ce2ff40;border-radius:23px;background:radial-gradient(circle at 100% 0%,#4bcfff2d,transparent 42%),linear-gradient(145deg,#153b5c,#091a30 75%);box-shadow:0 15px 32px #0003}
+.intel14-orbit{position:absolute;z-index:-1;right:15px;top:24px;color:#8de4ff26;font-size:100px;line-height:1}
+.intel14-live{color:#a0e8ff;font-size:8px;font-weight:900;letter-spacing:1.4px}
+.intel14-hero h2{margin:17px 0 8px;color:#f0f9ff;font-size:28px;line-height:1.05;letter-spacing:-1px}.intel14-hero h2 strong{color:#8ce4ff}
+.intel14-hero p{max-width:290px;margin:0;color:#a8c6dc;font-size:10px;line-height:1.6}
+.intel14-hero-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid #b7eaff22;color:#9ebbd0;font-size:8px}
+.intel14-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.intel14-stat{min-width:0;padding:13px;border:1px solid #7fd8ff26;border-radius:16px;background:linear-gradient(145deg,#102d47,#091d32)}
+.intel14-stat>span{display:grid;place-items:center;width:29px;height:29px;margin-bottom:10px;border-radius:10px;background:#67d3ff18;color:#9ce7ff;font-size:15px}
+.intel14-stat small{display:block;color:#89abc3;font-size:7px;font-weight:900;letter-spacing:1px}
+.intel14-stat strong{display:block;margin-top:6px;color:#effaff;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.intel14-stat em{display:block;margin-top:5px;color:#8baac1;font-size:8px;font-style:normal;line-height:1.4}
+.intel14-card{margin-top:10px;padding:14px;border:1px solid #79d8ff2b;border-radius:17px;background:linear-gradient(145deg,#102e49,#0a1e32)}
+.intel14-card-title{display:flex;align-items:center;gap:10px}.intel14-card-title>span{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:#67d3ff19;color:#9be7ff;font-size:17px}
+.intel14-card-title>div{display:grid;gap:3px;flex:1}.intel14-card-title strong{color:#eaf8ff;font-size:11px}.intel14-card-title small{color:#91b2c9;font-size:8px}
+.intel14-card>p{margin:12px 0;color:#b1c9da;font-size:9px;line-height:1.6}
+.intel14-action,.intel14-refresh{width:100%;min-height:42px;border:1px solid #80dcff4a!important;border-radius:12px;background:linear-gradient(110deg,#17648a,#245d9a)!important;color:#f0fbff!important;font-size:10px;font-weight:850}
+.intel14-api-card .intel14-card-title>b{margin-left:auto;color:#a6e9ff;font-size:9px}
+.intel14-foot{display:grid;gap:5px;margin:13px 2px;color:#e5f6ff}.intel14-foot strong{font-size:9px}.intel14-foot span{color:#8eabc1;font-size:8px;line-height:1.5}
+.intel14-refresh{margin-top:12px}.intel14-back{display:block;width:100%;margin:12px 0 4px;padding:10px;border:0;background:transparent;color:#9fc8df;font-size:10px}
+@media(max-width:350px){.intel14-stat{padding:10px}.intel14-stat strong{font-size:13px}.intel14-hero{padding:16px}}
 
 </style>
