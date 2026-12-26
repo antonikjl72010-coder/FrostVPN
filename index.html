@@ -1027,55 +1027,68 @@ body{background-attachment:scroll!important}
     </details>
 </section>
 
-<!-- МОИ ПЛАТЕЖИ -->
+<!-- ПЛАТЕЖИ И ЗАКАЗЫ -->
 <section id="payments" class="page">
- <div class="payment-hero">
-  <div class="payment-hero-top"><span class="payment-hero-icon">❄</span><span class="payment-demo-tag">TEST MODE</span></div>
-  <div class="payment-kicker">FROSTVPN • ДЕМО-ОФОРМЛЕНИЕ</div>
-  <h1>Посмотри<br><span>как будет работать оплата.</span></h1>
-  <p>Это интерактивный макет будущего оформления. Сейчас реальные платежи отключены.</p>
-  <div class="payment-hero-foot"><span>🧪 Только демонстрация</span><span>•</span><span>Тестовый режим</span></div>
+ <div class="pay9-head"><div><div class="pay9-kicker">FROSTVPN · BILLING CENTER</div><div class="section-heading">Платежи и заказы</div><div class="section-desc">Управляй тестовыми заказами и смотри историю операций.</div></div><div class="pay9-head-icon">💳</div></div>
+ <div class="pay9-hero">
+  <div class="pay9-hero-top"><span>❄ FROSTVPN CHECKOUT</span><span class="pay9-demo-pill"><i></i> DEMO MODE</span></div>
+  <h2>Понятно.<br><span>Прозрачно. Безопасно.</span></h2>
+  <p>Здесь можно проверить сценарий оформления заказа. Реальные платежи и списания отключены.</p>
+  <div class="pay9-hero-bottom"><span>🛡️ Данные карт не нужны</span><span>🧪 Тестовый сценарий</span></div>
  </div>
- <div class="payment-step-heading"><span class="payment-step-number">01</span><div><strong>Твой тариф</strong><small>Выбери план FrostVPN</small></div></div>
- <div class="payment-plan-panel">
-  <label class="payment-field-label" for="paymentPlanSelect">Доступные тарифы</label>
-  <select id="paymentPlanSelect" class="payment-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select>
-  <div class="payment-total-row"><div><small>Сумма демо-заказа</small><strong id="demoPaymentAmount">—</strong></div><span class="payment-total-mark">₽</span></div>
- </div>
- <div class="payment-step-heading"><span class="payment-step-number">02</span><div><strong>Способ оплаты</strong><small>Выбери удобный вариант</small></div></div>
- <div class="payment-method-grid">
-  <button type="button" class="payment-method-card selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>СБП · макет</strong><small>Без перевода денег</small></span><span class="payment-method-radio"></span></button>
-  <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Карта · макет</strong><small>Без ввода реквизитов и списания</small></span><span class="payment-method-radio"></span></button>
- </div>
- <div id="cardDemoOptions" class="card-demo-options" hidden>
-  <div class="payment-step-heading"><span class="payment-step-number">03</span><div><strong>Тип карты</strong><small>Выбери карту для демонстрации</small></div></div>
-  <div class="card-brand-grid">
-   <button type="button" class="card-brand selected" data-brand="visa" onclick="selectDemoCardBrand('visa')"><strong>VISA</strong><small>Visa</small></button>
-   <button type="button" class="card-brand" data-brand="mastercard" onclick="selectDemoCardBrand('mastercard')"><strong>● ●</strong><small>Mastercard</small></button>
-   <button type="button" class="card-brand" data-brand="mir" onclick="selectDemoCardBrand('mir')"><strong>МИР</strong><small>Мир</small></button>
+ <div class="pay9-notice"><span>ⓘ</span><div><strong>Демонстрационный режим</strong><p>Создание заказа добавляет тестовую запись в историю. Деньги не списываются, платёж не подтверждается, подписка не активируется. Не вводи банковские реквизиты.</p></div></div>
+ <div class="pay9-section-title"><span>01</span><div><strong>Создать заказ</strong><small>Выбери тариф и способ оплаты для макета</small></div></div>
+ <div class="pay9-checkout-card">
+  <label class="pay9-label" for="paymentPlanSelect">Тариф FrostVPN</label>
+  <select id="paymentPlanSelect" class="payment-select pay9-plan-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select>
+  <div class="pay9-total"><div><small>СУММА ТЕСТОВОГО ЗАКАЗА</small><strong id="demoPaymentAmount">—</strong></div><span>₽</span></div>
+  <div class="pay9-method-title"><strong>Способ оплаты в макете</strong><small>Это только выбор сценария, не платёж</small></div>
+  <div class="payment-method-grid pay9-method-grid">
+   <button type="button" class="payment-method-card selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>СБП · демо</strong><small>Без перевода денег</small></span><span class="payment-method-radio"></span></button>
+   <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Карта · демо</strong><small>Без реквизитов и списания</small></span><span class="payment-method-radio"></span></button>
   </div>
-  <div class="payment-step-heading"><span class="payment-step-number">04</span><div><strong>Реквизиты карты</strong><small>Только пример — поля не принимают реальные данные</small></div></div>
-  <div class="card-demo-fields">
-   <label>Номер карты<input class="payment-select" value="0000 0000 0000 0000" readonly aria-label="Демонстрационный номер карты"></label>
-   <div class="card-demo-row"><label>Срок действия<input class="payment-select" value="ММ/ГГ" readonly></label><label>Имя владельца<input class="payment-select" value="DEMO USER" readonly></label></div>
+  <div id="cardDemoOptions" class="card-demo-options pay9-card-options" hidden>
+   <div class="pay9-method-title"><strong>Тип карты для макета</strong><small>Выбери вариант — никаких данных вводить не нужно</small></div>
+   <div class="card-brand-grid">
+    <button type="button" class="card-brand selected" data-brand="visa" onclick="selectDemoCardBrand('visa')"><strong>VISA</strong><small>Visa</small></button>
+    <button type="button" class="card-brand" data-brand="mastercard" onclick="selectDemoCardBrand('mastercard')"><strong>● ●</strong><small>Mastercard</small></button>
+    <button type="button" class="card-brand" data-brand="mir" onclick="selectDemoCardBrand('mir')"><strong>МИР</strong><small>Мир</small></button>
+   </div>
+   <div class="pay9-card-safe"><span>🔒</span> Поля банковских реквизитов намеренно отсутствуют. Для настоящих платежей потребуется защищённая страница провайдера.</div>
   </div>
-  <p class="muted">Это безопасный макет формы. Не вводи сюда данные настоящей банковской карты. Для реальной оплаты будет использоваться защищённая страница платёжного провайдера.</p>
+  <button id="createPaymentButton" class="payment-submit pay9-submit" onclick="createUserTestPayment()"><span>Создать демо-заказ</span><span>→</span></button>
+  <div id="paymentCreateStatus" class="payment-create-status" role="status" aria-live="polite"></div>
  </div>
- <div class="payment-demo-notice"><span>ⓘ</span><p><strong>Сейчас включён демонстрационный режим.</strong><br>Реальные деньги не списываются. Данные банковских карт не запрашиваются и не сохраняются. Тестовая запись не активирует подписку.</p></div>
- <button id="createPaymentButton" class="payment-submit" onclick="createUserTestPayment()"><span>Создать демо-заказ</span><span>→</span></button>
- <div id="paymentCreateStatus" class="payment-create-status" role="status"></div>
- <div class="payment-history-heading"><div><div class="payment-history-kicker">ACCOUNT ACTIVITY</div><h2>История платежей</h2></div><button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button></div>
- <div id="userPaymentRows" class="payment-list muted" aria-live="polite">Загрузка...</div>
+ <div class="pay9-section-title pay9-history-title"><span>02</span><div><strong>История операций</strong><small>Данные загружаются из аккаунта</small></div><button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button></div>
+ <div class="pay9-stat-grid">
+  <div><small>ВСЕГО ЗАПИСЕЙ</small><strong id="pay9Count">—</strong><span>в истории</span></div>
+  <div><small>ТЕСТОВЫЕ СУММЫ</small><strong id="pay9Total">—</strong><span>не реальные списания</span></div>
+  <div><small>ОЖИДАЮТ</small><strong id="pay9Pending">—</strong><span>тестовых заказов</span></div>
+ </div>
+ <div class="pay9-history-tools">
+  <label class="pay9-search"><span>⌕</span><input id="paymentHistorySearch" type="search" placeholder="Поиск по заказам…" aria-label="Поиск по истории платежей" oninput="renderUserPayments(window.__frostPayments || [])"></label>
+  <div class="pay9-filters" role="group" aria-label="Фильтр истории платежей">
+   <button type="button" class="active" data-payment-filter="all" onclick="setPaymentHistoryFilter('all')">Все</button>
+   <button type="button" data-payment-filter="pending" onclick="setPaymentHistoryFilter('pending')">Ожидают</button>
+   <button type="button" data-payment-filter="paid_test" onclick="setPaymentHistoryFilter('paid_test')">Тест</button>
+   <button type="button" data-payment-filter="cancelled" onclick="setPaymentHistoryFilter('cancelled')">Отменены</button>
+   <button type="button" data-payment-filter="failed" onclick="setPaymentHistoryFilter('failed')">Ошибки</button>
+  </div>
+  <div id="pay9VisibleCount" class="pay9-visible-count">Загрузка истории…</div>
+ </div>
+ <div id="userPaymentRows" class="payment-list pay9-payment-list" aria-live="polite"><div class="pay9-state">Загружаем историю операций…</div></div>
+ <div class="pay9-footer"><span>🧾</span><p>История показывает тестовые записи, сохранённые сервером FrostVPN. Значения сумм не означают, что деньги были переведены.</p></div>
 </section>
 <div id="demoCheckoutModal" class="demo-checkout-overlay" role="dialog" aria-modal="true" aria-labelledby="demoCheckoutTitle" hidden><div class="demo-checkout-panel payment-modal-redesign">
  <div class="demo-checkout-top"><span class="demo-checkout-logo">❄</span><span class="demo-demo-pill">DEMO MODE</span></div>
  <div class="payment-modal-kicker">FROSTVPN · ДЕМО-ЗАКАЗ</div>
  <h2 id="demoCheckoutTitle">Заказ создан</h2><p id="demoCheckoutDescription" class="muted">Предпросмотр будущей защищённой оплаты.</p>
  <div class="demo-order-box"><span>Номер заказа</span><strong id="demoCheckoutRef">—</strong><span>Сумма заказа</span><strong id="demoCheckoutAmount" class="demo-checkout-amount">—</strong><span>Способ оплаты</span><strong id="demoCheckoutMethod">СБП</strong></div>
- <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Макет блока QR-кода</strong><p>Реального QR-кода или платёжной ссылки сейчас нет. Этот экран нужен только для проверки интерфейса.</p></div>
+ <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Макет платёжного шага</strong><p>Реального QR-кода или платёжной ссылки сейчас нет. Этот экран нужен только для проверки интерфейса.</p></div>
  <div id="demoCheckoutSuccess" class="demo-checkout-success" hidden><div class="demo-success-icon">✓</div><strong>Предпросмотр подтверждения</strong><p>Оплата не происходила. Статус заказа не изменён, подписка не активирована.</p><label for="demoReviewText">Оставить отзыв (необязательно)</label><textarea id="demoReviewText" maxlength="500" placeholder="Поделись впечатлениями о FrostVPN..."></textarea><button class="action secondary" type="button" onclick="submitDemoReview()">Отправить отзыв в демо</button><div id="demoReviewStatus" class="muted" role="status"></div></div>
  <button id="demoCheckoutNext" class="action" type="button" onclick="showDemoPaymentConfirmation()">Показать демо-подтверждение</button><button class="action secondary" type="button" onclick="closeDemoCheckout()">Закрыть</button>
 </div></div>
+
 <!-- СЕРВЕРЫ -->
 <section id="servers" class="page">
  <div class="servers-heading">
@@ -1675,50 +1688,101 @@ async function loadPaymentPlans() {
     }
 }
 
+let currentPaymentHistoryFilter = "all";
+
+function setPaymentHistoryFilter(filter) {
+    currentPaymentHistoryFilter = ["all", "pending", "paid_test", "cancelled", "failed"].includes(filter) ? filter : "all";
+    document.querySelectorAll("[data-payment-filter]").forEach(button => {
+        button.classList.toggle("active", button.dataset.paymentFilter === currentPaymentHistoryFilter);
+    });
+    renderUserPayments(window.__frostPayments || []);
+}
+
 function renderUserPayments(payments) {
     const host = document.getElementById("userPaymentRows");
+    if (!host) return;
+    const safePayments = Array.isArray(payments) ? payments : [];
+    window.__frostPayments = safePayments;
     host.replaceChildren();
-    if (!payments.length) {
-        host.textContent = "Пока нет платежей. Создай тестовую запись выше — она появится здесь.";
+
+    const pendingCount = safePayments.filter(payment => payment.status === "pending").length;
+    const demoTotal = safePayments.reduce((sum, payment) => sum + (Number(payment.amount_rub) || 0), 0);
+    setText("pay9Count", String(safePayments.length));
+    setText("pay9Total", demoTotal.toLocaleString("ru-RU") + " ₽");
+    setText("pay9Pending", String(pendingCount));
+
+    const query = (document.getElementById("paymentHistorySearch")?.value || "").trim().toLocaleLowerCase("ru");
+    const filtered = safePayments.filter(payment => {
+        const matchesFilter = currentPaymentHistoryFilter === "all" || payment.status === currentPaymentHistoryFilter;
+        const searchable = [payment.plan_title, payment.plan_code, payment.payment_ref, payment.status,
+            payment.payment_method, payment.created_at, payment.amount_rub]
+            .map(value => String(value ?? "")).join(" ").toLocaleLowerCase("ru");
+        return matchesFilter && searchable.includes(query);
+    });
+    setText("pay9VisibleCount", filtered.length + " из " + safePayments.length + " заказов");
+
+    if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "pay9-state";
+        empty.textContent = safePayments.length
+            ? "Подходящих операций не найдено. Измени фильтр или поисковый запрос."
+            : "История пока пуста. Создай тестовый заказ выше — он появится здесь.";
+        host.appendChild(empty);
         return;
     }
-    for (const payment of payments) {
+
+    for (const payment of filtered) {
         const card = document.createElement("article");
-        card.className = "user-payment-card";
+        card.className = "user-payment-card pay9-order-card";
         const top = document.createElement("div");
-        top.className = "user-payment-top";
+        top.className = "user-payment-top pay9-order-top";
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "pay9-order-title";
+        const icon = document.createElement("span");
+        icon.className = "pay9-order-icon";
+        icon.textContent = payment.status === "paid_test" ? "✓" : payment.status === "cancelled" ? "↗" : payment.status === "failed" ? "!" : "◷";
         const title = document.createElement("strong");
-        title.textContent = payment.plan_title || payment.plan_code || "Тариф";
+        title.textContent = payment.plan_title || payment.plan_code || "Тариф FrostVPN";
+        titleWrap.append(icon, title);
         const status = document.createElement("span");
-        status.className = "payment-status";
-        status.textContent = paymentStatusLabels[payment.status] || payment.status;
-        top.append(title, status);
-        const reference = document.createElement("div");
-        reference.className = "payment-reference";
-        reference.textContent = payment.payment_ref;
-        const amount = document.createElement("div");
-        amount.className = "user-payment-amount";
-        amount.textContent = Number(payment.amount_rub || 0).toLocaleString("ru-RU") + " ₽";
-        const date = document.createElement("div");
-        date.className = "muted";
+        status.className = "payment-status pay9-status pay9-status-" + String(payment.status || "unknown").replace(/[^a-z0-9_-]/gi, "");
+        status.textContent = paymentStatusLabels[payment.status] || "Статус неизвестен";
+        top.append(titleWrap, status);
+
+        const amountRow = document.createElement("div");
+        amountRow.className = "pay9-amount-row";
+        const amountLabel = document.createElement("span");
+        amountLabel.textContent = "Сумма тестового заказа";
+        const amount = document.createElement("strong");
+        amount.textContent = (Number(payment.amount_rub || 0)).toLocaleString("ru-RU") + " ₽";
+        amountRow.append(amountLabel, amount);
+
+        const meta = document.createElement("div");
+        meta.className = "pay9-order-meta";
+        const ref = document.createElement("span");
+        ref.textContent = "№ " + String(payment.payment_ref || payment.id || "—");
         const parsed = new Date(payment.created_at);
-        date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU");
+        const date = document.createElement("span");
+        date.textContent = Number.isNaN(parsed.getTime()) ? "Дата не указана" : parsed.toLocaleString("ru-RU", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+        meta.append(ref, date);
+
         const method = document.createElement("div");
-        method.className = "payment-footnote";
-        method.textContent = "Способ: " + (payment.payment_method === "sbp" ? "СБП (демо)" : payment.payment_method === "card" ? "Карта (демо)" : "Демо");
-        const note = document.createElement("div");
-        note.className = "payment-footnote";
-        note.textContent = "Тестовая запись · списания не было";
-        card.append(top, reference, amount, date, method, note);
+        method.className = "pay9-order-method";
+        method.textContent = "Способ: " + (payment.payment_method === "sbp" ? "СБП · демо" : payment.payment_method === "card" ? "Карта · демо" : "Демо");
+        const disclaimer = document.createElement("div");
+        disclaimer.className = "pay9-order-disclaimer";
+        disclaimer.textContent = "Тестовая запись · фактического списания не было";
+        card.append(top, amountRow, meta, method, disclaimer);
+
         if (payment.status === "pending") {
             const cancel = document.createElement("button");
             cancel.type = "button";
-            cancel.className = "payment-cancel-button";
-            cancel.textContent = "Отменить заказ";
+            cancel.className = "payment-cancel-button pay9-cancel";
+            cancel.textContent = "Отменить тестовый заказ";
             cancel.addEventListener("click", () => cancelUserTestPayment(payment.id, cancel));
             card.append(cancel);
         }
-        host.append(card);
+        host.appendChild(card);
     }
 }
 
@@ -2972,6 +3036,80 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .news-v8-footer>span{flex:none;color:#a8edbd}.news-v8-footer p{margin:0;font-size:8px;line-height:1.6}
 .news-v8-home{width:100%;margin-top:10px;padding:11px;border:1px solid #83e6a844;border-radius:11px;background:#123f2b;color:#dffff0;font-size:9px;font-weight:850}
 @media(max-width:360px){.news-v8-hero{padding:15px}.news-v8-hero-title{font-size:21px}.news-v8-entry{padding:11px;grid-template-columns:25px minmax(0,1fr);gap:7px}.news-v8-entry-marker{width:25px;height:25px}}
+</style>
+
+<style id="frost-payments-v9">
+.pay9-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 2px 14px}
+.pay9-head .section-heading{margin:5px 0 3px}.pay9-head .section-desc{margin:0;max-width:310px}
+.pay9-kicker{color:#9fe7ff;font-size:8px;font-weight:950;letter-spacing:1.5px}
+.pay9-head-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;border:1px solid #8ce2ff55;border-radius:17px;background:linear-gradient(145deg,#174b70,#0c2b45);font-size:24px;box-shadow:0 8px 20px #0003}
+.pay9-hero{position:relative;overflow:hidden;padding:18px;border:1px solid #8ce2ff55;border-radius:21px;background:radial-gradient(circle at 100% 0%,#65cfff35,transparent 43%),linear-gradient(145deg,#164e73,#0a2b47);box-shadow:0 12px 27px #0003}
+.pay9-hero:after{content:"❄";position:absolute;right:5px;bottom:-50px;color:#d9f6ff14;font-size:150px;pointer-events:none}
+.pay9-hero-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#bcecff;font-size:8px;font-weight:950;letter-spacing:1px}
+.pay9-demo-pill{padding:5px 8px;border:1px solid #ffdc8a55;border-radius:30px;background:#a66a1d22;color:#ffe0a0;font-size:7px;letter-spacing:.8px}
+.pay9-demo-pill i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#ffcf70}
+.pay9-hero h2{position:relative;z-index:1;margin:17px 0 8px;color:#f1fbff;font-size:23px;line-height:1.12;letter-spacing:-.6px}
+.pay9-hero h2 span{color:#9ee6ff}
+.pay9-hero p{position:relative;z-index:1;max-width:340px;margin:0 0 16px;color:#c0dcec;font-size:10px;line-height:1.65}
+.pay9-hero-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;padding-top:11px;border-top:1px solid #ffffff20;color:#b5d9eb;font-size:8px;font-weight:750}
+.pay9-notice{display:flex;gap:10px;margin:11px 0;padding:12px;border:1px solid #e8c47755;border-radius:14px;background:linear-gradient(120deg,#45351d,#282619)}
+.pay9-notice>span{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:8px;background:#a77a2c33;color:#ffe1a0;font-weight:900}
+.pay9-notice strong{color:#ffe7b5;font-size:10px}.pay9-notice p{margin:4px 0 0;color:#e0d0ad;font-size:8px;line-height:1.6}
+.pay9-section-title{display:flex;align-items:center;gap:10px;margin:20px 2px 10px}
+.pay9-section-title>span{display:grid;place-items:center;flex:none;width:27px;height:27px;border:1px solid #75cfff55;border-radius:9px;background:#123d5c;color:#a8e8ff;font-size:9px;font-weight:950}
+.pay9-section-title>div{display:grid;gap:2px;min-width:0}.pay9-section-title strong{color:#effaff;font-size:12px}.pay9-section-title small{color:#9dbbd1;font-size:8px}
+.pay9-checkout-card{padding:15px;border:1px solid #79d5ff3d;border-radius:18px;background:linear-gradient(145deg,#123b5a,#0a263e);box-shadow:0 8px 20px #0003}
+.pay9-label{display:block;margin-bottom:7px;color:#c8eaff;font-size:9px;font-weight:850}
+.pay9-plan-select{width:100%;min-height:45px;padding:0 12px;border:1px solid #76cfff55;border-radius:12px;background:#09253b!important;color:#effaff!important;font-size:11px}
+.pay9-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:13px;border:1px solid #8bdfff33;border-radius:13px;background:#071e32}
+.pay9-total>div{display:grid;gap:4px}.pay9-total small{color:#90b5ce;font-size:7px;font-weight:950;letter-spacing:.8px}.pay9-total strong{color:#f0fbff;font-size:21px}
+.pay9-total>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#174e70;color:#bdeeff;font-size:16px;font-weight:950}
+.pay9-method-title{display:grid;gap:3px;margin:15px 0 9px}.pay9-method-title strong{color:#dff5ff;font-size:10px}.pay9-method-title small{color:#91b3c9;font-size:8px}
+.pay9-method-grid{gap:8px}.pay9-method-grid .payment-method-card{min-width:0;padding:11px 9px;border-radius:13px;background:#0a2b45!important;border:1px solid #78cfff33!important}
+.pay9-method-grid .payment-method-card.selected{border-color:#9be7ff!important;background:linear-gradient(120deg,#174f70,#123b59)!important;box-shadow:0 0 0 2px #8bdfff19}
+.pay9-method-grid .payment-method-copy strong{font-size:9px}.pay9-method-grid .payment-method-copy small{font-size:7px;line-height:1.4}
+.pay9-card-options{margin-top:12px;padding:12px;border:1px solid #78cfff44;border-radius:13px;background:#09263d}
+.pay9-card-options .payment-step-heading{display:none}
+.pay9-card-options .card-brand-grid{margin:0}
+.pay9-card-safe{display:flex;gap:8px;margin-top:11px;color:#a9c8dc;font-size:8px;line-height:1.55}.pay9-card-safe span{flex:none}
+.pay9-submit{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:0 15px;border:1px solid #9be7ff88!important;border-radius:13px;background:linear-gradient(110deg,#168fc7,#286fc4)!important;color:white!important}
+.pay9-submit:disabled{opacity:.55}
+.pay9-submit span:last-child{font-size:18px}
+.pay9-section-title.pay9-history-title{margin-top:24px}
+.pay9-history-title .payment-refresh{margin-left:auto;flex:none;padding:8px 10px;border:1px solid #72cfff55;border-radius:10px;background:#123d5c;color:#dff7ff;font-size:8px;font-weight:850}
+.pay9-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.pay9-stat-grid>div{display:grid;gap:4px;min-width:0;padding:11px 9px;border:1px solid #77cfff33;border-radius:13px;background:linear-gradient(145deg,#123b59,#09273f)}
+.pay9-stat-grid small{color:#8fb6cf;font-size:6px;font-weight:950;letter-spacing:.5px}
+.pay9-stat-grid strong{color:#effaff;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.pay9-stat-grid span{color:#8eafc5;font-size:7px;line-height:1.3}
+.pay9-history-tools{display:grid;gap:9px;margin:12px 0}
+.pay9-search{display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid #77cfff44;border-radius:11px;background:#08263e}
+.pay9-search>span{color:#9de5ff;font-size:20px}.pay9-search input{width:100%;min-width:0;padding:11px 0;border:0!important;outline:0;background:transparent!important;color:#effaff!important;font-size:10px}
+.pay9-search input::placeholder{color:#789db7}
+.pay9-filters{display:flex;gap:6px;overflow-x:auto;padding:1px 0 4px;scrollbar-width:none}.pay9-filters::-webkit-scrollbar{display:none}
+.pay9-filters button{flex:none;padding:7px 10px;border:1px solid #76cfff33!important;border-radius:20px;background:#0c2e49!important;color:#9fc5dc!important;font-size:8px;font-weight:850}
+.pay9-filters button.active{border-color:#91e2ff!important;background:#174d6d!important;color:#effaff!important;box-shadow:0 0 0 2px #83dfff18}
+.pay9-visible-count{color:#88abc2;font-size:8px}
+.pay9-payment-list{display:grid;gap:9px}
+.pay9-order-card{margin:0;padding:13px;border:1px solid #78cfff35;border-radius:15px;background:linear-gradient(145deg,#123b59,#09263e);box-shadow:0 6px 16px #0002}
+.pay9-order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pay9-order-title{display:flex;align-items:center;gap:8px;min-width:0}
+.pay9-order-title strong{color:#effaff;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.pay9-order-icon{display:grid;place-items:center;flex:none;width:27px;height:27px;border:1px solid #79cfff44;border-radius:9px;background:#174c6b;color:#b9edff;font-size:12px;font-weight:950}
+.pay9-status{flex:none;padding:5px 7px;border:1px solid #80d5ff44;border-radius:20px;background:#174562;color:#c9f0ff;font-size:7px;font-weight:850}
+.pay9-status-paid_test{border-color:#6fe1a766;background:#124b38;color:#a6f2c8}
+.pay9-status-cancelled{border-color:#9eb4c744;background:#263d50;color:#c2d2df}
+.pay9-status-failed{border-color:#ff9b9b66;background:#552d35;color:#ffc2c2}
+.pay9-amount-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:10px 0;border-top:1px solid #ffffff13;border-bottom:1px solid #ffffff13}
+.pay9-amount-row span{color:#9bbbd0;font-size:8px}.pay9-amount-row strong{color:#eaf9ff;font-size:16px}
+.pay9-order-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;color:#8fb2c9;font-size:8px}
+.pay9-order-method{margin-top:8px;color:#b2d1e2;font-size:8px}
+.pay9-order-disclaimer{margin-top:7px;color:#85b2a1;font-size:7px}
+.pay9-cancel{margin-top:10px;padding:8px 10px;border:1px solid #ff9a9a44!important;border-radius:9px;background:#552d35!important;color:#ffd2d2!important;font-size:8px;font-weight:850}
+.pay9-state{padding:21px 13px;border:1px dashed #77cfff44;border-radius:14px;background:#0a2941;color:#a9c8dc;text-align:center;font-size:9px;line-height:1.6}
+.pay9-footer{display:flex;gap:9px;margin:12px 1px;padding:11px;border:1px solid #77cfff2b;border-radius:12px;background:#0b2a42;color:#a8c9dc}
+.pay9-footer>span{flex:none}.pay9-footer p{margin:0;font-size:8px;line-height:1.6}
+@media(max-width:360px){.pay9-hero{padding:15px}.pay9-hero h2{font-size:21px}.pay9-stat-grid{gap:5px}.pay9-stat-grid>div{padding:9px 7px}.pay9-stat-grid strong{font-size:14px}.pay9-order-card{padding:11px}}
 </style>
 
 </body>
