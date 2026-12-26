@@ -136,6 +136,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div class="card"><h3>История приглашений</h3><div id="invitationRows" class="muted">Загрузка...</div><button onclick="loadInvitations()">Обновить</button></div>
 <div class="card"><h3>Права администратора</h3><p class="muted">Администратор может просматривать статистику и пользователей, искать пользователей, управлять тестовым статусом подписки и просматривать тарифы и промокоды. Назначение администраторов и управление тарифами остаются только у владельца.</p></div></section><section id="admins" class="section" hidden><div class="card"><h2>Администраторы</h2><p class="muted">Только владелец может выдавать и снимать права.</p><div class="actions"><input id="newAdminId" class="field" style="flex:1;min-width:150px" inputmode="numeric" placeholder="Telegram ID"><select id="newAdminRole" class="field" style="min-width:180px"><option value="trainee">Стажёр</option><option value="moderator">Модератор</option><option value="admin" selected>Администратор</option><option value="senior_admin">Старший администратор</option><option value="deputy_owner">Заместитель владельца</option></select><button class="primary" onclick="addAdmin()">Назначить</button></div><div class="scroll"><table><thead><tr><th>Администратор</th><th>Telegram ID</th><th>Ранг</th><th>Добавлен</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div></div></section><div id="message" class="msg" role="status"></div></section></main><div id="userModal" class="modal-backdrop" hidden onclick="if(event.target===this)closeUserModal()"><section class="modal"><div class="modal-head"><h2>Профиль пользователя</h2><button onclick="closeUserModal()">✕</button></div><div id="userDetailBody" class="muted">Загрузка…</div></section></div>
 <section id="support" class="section" hidden><h2>Заявки поддержки</h2><button onclick="loadSupport()">Обновить</button><div id="supportRows"></div></section><section id="team" class="section ownerOnly" hidden>
+<div class="card" id="teamOverview"><div class="news-kicker">FROSTVPN · TEAM CENTER</div><h2>🛡️ Команда FrostVPN</h2><p class="muted">Состав команды, активность и история рангов.</p><div id="teamMetrics" class="grid"></div><button class="primary" type="button" onclick="loadTeamOverview()">↻ Обновить команду</button><div id="teamMembers" role="status"></div><h3>📋 История изменений</h3><div id="teamHistory"></div></div>
+<style>
+#teamOverview .team-member,#teamOverview .team-event{padding:12px;margin:9px 0;border:1px solid #78cfff33;border-radius:14px;background:linear-gradient(145deg,#153651,#0a2035)}
+#teamOverview .team-member-head{display:flex;align-items:center;gap:12px}
+#teamOverview .team-rank{color:#9ce7ff;font-size:12px;font-weight:700}
+#teamOverview .team-metrics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;color:#b9d5e8;font-size:12px}
+#teamOverview .team-metrics span{padding:5px 8px;border-radius:8px;background:#ffffff0b}
+#teamOverview .team-event small{display:block;color:#a6bfd3;margin-top:5px}
+</style>
 <div class="card news-head"><div><div class="news-kicker">FROSTVPN TEAM ACCESS</div><h2>👥 Приглашение команды</h2><p class="muted">Готовый шаблон личного сообщения всем назначенным администраторам.</p></div><span class="news-lock">🔒 Только владелец</span></div>
 <div class="card">
 <div class="news-step">ШАБЛОН СООБЩЕНИЯ</div>
@@ -397,4 +406,36 @@ async function loadCommunity(){
   }
  }catch(e){host.textContent="Не удалось загрузить: "+e.message;list.textContent="";}
 }
-</script></body></html>
+</script><script>
+async function loadTeamOverview(){
+ const members=document.getElementById("teamMembers"),history=document.getElementById("teamHistory"),metrics=document.getElementById("teamMetrics");
+ if(!members||!history||!metrics)return;
+ members.textContent="Загрузка команды…";history.textContent="Загрузка истории…";metrics.replaceChildren();
+ try{
+  const d=await api("/webapp/admin/team/overview","POST",{});
+  const ranks=d.ranks||{}, list=d.members||[];
+  function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=txt;return n}
+  function name(a){return [a.first_name,a.last_name].filter(Boolean).join(" ")||(a.username?"@"+a.username:"ID "+a.user_id)}
+  const icons={trainee:"🌱",moderator:"🔰",admin:"🛡️",senior_admin:"🏅",deputy_owner:"👑",owner:"❄️",user:"👤"};
+  for(const [label,value] of [["Сотрудников",list.length],["Заданий на проверке",list.reduce((n,a)=>n+Number(a.pending_tasks||0),0)],["Подтверждено",list.reduce((n,a)=>n+Number(a.approved_tasks||0),0)]]){
+   const c=el("article","team-member","");c.append(el("small","muted",label),el("h3","",String(value)));metrics.append(c);
+  }
+  members.replaceChildren();
+  if(!list.length)members.textContent="Команда пока пуста.";
+  for(const a of list){
+   const c=el("article","team-member",""),head=el("div","team-member-head",""),avatar=el("div","admin-avatar",(a.first_name||a.username||"A").slice(0,1).toUpperCase()),info=el("div","","");
+   info.append(el("strong","",name(a)),el("div","team-rank",(icons[a.role]||"🛡️")+" "+(ranks[a.role]||a.role)));
+   head.append(avatar,info);c.append(head);
+   const stats=el("div","team-metrics","");
+   for(const label of ["✓ Заданий: "+a.approved_tasks,"⏳ Ожидают: "+a.pending_tasks,"📅 Активных дней: "+a.active_days])stats.append(el("span","",label));
+   c.append(stats,el("small","muted","ID "+a.user_id+" · С "+fmt(a.created_at)));members.append(c);
+  }
+  history.replaceChildren();
+  if(!d.history?.length)history.textContent="История пока пуста. Новые изменения рангов появятся здесь.";
+  for(const h of d.history||[]){
+   const c=el("article","team-event","");c.append(el("strong","",name(h)),el("div","team-rank",(ranks[h.old_role]||h.old_role)+" → "+(ranks[h.new_role]||h.new_role)),el("small","",fmt(h.created_at)+" · "+(h.reason==="manual"?"Ручное изменение":"Системное изменение")));history.append(c);
+  }
+ }catch(e){members.textContent="Не удалось загрузить команду: "+e.message;history.textContent="История недоступна."}
+}
+</script>
+</body></html>
