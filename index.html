@@ -999,6 +999,8 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
     </div>
 </div>
 
+<div id="frostConnectionNotice" role="status" aria-live="polite" hidden style="margin:8px 0 14px;padding:12px 15px;border:1px solid #e6b66b66;border-radius:14px;background:#30291e;color:#ffe0a6;font-size:13px">⚠️ Устройство без интернета. Данные могут быть устаревшими.</div>
+
 <!-- ГЛАВНАЯ -->
 
 <section id="home" class="page active">
@@ -1011,7 +1013,7 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
         <p>Всё важное о твоём FrostVPN — в одном месте.</p>
         <div class="home-welcome-bottom">
             <span class="home-demo-pill"><i></i> DEMO MODE</span>
-            <span class="home-version-pill">WINTER EDITION · 6.7</span>
+            <span class="home-version-pill">WINTER EDITION · 8.0</span>
         </div>
         <div class="home-orbit" aria-hidden="true">❄</div>
     </div>
@@ -4411,6 +4413,17 @@ html.frost-reduce-motion #frost-snow-layer{display:none!important}
     flake.style.setProperty("--snow-drift",(Math.random()*90-45)+"px");
     layer.appendChild(flake);
   }
+})();
+</script>
+<script>
+(function () {
+    const notice = document.getElementById("frostConnectionNotice");
+    function updateConnectionNotice() {
+        if (notice) notice.hidden = navigator.onLine !== false;
+    }
+    window.addEventListener("online", updateConnectionNotice);
+    window.addEventListener("offline", updateConnectionNotice);
+    updateConnectionNotice();
 })();
 </script>
 </body>
