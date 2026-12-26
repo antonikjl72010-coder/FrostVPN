@@ -1276,11 +1276,9 @@ body{
   <div class="pay9-total"><div><small>СТОИМОСТЬ В КАТАЛОГЕ</small><strong id="demoPaymentAmount">—</strong></div><span>⭐</span></div>
   <div class="pay9-method-title"><strong>Способ оплаты в макете</strong><small>Это только выбор сценария, не платёж</small></div>
   <div class="payment-method-grid pay9-method-grid">
-   <button type="button" class="payment-method-card selected" data-method="stars" onclick="selectDemoPaymentMethod('stars')"><span class="payment-method-symbol">⭐</span><span class="payment-method-copy"><strong>Telegram Stars · демо</strong><small>Только макет, без списания</small></span><span class="payment-method-radio"></span></button>
-   <button type="button" class="payment-method-card" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>СБП · демо</strong><small>Без перевода денег</small></span><span class="payment-method-radio"></span></button>
-   <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Карта · демо</strong><small>Без реквизитов и списания</small></span><span class="payment-method-radio"></span></button>
+   <button type="button" class="payment-method-card selected" data-method="stars" onclick="selectDemoPaymentMethod('stars')"><span class="payment-method-symbol">⭐</span><span class="payment-method-copy"><strong>Telegram Stars · демо</strong><small>Тестовый заказ без списания звёзд</small></span><span class="payment-method-radio"></span></button>
   </div>
-  <div id="cardDemoOptions" class="card-demo-options pay9-card-options" hidden>
+  <div id="cardDemoOptions" class="card-demo-options pay9-card-options" hidden aria-hidden="true">
    <div class="pay9-method-title"><strong>Тип карты для макета</strong><small>Выбери вариант — никаких данных вводить не нужно</small></div>
    <div class="card-brand-grid">
     <button type="button" class="card-brand selected" data-brand="visa" onclick="selectDemoCardBrand('visa')"><strong>VISA</strong><small>Visa</small></button>
