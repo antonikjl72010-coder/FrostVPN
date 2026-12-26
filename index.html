@@ -1273,10 +1273,11 @@ body{
  <div class="pay9-checkout-card">
   <label class="pay9-label" for="paymentPlanSelect">Тариф FrostVPN</label>
   <select id="paymentPlanSelect" class="payment-select pay9-plan-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select>
-  <div class="pay9-total"><div><small>СУММА ТЕСТОВОГО ЗАКАЗА</small><strong id="demoPaymentAmount">—</strong></div><span>₽</span></div>
+  <div class="pay9-total"><div><small>СТОИМОСТЬ В КАТАЛОГЕ</small><strong id="demoPaymentAmount">—</strong></div><span>⭐</span></div>
   <div class="pay9-method-title"><strong>Способ оплаты в макете</strong><small>Это только выбор сценария, не платёж</small></div>
   <div class="payment-method-grid pay9-method-grid">
-   <button type="button" class="payment-method-card selected" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>СБП · демо</strong><small>Без перевода денег</small></span><span class="payment-method-radio"></span></button>
+   <button type="button" class="payment-method-card selected" data-method="stars" onclick="selectDemoPaymentMethod('stars')"><span class="payment-method-symbol">⭐</span><span class="payment-method-copy"><strong>Telegram Stars · демо</strong><small>Только макет, без списания</small></span><span class="payment-method-radio"></span></button>
+   <button type="button" class="payment-method-card" data-method="sbp" onclick="selectDemoPaymentMethod('sbp')"><span class="payment-method-symbol sbp-symbol">⌗</span><span class="payment-method-copy"><strong>СБП · демо</strong><small>Без перевода денег</small></span><span class="payment-method-radio"></span></button>
    <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol card-symbol">▰</span><span class="payment-method-copy"><strong>Карта · демо</strong><small>Без реквизитов и списания</small></span><span class="payment-method-radio"></span></button>
   </div>
   <div id="cardDemoOptions" class="card-demo-options pay9-card-options" hidden>
@@ -2506,7 +2507,8 @@ async function loadPaymentPlans() {
         for (const plan of (data.plans || [])) {
             const option = document.createElement("option");
             option.value = plan.code;
-            option.textContent = plan.title + " · " + Number(plan.price_rub).toLocaleString("ru-RU") + " ₽";
+            option.textContent = plan.title + " · " + Number(plan.price_stars).toLocaleString("ru-RU") + " ⭐";
+            option.dataset.priceStars = String(plan.price_stars || 0);
             select.append(option);
         }
         select.dataset.loaded = "true";
@@ -2546,16 +2548,16 @@ function renderUserPayments(payments) {
     host.replaceChildren();
 
     const pendingCount = safePayments.filter(payment => payment.status === "pending").length;
-    const demoTotal = safePayments.reduce((sum, payment) => sum + (Number(payment.amount_rub) || 0), 0);
+    const demoTotal = safePayments.reduce((sum, payment) => sum + (Number(payment.amount_stars) || 0), 0);
     setText("pay9Count", String(safePayments.length));
-    setText("pay9Total", demoTotal.toLocaleString("ru-RU") + " ₽");
+    setText("pay9Total", demoTotal.toLocaleString("ru-RU") + " ⭐");
     setText("pay9Pending", String(pendingCount));
 
     const query = (document.getElementById("paymentHistorySearch")?.value || "").trim().toLocaleLowerCase("ru");
     const filtered = safePayments.filter(payment => {
         const matchesFilter = currentPaymentHistoryFilter === "all" || payment.status === currentPaymentHistoryFilter;
         const searchable = [payment.plan_title, payment.plan_code, payment.payment_ref, payment.status,
-            payment.payment_method, payment.created_at, payment.amount_rub]
+            payment.payment_method, payment.created_at, payment.amount_rub, payment.amount_stars]
             .map(value => String(value ?? "")).join(" ").toLocaleLowerCase("ru");
         return matchesFilter && searchable.includes(query);
     });
@@ -2594,7 +2596,9 @@ function renderUserPayments(payments) {
         const amountLabel = document.createElement("span");
         amountLabel.textContent = "Сумма тестового заказа";
         const amount = document.createElement("strong");
-        amount.textContent = (Number(payment.amount_rub || 0)).toLocaleString("ru-RU") + " ₽";
+        amount.textContent = payment.payment_method === "telegram_stars_demo"
+            ? (Number(payment.amount_stars || 0)).toLocaleString("ru-RU") + " ⭐"
+            : (Number(payment.amount_rub || 0)).toLocaleString("ru-RU") + " ₽";
         amountRow.append(amountLabel, amount);
 
         const meta = document.createElement("div");
@@ -2676,7 +2680,8 @@ async function createUserTestPayment() {
     button.querySelector("span").textContent = "Создаю заказ...";
     status.textContent = "";
     try {
-        const data = await userPaymentRequest("create", planCode, selectedDemoPaymentMethod);
+        const data = await userPaymentRequest("create", planCode,
+            selectedDemoPaymentMethod === "stars" ? "telegram_stars_demo" : selectedDemoPaymentMethod);
         status.textContent = "Тестовый заказ создан. Реальная оплата не выполнялась.";
         openDemoCheckout(data);
         await loadUserPayments();
@@ -2689,10 +2694,10 @@ async function createUserTestPayment() {
     }
 }
 
-let selectedDemoPaymentMethod = "sbp";
+let selectedDemoPaymentMethod = "stars";
 let selectedDemoCardBrand = "visa";
 function selectDemoPaymentMethod(method) {
- selectedDemoPaymentMethod = method === "card" ? "card" : "sbp";
+ selectedDemoPaymentMethod = ["stars", "sbp", "card"].includes(method) ? method : "stars";
  cardCheckoutReady = false;
  document.querySelectorAll(".payment-method-card").forEach(function(button) { button.classList.toggle("selected", button.dataset.method === selectedDemoPaymentMethod); });
  const cardOptions = document.getElementById("cardDemoOptions");
@@ -2710,15 +2715,14 @@ function selectDemoCardBrand(brand) {
 function updateDemoCheckoutSummary() {
  const select = document.getElementById("paymentPlanSelect");
  const option = select && select.options[select.selectedIndex];
- const parts = option ? option.textContent.split("·") : [];
- setText("demoPaymentAmount", option && option.value ? (parts[1] || "—").trim() : "—");
+ setText("demoPaymentAmount", option && option.value ? (Number(option.dataset.priceStars || 0)).toLocaleString("ru-RU") : "—");
 }
 function openDemoCheckout(payment) {
  setText("demoCheckoutTitle", "Заказ создан");
  setText("demoCheckoutDescription", "Демонстрация экрана заказа. Платёж не выполняется.");
  setText("demoCheckoutRef", payment.payment_ref || "DEMO-ORDER");
- setText("demoCheckoutAmount", Number(payment.amount_rub || 0).toLocaleString("ru-RU") + " ₽");
- setText("demoCheckoutMethod", selectedDemoPaymentMethod === "sbp" ? "СБП" : "Банковская карта");
+ setText("demoCheckoutAmount", Number(payment.amount_stars || 0).toLocaleString("ru-RU") + " ⭐");
+ setText("demoCheckoutMethod", selectedDemoPaymentMethod === "stars" ? "Telegram Stars · демо" : selectedDemoPaymentMethod === "sbp" ? "СБП · демо" : "Банковская карта · демо");
  document.getElementById("demoCheckoutVisual").hidden = false;
  document.getElementById("demoCheckoutSuccess").hidden = true;
  document.getElementById("demoCheckoutNext").hidden = false;
@@ -2956,13 +2960,13 @@ async function loadPublicPlans() {
             const name = document.createElement("strong"); name.textContent = plan.title;
             const badge = document.createElement("span"); badge.textContent = plan.code === "frost_max" ? "MAX" : (plan.code.includes("ultra") ? "ULTRA" : "FROST");
             top.append(name,badge);
-            const price = document.createElement("div"); price.className = "v6-plan-price"; price.textContent = Number(plan.price_rub).toLocaleString("ru-RU") + " ₽";
+            const price = document.createElement("div"); price.className = "v6-plan-price"; price.textContent = Number(plan.price_stars).toLocaleString("ru-RU") + " ⭐";
             const details = document.createElement("div"); details.className = "v6-plan-details";
             const quota = Number(plan.quota_gb) >= 1024 ? (Number(plan.quota_gb)/1024).toLocaleString("ru-RU") + " ТБ" : plan.quota_gb + " ГБ";
             details.textContent = quota + " трафика · " + plan.duration_days + " дней";
             const button = document.createElement("button"); button.className = "action"; button.textContent = "Создать тестовую запись";
             button.addEventListener("click",()=>activateTestPlan(plan.code,button));
-            const note = document.createElement("small"); note.className = "v6-plan-note"; note.textContent = "DEMO · без оплаты и VPN-доступа";
+            const note = document.createElement("small"); note.className = "v6-plan-note"; note.textContent = "⭐ Telegram Stars · демо · без списания и VPN-доступа";
             card.append(top,price,details,button,note); host.append(card);
         }
         if (!plans.length) host.textContent = "Пока нет опубликованных тарифов.";
