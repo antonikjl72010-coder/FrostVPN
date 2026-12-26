@@ -941,8 +941,19 @@ body{
             <div class="brand-version">PERSONAL CABINET • 6.7</div>
         </div>
     </div>
+    <button type="button" class="frost-global-search-trigger" onclick="openFrostSearch()" aria-label="Открыть глобальный поиск"><span>⌕</span><b>Поиск</b><kbd>⌕</kbd></button>
     <div class="header-badge">❄ WINTER EDITION 6.7</div>
 </header>
+
+<div id="frostGlobalSearch" class="frost-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="frostSearchTitle">
+    <div class="frost-search-panel">
+        <div class="frost-search-top"><div><span class="frost-search-kicker">FROSTVPN · QUICK FIND</span><strong id="frostSearchTitle">Глобальный поиск</strong></div><button type="button" class="frost-search-close" onclick="closeFrostSearch()" aria-label="Закрыть поиск">✕</button></div>
+        <div class="frost-search-input-wrap"><span>⌕</span><input id="frostGlobalSearchInput" type="search" placeholder="Тарифы, уведомления, заказы…" autocomplete="off" oninput="renderFrostGlobalSearch(this.value)" aria-label="Поиск по FrostVPN"><kbd>ESC</kbd></div>
+        <div class="frost-search-meta" id="frostSearchMeta">Поиск по разделам и содержимому кабинета</div>
+        <div id="frostSearchResults" class="frost-search-results" aria-live="polite"></div>
+        <div class="frost-search-foot"><span>❄ FROSTVPN SEARCH</span><span>Ctrl + K · Esc</span></div>
+    </div>
+</div>
 
 <!-- ГЛАВНАЯ -->
 
@@ -1864,6 +1875,125 @@ function showTelegramUser() {
         img.src = user.photo_url;
     }
 }
+
+const frostSearchPages = [
+    ["home","Главная","Главная страница, обзор и быстрые действия","⌂"],
+    ["profile","Профиль","Telegram ID, данные аккаунта и безопасность","👤"],
+    ["subscription","Подписка и тарифы","Тарифы, условия, срок и конструктор","💎"],
+    ["servers","Серверы","Регионы, серверные статусы и мониторинг","🌍"],
+    ["activity","Активность","Задания, достижения и реферальная программа","⭐"],
+    ["notifications","Уведомления","Центр уведомлений и настройки","🔔"],
+    ["support","Поддержка","Обращения, тикеты и часто задаваемые вопросы","🛟"],
+    ["whatsnew","Новости и обновления","Журнал версий и список изменений","📰"],
+    ["payments","Платежи и заказы","История заказов и тестовые платежи","💳"],
+    ["settings","Настройки","Внешний вид, язык и параметры интерфейса","⚙️"],
+    ["security","Безопасность","Авторизация и сведения о защите аккаунта","🛡️"],
+    ["intelligence","Аналитика","Сводка и персональная аналитика","🧠"],
+    ["command","Панель управления","Системный обзор и быстрые переходы","🎛️"]
+];
+
+function openFrostSearch() {
+    const overlay = document.getElementById("frostGlobalSearch");
+    if (!overlay) return;
+    overlay.hidden = false;
+    document.body.classList.add("frost-search-open");
+    renderFrostGlobalSearch(document.getElementById("frostGlobalSearchInput")?.value || "");
+    requestAnimationFrame(() => document.getElementById("frostGlobalSearchInput")?.focus());
+}
+
+function closeFrostSearch() {
+    const overlay = document.getElementById("frostGlobalSearch");
+    if (overlay) overlay.hidden = true;
+    document.body.classList.remove("frost-search-open");
+}
+
+function renderFrostGlobalSearch(rawQuery) {
+    const host = document.getElementById("frostSearchResults");
+    const meta = document.getElementById("frostSearchMeta");
+    if (!host) return;
+    const query = String(rawQuery || "").trim().toLocaleLowerCase("ru");
+    host.replaceChildren();
+    const results = [];
+    const addResult = (item) => {
+        if (results.length >= 35) return;
+        const key = item.page + "|" + item.title.toLocaleLowerCase("ru");
+        if (results.some(existing => existing.key === key)) return;
+        results.push({...item,key});
+    };
+
+    if (!query) {
+        frostSearchPages.slice(0, 9).forEach(([page,title,description,icon]) =>
+            addResult({page,title,description,icon,kind:"Раздел"}));
+        if (meta) meta.textContent = "Популярные разделы · начни вводить запрос";
+    } else {
+        frostSearchPages.forEach(([page,title,description,icon]) => {
+            const pageNode = document.getElementById(page);
+            const content = (title + " " + description + " " + (pageNode?.innerText || "")).toLocaleLowerCase("ru");
+            if (content.includes(query)) addResult({page,title,description,icon,kind:"Раздел"});
+            if (!pageNode) return;
+            const candidates = pageNode.querySelectorAll(
+                'article, [class*="plan"], [class*="notification"], [class*="payment"], [class*="server"], [class*="faq"], [class*="news"], [class*="ticket"], [class*="shortcut"], [class*="badge"], [class*="task"]'
+            );
+            candidates.forEach(node => {
+                if (results.length >= 35) return;
+                const text = (node.innerText || node.textContent || "").replace(/\s+/g," ").trim();
+                if (text.length < 12 || text.length > 420 || !text.toLocaleLowerCase("ru").includes(query)) return;
+                const titleNode = node.querySelector("strong,h2,h3,h4,b,.title") || node;
+                const resultTitle = (titleNode.innerText || titleNode.textContent || "").replace(/\s+/g," ").trim().slice(0,90);
+                if (!resultTitle) return;
+                const description = text === resultTitle ? descriptionFallback(page) : text.slice(0,150);
+                addResult({page,title:resultTitle,description,icon,kind:page === "payments" ? "Заказ / платеж" : page === "notifications" ? "Уведомление" : page === "subscription" ? "Тариф" : "Результат"});
+            });
+        });
+        if (meta) meta.textContent = results.length ? "Найдено: " + results.length + " · выбери результат" : "Ничего не найдено · попробуй другой запрос";
+    }
+
+    if (!results.length) {
+        const empty = document.createElement("div");
+        empty.className = "frost-search-empty";
+        empty.textContent = "По запросу ничего не найдено. Проверь написание или попробуй название раздела.";
+        host.append(empty);
+        return;
+    }
+    results.forEach(item => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "frost-search-result";
+        const icon = document.createElement("span");
+        icon.className = "frost-search-result-icon";
+        icon.textContent = item.icon;
+        const copy = document.createElement("span");
+        copy.className = "frost-search-result-copy";
+        const title = document.createElement("strong");
+        title.textContent = item.title;
+        const description = document.createElement("small");
+        description.textContent = item.description;
+        copy.append(title,description);
+        const tag = document.createElement("em");
+        tag.textContent = item.kind;
+        const arrow = document.createElement("b");
+        arrow.textContent = "→";
+        button.append(icon,copy,tag,arrow);
+        button.addEventListener("click", () => {
+            closeFrostSearch();
+            go(item.page);
+        });
+        host.append(button);
+    });
+}
+
+function descriptionFallback(page) {
+    const found = frostSearchPages.find(item => item[0] === page);
+    return found ? found[2] : "Открыть раздел FrostVPN";
+}
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeFrostSearch();
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openFrostSearch();
+    }
+});
 
 function updateFrostDashboard(data, sub, active) {
     const plan = active ? (sub.plan_title || sub.plan || "Тестовый тариф") : "Нет активного тарифа";
@@ -3934,4 +4064,13 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 .dash19-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid #8bdfff25}.dash19-bottom>span{display:flex;align-items:center;gap:7px;min-width:0;color:#a9c9dc;font-size:9px}.dash19-bottom>span i{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#72e6b5;box-shadow:0 0 9px #72e6b577}.dash19-bottom>span b{font-weight:600;overflow-wrap:anywhere}.dash19-bottom button{border:0;background:transparent;color:#9beaff;font-size:9px;font-weight:800;white-space:nowrap}
 @media(max-width:360px){.dash19-panel{padding:13px}.dash19-summary{padding:10px}.dash19-summary strong{font-size:15px}.dash19-summary button{padding:9px 8px;font-size:9px}.dash19-metrics{gap:5px}.dash19-metrics>div{padding:8px 6px}.dash19-metrics small{font-size:6px}}
 @media(prefers-reduced-motion:no-preference){.dash19-panel{animation:dash19-enter .35s ease both}@keyframes dash19-enter{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+
+<style id="frost-global-search-v20">
+/* FROSTVPN GLOBAL SEARCH — V20 */
+.frost-global-search-trigger{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #82ddff55;border-radius:13px;background:linear-gradient(130deg,#174968,#10283e);color:#e9faff;font-size:11px;font-weight:800;box-shadow:0 5px 16px #0002}.frost-global-search-trigger>span{font-size:20px;line-height:14px;color:#8ee8ff}.frost-global-search-trigger kbd{padding:2px 5px;border:1px solid #9de7ff33;border-radius:5px;color:#9bdff3;font-size:9px}
+.frost-search-overlay[hidden]{display:none!important}.frost-search-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding: max(8vh,35px) 14px 20px;background:#020a13c9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow-y:auto}.frost-search-panel{width:100%;max-width:540px;max-height:84vh;display:flex;flex-direction:column;padding:17px;border:1px solid #8bdfff45;border-radius:23px;background:radial-gradient(circle at 100% 0%,#1b577355,transparent 42%),linear-gradient(145deg,#102b43,#081827);box-shadow:0 24px 80px #0009,inset 0 1px #ffffff12}.frost-search-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.frost-search-top>div{display:grid;gap:5px}.frost-search-kicker{font-size:8px;letter-spacing:1.6px;color:#8ee4ff;font-weight:900}.frost-search-top strong{font-size:19px;color:#f1faff}.frost-search-close{width:35px;height:35px;border:1px solid #8bdfff33;border-radius:11px;background:#173c56;color:#d9f6ff;font-size:15px}
+.frost-search-input-wrap{display:flex;align-items:center;gap:9px;padding:0 11px;border:1px solid #8bdfff55;border-radius:14px;background:#061a2b;box-shadow:0 0 0 3px #69d6ff0b}.frost-search-input-wrap>span{font-size:25px;color:#8ee4ff}.frost-search-input-wrap input{width:100%;min-width:0;padding:14px 0;border:0;outline:0;background:transparent;color:#f2fbff;font:inherit;font-size:13px}.frost-search-input-wrap input::placeholder{color:#7899af}.frost-search-input-wrap kbd{padding:4px 6px;border:1px solid #8bdfff2b;border-radius:6px;color:#8cb5ca;font-size:8px}.frost-search-meta{padding:12px 2px 8px;color:#91b5ca;font-size:10px}.frost-search-results{display:grid;gap:7px;overflow-y:auto;min-height:0;padding:2px 2px 5px}.frost-search-result{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:11px;border:1px solid #8bdfff20;border-radius:13px;background:#0d263b;color:#effaff;text-align:left}.frost-search-result:active{background:#164461}.frost-search-result-icon{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:11px;background:#174563;font-size:17px}.frost-search-result-copy{display:grid;gap:4px;flex:1;min-width:0}.frost-search-result-copy strong{font-size:11px;line-height:1.35;overflow-wrap:anywhere}.frost-search-result-copy small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#8eafc3;font-size:9px;line-height:1.4}.frost-search-result em{padding:4px 6px;border:1px solid #8bdfff25;border-radius:7px;color:#91dff6;font-size:8px;font-style:normal;white-space:nowrap}.frost-search-result>b{color:#8de7ff;font-size:15px}.frost-search-empty{padding:24px 12px;border:1px dashed #8bdfff30;border-radius:14px;color:#9ab8ca;font-size:11px;line-height:1.6;text-align:center}.frost-search-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #8bdfff20;color:#779bb1;font-size:8px;letter-spacing:.8px}.frost-search-open{overflow:hidden}
+@media(max-width:380px){.header{gap:7px}.frost-global-search-trigger{padding:8px 9px;gap:5px}.frost-global-search-trigger kbd{display:none}.header-badge{font-size:9px;padding:7px 8px}.frost-search-panel{padding:13px}.frost-search-result{gap:7px;padding:9px}.frost-search-result em{font-size:7px}}
+@media(prefers-reduced-motion:no-preference){.frost-search-panel{animation:frost-search-in .2s ease both}@keyframes frost-search-in{from{opacity:.6;transform:translateY(-8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}}
 </style>
