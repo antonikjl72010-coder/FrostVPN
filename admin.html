@@ -204,7 +204,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div id="targetRows" class="muted">Загрузка пользователей...</div><div id="newInvitation" style="margin-top:12px"></div></div>
 <div class="card"><h3>История приглашений</h3><div id="invitationRows" class="muted">Загрузка...</div><button onclick="loadInvitations()">Обновить</button></div>
 <div class="card"><h3>Права администратора</h3><p class="muted">Администратор может просматривать статистику и пользователей, искать пользователей, управлять тестовым статусом подписки и просматривать тарифы и промокоды. Назначение администраторов и управление тарифами остаются только у владельца.</p></div></section><section id="admins" class="section" hidden><div class="card"><h2>Администраторы</h2><p class="muted">Только владелец может выдавать и снимать права.</p><div class="actions"><input id="newAdminId" class="field" style="flex:1;min-width:150px" inputmode="numeric" placeholder="Telegram ID"><select id="newAdminRole" class="field" style="min-width:180px"><option value="trainee">Стажёр</option><option value="moderator">Модератор</option><option value="admin" selected>Администратор</option><option value="senior_admin">Старший администратор</option><option value="deputy_owner">Заместитель владельца</option></select><button class="primary" onclick="addAdmin()">Назначить</button></div><div class="scroll"><table><thead><tr><th>Администратор</th><th>Telegram ID</th><th>Ранг</th><th>Добавлен</th><th></th></tr></thead><tbody id="adminRows"></tbody></table></div></div></section><div id="message" class="msg" role="status"></div></section></main><div id="userModal" class="modal-backdrop" hidden onclick="if(event.target===this)closeUserModal()"><section class="modal"><div class="modal-head"><h2>Профиль пользователя</h2><button onclick="closeUserModal()">✕</button></div><div id="userDetailBody" class="muted">Загрузка…</div></section></div>
-<section id="support" class="section" hidden><h2>Заявки поддержки</h2><div id="supportMetrics" class="grid"></div><button onclick="loadSupport()">Обновить</button><div id="supportRows"></div></section><section id="team" class="section ownerOnly" hidden>
+<section id="support" class="section" hidden><h2>Заявки поддержки</h2><div id="supportMetrics" class="grid"></div><div class="actions"><input class="field" id="supportSearch" placeholder="Поиск по номеру, ID или тексту"><select class="field" id="supportFilter"><option value="">Все статусы</option><option value="new">Новые</option><option value="in_progress">В работе</option><option value="waiting_user">Ждут ответа</option><option value="closed">Закрытые</option></select></div><p class="muted" id="supportFilterCount"></p><button onclick="loadSupport()">Обновить</button><div id="supportRows"></div></section><section id="team" class="section ownerOnly" hidden>
 <div class="card" id="teamOverview"><div class="news-kicker">FROSTVPN · TEAM CENTER</div><h2>🛡️ Команда FrostVPN</h2><p class="muted">Состав команды, активность и история рангов.</p><div id="teamMetrics" class="grid"></div><div id="teamAnalytics" class="card" style="margin-top:14px"></div><button class="primary" type="button" onclick="loadTeamOverview()">↻ Обновить команду</button><div id="teamMembers" role="status"></div><h3>📋 История изменений</h3><div id="teamHistory"></div></div>
 <style>
 #teamOverview .team-member,#teamOverview .team-event{padding:12px;margin:9px 0;border:1px solid #78cfff33;border-radius:14px;background:linear-gradient(145deg,#153651,#0a2035)}
@@ -317,9 +317,13 @@ async function addAdmin(){const id=$("newAdminId").value.trim();if(!/^\d+$/.test
 async function loadSupport(){try{
 const d=await api("/webapp/admin/support");const h=$("supportRows");h.replaceChildren();
  const metrics=$("supportMetrics");if(metrics){metrics.replaceChildren();const counts=d.counts||{};for(const [key,label] of [["new","Новые"],["in_progress","В работе"],["waiting_user","Ждут ответа"],["closed","Закрыты"]]){const card=document.createElement("article");card.className="stat";const title=document.createElement("div");title.className="stat-label";title.textContent=label;const num=document.createElement("div");num.className="num";num.textContent=String(counts[key]||0);card.append(title,num);metrics.append(card)}}
+const search=$("supportSearch"),filter=$("supportFilter");
+const applyFilter=()=>{let n=0;const q=search.value.trim().toLowerCase();for(const card of h.querySelectorAll("[data-ticket-status]")){const visible=(!filter.value||card.dataset.ticketStatus===filter.value)&&(!q||card.dataset.search.includes(q));card.hidden=!visible;if(visible)n++} $("supportFilterCount").textContent="Показано: "+n+" из "+d.tickets.length;};
+search.oninput=applyFilter;filter.onchange=applyFilter;
 const labels={new:"🟠 ОЖИДАЕТ АДМИНИСТРАТОРА",in_progress:"🔵 В РАБОТЕ",waiting_user:"🟡 ОЖИДАЕТ ПОЛЬЗОВАТЕЛЯ",closed:"⚫ ЗАКРЫТО"};
 for(const t of d.tickets){
 const c=document.createElement("div");c.className="card";
+c.dataset.ticketStatus=t.status||"new";c.dataset.search=[t.id,t.user_id,t.message,t.admin_name,...(t.messages||[]).map(m=>m.message)].join(" ").toLowerCase();
 const head=document.createElement("div");head.className="support-ticket-title";
 const title=document.createElement("h3");title.textContent="❄️ Обращение #"+t.id;title.style.margin="4px 0";
 const status=document.createElement("span");status.className="support-status";status.textContent=labels[t.status]||(!t.admin_id?labels.new:labels.in_progress);
@@ -352,6 +356,7 @@ for(const [v,txt,cls] of [["in_progress","🔵 В работе",""],["waiting_us
 c.append(actions)
 }
 h.append(c)}
+applyFilter();
 if(!d.tickets.length)h.textContent="❄️ Пока нет обращений. Новые заявки появятся здесь.";
 }catch(e){say(e.message)}}
 async function loadTeamTasks(){
