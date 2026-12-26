@@ -1308,10 +1308,11 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
  <div class="pay9-checkout-card">
   <label class="pay9-label" for="paymentPlanSelect">Тариф FrostVPN</label>
   <select id="paymentPlanSelect" class="payment-select pay9-plan-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select>
-  <div class="pay9-total"><div><small>СТОИМОСТЬ В КАТАЛОГЕ</small><strong id="demoPaymentAmount">—</strong></div><span>⭐</span></div>
+  <div class="pay9-total"><div><small>ЦЕНЫ В КАТАЛОГЕ · ДЕМО</small><strong id="demoPaymentAmount">— ⭐</strong><small id="demoPaymentRubAmount">— ₽</small></div><span>❄</span></div>
   <div class="pay9-method-title"><strong>Способ оплаты в макете</strong><small>Это только выбор сценария, не платёж</small></div>
   <div class="payment-method-grid pay9-method-grid">
-   <button type="button" class="payment-method-card selected" data-method="stars" onclick="selectDemoPaymentMethod('stars')"><span class="payment-method-symbol">⭐</span><span class="payment-method-copy"><strong>Telegram Stars · демо</strong><small>Тестовый заказ без списания звёзд</small></span><span class="payment-method-radio"></span></button>
+   <button type="button" class="payment-method-card selected" data-method="stars" onclick="selectDemoPaymentMethod('stars')"><span class="payment-method-symbol">⭐</span><span class="payment-method-copy"><strong>Telegram Stars · демо</strong><small>Цена в звёздах · без списания</small></span><span class="payment-method-radio"></span></button>
+   <button type="button" class="payment-method-card" data-method="card" onclick="selectDemoPaymentMethod('card')"><span class="payment-method-symbol">💳</span><span class="payment-method-copy"><strong>Банковская карта · демо</strong><small>Цена в рублях · без перевода денег</small></span><span class="payment-method-radio"></span></button>
   </div>
   <div id="cardDemoOptions" class="card-demo-options pay9-card-options" hidden aria-hidden="true">
    <div class="pay9-method-title"><strong>Тип карты для макета</strong><small>Выбери вариант — никаких данных вводить не нужно</small></div>
@@ -2540,8 +2541,9 @@ async function loadPaymentPlans() {
         for (const plan of (data.plans || [])) {
             const option = document.createElement("option");
             option.value = plan.code;
-            option.textContent = plan.title + " · " + Number(plan.price_stars).toLocaleString("ru-RU") + " ⭐";
+            option.textContent = plan.title + " · " + Number(plan.price_stars || 0).toLocaleString("ru-RU") + " ⭐ / " + Number(plan.price_rub || 0).toLocaleString("ru-RU") + " ₽";
             option.dataset.priceStars = String(plan.price_stars || 0);
+            option.dataset.priceRub = String(plan.price_rub || 0);
             select.append(option);
         }
         select.dataset.loaded = "true";
@@ -2748,13 +2750,16 @@ function selectDemoCardBrand(brand) {
 function updateDemoCheckoutSummary() {
  const select = document.getElementById("paymentPlanSelect");
  const option = select && select.options[select.selectedIndex];
- setText("demoPaymentAmount", option && option.value ? (Number(option.dataset.priceStars || 0)).toLocaleString("ru-RU") : "—");
+ setText("demoPaymentAmount", option && option.value ? Number(option.dataset.priceStars || 0).toLocaleString("ru-RU") + " ⭐" : "— ⭐");
+ setText("demoPaymentRubAmount", option && option.value ? Number(option.dataset.priceRub || 0).toLocaleString("ru-RU") + " ₽" : "— ₽");
 }
 function openDemoCheckout(payment) {
  setText("demoCheckoutTitle", "Тестовая запись создана");
  setText("demoCheckoutDescription", "Демонстрация экрана заказа. Платёж не выполняется.");
  setText("demoCheckoutRef", payment.payment_ref || "DEMO-ORDER");
- setText("demoCheckoutAmount", Number(payment.amount_stars || 0).toLocaleString("ru-RU") + " ⭐");
+ setText("demoCheckoutAmount", selectedDemoPaymentMethod === "stars"
+  ? Number(payment.amount_stars || 0).toLocaleString("ru-RU") + " ⭐"
+  : Number(payment.amount_rub || 0).toLocaleString("ru-RU") + " ₽");
  setText("demoCheckoutMethod", selectedDemoPaymentMethod === "stars" ? "Telegram Stars · демо" : selectedDemoPaymentMethod === "sbp" ? "СБП · демо" : "Банковская карта · демо");
  document.getElementById("demoCheckoutVisual").hidden = false;
  document.getElementById("demoCheckoutSuccess").hidden = true;
