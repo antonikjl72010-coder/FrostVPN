@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>FrostVPN 6.0</title>
+<title>FrostVPN 6.1</title>
 
 <style>
 * {
@@ -714,7 +714,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
             <div class="brand-version">PERSONAL CABINET • 6.0</div>
         </div>
     </div>
-    <div class="header-badge">❄ VERSION 6.0</div>
+    <div class="header-badge">❄ VERSION 6.1</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -722,7 +722,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <section id="home" class="page active">
 
     <div class="hero">
-        <span class="eyebrow">❄ FROSTVPN • VERSION 6.0</span>
+        <span class="eyebrow">❄ FROSTVPN • VERSION 6.1</span>
         <h1>Твой кабинет.<br><span class="v6-gradient-text">Новый уровень.</span></h1>
         <p>Тарифы, профиль, тестовые заказы и поддержка — в одном ледяном интерфейсе.</p>
         <div class="v6-hero-pills"><span>💎 9 тарифов</span><span>🧊 Frost Custom</span><span>📱 Telegram Mini App</span></div>
@@ -769,12 +769,28 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         </button>
     </div>
 
+    <div class="card">
+        <div class="card-title">🆕 Что нового?</div>
+        <p class="muted">Последние обновления, новые функции и исправления FrostVPN.</p>
+        <button class="action secondary" onclick="go('whatsnew')">Открыть журнал обновлений →</button>
+    </div>
+
     <button class="support-shortcut" type="button" onclick="go('support')">
         <span class="support-shortcut-icon">🛟</span>
         <span class="support-shortcut-copy"><strong>Центр поддержки</strong><small>Помощь, вопросы и проверка системы</small></span>
         <span class="support-shortcut-arrow">→</span>
     </button>
 
+</section>
+
+<!-- ЧТО НОВОГО -->
+<section id="whatsnew" class="page">
+    <div class="section-heading">🆕 Что нового</div>
+    <div class="section-desc">История изменений FrostVPN. Здесь публикуются добавления, обновления и исправления.</div>
+    <div id="changelogList" class="card" aria-live="polite">
+        <p class="muted">Загрузка журнала обновлений...</p>
+    </div>
+    <button class="action secondary" onclick="go('home')">← На главную</button>
 </section>
 
 <!-- ПРОФИЛЬ -->
@@ -1139,8 +1155,61 @@ function go(page) {
     if (page === "support") loadTickets();
     if (page === "activity") loadCommunity();
     if (page === "servers") loadServerStatuses();
+    if (page === "whatsnew") loadChangelog();
 
     window.scrollTo(0, 0);
+}
+
+async function loadChangelog() {
+    const container = document.getElementById("changelogList");
+    if (!container) return;
+    container.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "muted";
+    loading.textContent = "Загрузка журнала обновлений...";
+    container.appendChild(loading);
+
+    try {
+        const response = await fetch(API_URL + "/changelog", { method: "GET" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        container.replaceChildren();
+
+        if (!Array.isArray(data.entries) || data.entries.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "muted";
+            empty.textContent = "Пока нет опубликованных обновлений.";
+            container.appendChild(empty);
+            return;
+        }
+
+        data.entries.forEach(entry => {
+            const article = document.createElement("article");
+            article.className = "changelog-entry";
+            const heading = document.createElement("h3");
+            heading.textContent = "❄ " + (entry.title || ("FrostVPN " + entry.version));
+            const meta = document.createElement("p");
+            meta.className = "muted";
+            meta.textContent = "Версия " + entry.version + " · " + entry.date;
+            article.append(heading, meta);
+
+            const list = document.createElement("ul");
+            (Array.isArray(entry.items) ? entry.items : []).forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = String(item);
+                list.appendChild(li);
+            });
+            article.appendChild(list);
+            container.appendChild(article);
+        });
+    } catch (error) {
+        container.replaceChildren();
+        const failed = document.createElement("p");
+        failed.className = "muted";
+        failed.textContent = "Не удалось загрузить обновления. Попробуй открыть раздел позже.";
+        container.appendChild(failed);
+        console.warn("Changelog load failed:", error);
+    }
 }
 
 function setStatus(value) {
@@ -1973,7 +2042,7 @@ checkAdminEntry();
 #v5tickets .ticket textarea{min-height:65px;margin-top:8px}
 #v5tickets .ticket button{margin-top:7px;padding:8px 12px;font-size:13px}
 
-/* FrostVPN 6.0 — refreshed mobile interface */
+/* FrostVPN 6.1 — refreshed mobile interface */
 :root{
  --bg:#050d19;--card:#0d1d30;--card2:#122943;--ice:#9beaff;
  --blue:#42baff;--text:#f2f9ff;--muted:#91a9c2;
