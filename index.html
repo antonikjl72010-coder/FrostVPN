@@ -1391,6 +1391,7 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
  <div class="payment-modal-kicker">FROSTVPN · ДЕМО-ЗАКАЗ</div>
  <h2 id="demoCheckoutTitle">Заказ создан</h2><p id="demoCheckoutDescription" class="muted">Предпросмотр будущей защищённой оплаты.</p>
  <div class="demo-order-box"><span>Номер заказа</span><strong id="demoCheckoutRef">—</strong><span>Сумма заказа</span><strong id="demoCheckoutAmount" class="demo-checkout-amount">—</strong><span>Способ оплаты</span><strong id="demoCheckoutMethod">СБП</strong></div>
+ <div id="demoOrderCountdown" class="pay9-order-countdown" role="status">⌛ На оформление: 10:00</div>
  <div id="demoCheckoutVisual" class="demo-checkout-visual"><div class="demo-qr-placeholder">⌗</div><strong>Макет платёжного шага</strong><p>Реального QR-кода или платёжной ссылки сейчас нет. Этот экран нужен только для проверки интерфейса.</p></div>
  <div id="demoCheckoutSuccess" class="demo-checkout-success" hidden><div class="demo-success-icon">✓</div><strong>Предпросмотр подтверждения</strong><p>Оплата не происходила. Статус заказа не изменён, подписка не активирована.</p><label for="demoReviewText">Оставить отзыв (необязательно)</label><textarea id="demoReviewText" maxlength="500" placeholder="Поделись впечатлениями о FrostVPN..."></textarea><button class="action secondary" type="button" onclick="submitDemoReview()">Отправить отзыв в демо</button><div id="demoReviewStatus" class="muted" role="status"></div></div>
  <button id="demoCheckoutNext" class="action" type="button" onclick="showDemoPaymentConfirmation()">Показать демо-подтверждение</button><button class="action secondary" type="button" onclick="closeDemoCheckout()">Закрыть</button>
@@ -2535,7 +2536,8 @@ const paymentStatusLabels = {
     pending: "⏳ Ожидает",
     paid_test: "🧪 Оплачен (тест)",
     failed: "⚠️ Ошибка",
-    cancelled: "Отменён"
+    cancelled: "Отменён",
+    expired: "⌛ Истёк"
 };
 
 async function userPaymentRequest(action = "list", planCode = "", paymentMethod = "", paymentId = 0) {
@@ -2737,6 +2739,14 @@ function renderUserPayments(payments) {
         disclaimer.className = "pay9-order-disclaimer";
         disclaimer.textContent = "Тестовая запись · фактического списания не было";
         card.append(top, amountRow, meta, method, disclaimer);
+        if (payment.status === "pending" && payment.expires_at) {
+            const countdown = document.createElement("div");
+            countdown.className = "pay9-order-countdown";
+            countdown.id = "paymentCountdown-" + String(payment.id);
+            countdown.dataset.expiresAt = payment.expires_at;
+            countdown.textContent = "⌛ Осталось: 10:00";
+            card.append(countdown);
+        }
 
         if (payment.status === "pending") {
             const cancel = document.createElement("button");
@@ -2765,6 +2775,28 @@ async function cancelUserTestPayment(paymentId, button) {
     }
 }
 
+function updatePaymentCountdowns() {
+    let needsRefresh = false;
+    document.querySelectorAll("[id^='paymentCountdown-']").forEach(function(node) {
+        const expiry = new Date(node.dataset.expiresAt).getTime();
+        const remaining = expiry - Date.now();
+        if (!Number.isFinite(expiry) || remaining <= 0) {
+            node.textContent = "⌛ Время вышло · закрываем заказ…";
+            if (node.dataset.refreshing !== "1") {
+                node.dataset.refreshing = "1";
+                needsRefresh = true;
+            }
+            return;
+        }
+        const total = Math.ceil(remaining / 1000);
+        node.textContent = "⌛ До закрытия заказа: " +
+            String(Math.floor(total / 60)).padStart(2, "0") + ":" +
+            String(total % 60).padStart(2, "0");
+    });
+    if (needsRefresh) loadUserPayments();
+}
+setInterval(updatePaymentCountdowns, 1000);
+
 async function loadUserPayments() {
     const host = document.getElementById("userPaymentRows");
     if (!host) return;
@@ -2776,6 +2808,27 @@ async function loadUserPayments() {
         host.textContent = "Не удалось загрузить платежи: " + error.message;
     }
 }
+
+let activeDemoOrderExpiry = null;
+let activeDemoOrderRefreshStarted = false;
+function updateDemoOrderCountdown() {
+    const node = document.getElementById("demoOrderCountdown");
+    if (!node || !activeDemoOrderExpiry) return;
+    const remaining = activeDemoOrderExpiry - Date.now();
+    if (remaining <= 0) {
+        node.textContent = "⌛ 10 минут истекли · заказ закрывается автоматически";
+        if (!activeDemoOrderRefreshStarted) {
+            activeDemoOrderRefreshStarted = true;
+            loadUserPayments();
+        }
+        return;
+    }
+    const total = Math.ceil(remaining / 1000);
+    node.textContent = "⌛ На оформление осталось: " +
+        String(Math.floor(total / 60)).padStart(2, "0") + ":" +
+        String(total % 60).padStart(2, "0");
+}
+setInterval(updateDemoOrderCountdown, 1000);
 
 let cardCheckoutReady = false;
 async function createUserTestPayment() {
@@ -2858,6 +2911,9 @@ function updateDemoCheckoutSummary() {
  setText("demoPaymentRubAmount", option && option.value ? Number(option.dataset.priceRub || 0).toLocaleString("ru-RU") + " ₽" : "— ₽");
 }
 function openDemoCheckout(payment) {
+ activeDemoOrderExpiry = payment.expires_at ? new Date(payment.expires_at).getTime() : Date.now() + 600000;
+ activeDemoOrderRefreshStarted = false;
+ updateDemoOrderCountdown();
  setText("demoCheckoutTitle", "Тестовая запись создана");
  setText("demoCheckoutDescription", "Демонстрация экрана заказа. Платёж не выполняется.");
  setText("demoCheckoutRef", payment.payment_ref || "DEMO-ORDER");
@@ -3521,6 +3577,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .user-payment-amount{font-size:24px;font-weight:900;color:var(--ice);margin:7px 0}
 .payment-footnote{font-size:11px;color:#91a9c2;margin-top:8px}
 #createPaymentButton:disabled{opacity:.55;cursor:wait}
+.pay9-order-countdown{margin-top:10px;padding:10px 12px;border:1px solid #6ccfff44;border-radius:12px;background:#0b2941;color:#9beaff;font-size:12px;font-weight:800;letter-spacing:.2px}
 .demo-payment-methods{display:grid;gap:10px;margin-top:12px}
 .demo-method{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px;border:1px solid #365a77;border-radius:15px;background:#0a1c30;color:#eefaff}
 .demo-method.selected{border-color:#72dcff;background:linear-gradient(110deg,#123b5a,#102a45);box-shadow:0 0 0 2px #47baff22}
