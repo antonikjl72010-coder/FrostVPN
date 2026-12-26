@@ -4753,15 +4753,39 @@ html.frost-reduce-motion #frost-snow-layer{display:none!important}
   }
 })();
 </script>
-<script>
+<script id="frost-connection-check-v2">
 (function () {
     const notice = document.getElementById("frostConnectionNotice");
-    function updateConnectionNotice() {
-        if (notice) notice.hidden = navigator.onLine !== false;
+    const apiUrl = "https://1qg9fygzyg.apps.bot-hosting.cloud";
+    let checking = false;
+
+    async function updateConnectionNotice() {
+        if (!notice || checking) return;
+        checking = true;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+            // navigator.onLine is unreliable in some Telegram/Android WebViews.
+            // Check whether the FrostVPN backend can actually be reached instead.
+            await fetch(apiUrl + "/health", {
+                method: "GET",
+                cache: "no-store",
+                mode: "cors",
+                signal: controller.signal
+            });
+            notice.hidden = true;
+        } catch (_) {
+            notice.hidden = false;
+        } finally {
+            clearTimeout(timeout);
+            checking = false;
+        }
     }
+
     window.addEventListener("online", updateConnectionNotice);
     window.addEventListener("offline", updateConnectionNotice);
     updateConnectionNotice();
+    setInterval(updateConnectionNotice, 30000);
 })();
 </script>
 <script id="frost-navigation-accessibility">
