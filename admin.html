@@ -238,7 +238,7 @@ https://t.me/+jMxSaCvsUkxkMDgy
 </div>
 <div class="card"><div class="bar"><div><h2>🏆 Задания команды</h2><p class="muted">Проверяй отчёты сотрудников. Подтверждённые задания учитываются при автоматическом повышении ранга.</p></div><button onclick="loadTeamTasks()">↻ Обновить</button></div><div id="teamTaskRows" class="muted">Загрузка заданий...</div></div>
 </section><section id="news" class="section deputyOnly" hidden>
-<div class="card news-head"><div><div class="news-kicker">FROSTVPN BROADCAST</div><h2>📢 Центр публикаций</h2><p class="muted">Подготовь аккуратное объявление и проверь его перед отправкой в закрытый канал администрации.</p></div><span class="news-lock">🔒 Только владелец</span></div>
+<div class="card news-head"><div><div class="news-kicker">FROSTVPN BROADCAST</div><h2>📢 Центр публикаций</h2><p class="muted">Подготовь аккуратное объявление и проверь его перед отправкой в выбранный канал.</p></div><span class="news-lock">🔒 Только владелец</span></div>
 <div class="news-layout">
 <div class="card news-editor">
 <div class="news-step">01 · СОДЕРЖАНИЕ</div>
@@ -250,7 +250,7 @@ https://t.me/+jMxSaCvsUkxkMDgy
 <div class="news-actions"><button type="button" onclick="clearNews()">Очистить</button><button type="button" class="primary" id="publishNewsButton" onclick="publishNews()">Опубликовать в канал →</button></div>
 <div id="newsFeedback" class="news-feedback" role="status"></div>
 </div>
-<div class="card news-preview-card"><div class="news-step">02 · ПРЕДПРОСМОТР</div><div class="news-preview-label">КАК УВИДЯТ АДМИНИСТРАТОРЫ</div><article class="news-preview"><div class="news-preview-brand">❄ FROSTVPN <span>ADMIN CHANNEL</span></div><div id="newsPreviewCategory" class="news-preview-category">📢 ОБЪЯВЛЕНИЕ</div><h3 id="newsPreviewTitle">Заголовок публикации</h3><p id="newsPreviewBody">Текст публикации появится здесь после ввода.</p><div class="news-preview-footer">FrostVPN · Команда проекта</div></article><p class="muted news-note">Предпросмотр приблизительный. Канал получит текстовое сообщение без HTML-разметки.</p></div>
+<div class="card news-preview-card"><div class="news-step">02 · ПРЕДПРОСМОТР</div><div class="news-preview-label">ПРЕДПРОСМОТР ПУБЛИКАЦИИ</div><article class="news-preview"><div class="news-preview-brand">❄ FROSTVPN <span>NEWS CHANNEL</span></div><div id="newsPreviewCategory" class="news-preview-category">📢 ОБЪЯВЛЕНИЕ</div><h3 id="newsPreviewTitle">Заголовок публикации</h3><p id="newsPreviewBody">Текст публикации появится здесь после ввода.</p><div class="news-preview-footer">FrostVPN · Команда проекта</div></article><p class="muted news-note">Предпросмотр приблизительный. Канал получит текстовое сообщение без HTML-разметки.</p></div>
 </div></section><script>
 const API="https://1qg9fygzyg.apps.bot-hosting.cloud",tg=window.Telegram?.WebApp,$=id=>document.getElementById(id);let role="user",initData=tg?.initData||"";
 function say(t,ok=false){$("message").textContent=t;$("message").className=ok?"msg ok":"msg"}
