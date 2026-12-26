@@ -2052,7 +2052,8 @@ function loadFrostSettings() {
 function resetFrostSettings() {
     try { localStorage.removeItem(FROST_SETTINGS_KEY); } catch (_) {}
     loadFrostSettings();
-    setText("set10Status", "Настройки интерфейса сброшены до исходных.");
+    if (typeof syncFrostProfileToCloud === "function") syncFrostProfileToCloud();
+    setText("set10Status", "Настройки интерфейса сброшены и синхронизируются.");
 }
 
 const FROST_PERSONAL_KEY = "frostvpn_personalization_v21";
@@ -2157,7 +2158,8 @@ function saveFrostPersonalization() {
 function resetFrostPersonalization() {
     try { localStorage.removeItem(FROST_PERSONAL_KEY); } catch (_) {}
     loadFrostPersonalization();
-    setText("frost21Status","Персонализация сброшена. Возвращены стандартные разделы.");
+    if (typeof syncFrostProfileToCloud === "function") syncFrostProfileToCloud();
+    setText("frost21Status","Персонализация сброшена и синхронизируется с ботом.");
 }
 
 function setText(id, value) {
