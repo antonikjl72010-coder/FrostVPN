@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>FrostVPN 7.0 • Frost Glass Edition</title>
+<title>FrostVPN 8.0 • Frost Glass Edition</title>
 
 <style>
 * {
@@ -982,11 +982,11 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROSTVPN</div>
-            <div class="brand-version">PERSONAL CABINET • 7.0</div>
+            <div class="brand-version">PERSONAL CABINET • 8.0</div>
         </div>
     </div>
     <button type="button" class="frost-global-search-trigger" onclick="openFrostSearch()" aria-label="Открыть глобальный поиск"><span>⌕</span><b>Поиск</b><kbd>⌕</kbd></button>
-    <div class="header-badge">❄ FROST GLASS 7.0</div>
+    <div class="header-badge">❄ FROST GLASS 8.0</div>
 </header>
 
 <div id="frostGlobalSearch" class="frost-search-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="frostSearchTitle">
@@ -1452,7 +1452,9 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
   <div><span class="activity-stat-symbol">⭐</span><div><strong id="communityPointsShort">—</strong><small>Твои баллы</small></div></div>
   <div><span class="activity-stat-symbol">👥</span><div><strong id="communityReferrals">0</strong><small>Приглашено друзей</small></div></div>
  </div>
-  <div class="referral-v11-card">
+  <div class="activity-section-heading"><div><span>🏅</span><div><strong>Достижения Frost</strong><small>Награды за активность в сообществе</small></div></div><span class="activity-section-index" id="communityAchievementCount">0 / 6</span></div>
+ <div id="communityAchievements" class="activity-achievement-grid" aria-live="polite"><div class="activity-achievement-empty">Загружаем достижения...</div></div>
+ <div class="referral-v11-card">
    <div class="referral-v11-top"><div><span class="referral-v11-kicker">FROST COMMUNITY · INVITE</span><strong>Приглашай друзей</strong><small>Поделись персональной ссылкой FrostVPN</small></div><span class="referral-v11-icon">🎁</span></div>
    <div class="referral-v11-reward"><span>Награда за нового участника</span><strong>+10 <small>демо-баллов</small></strong></div>
    <div class="referral-v11-link-label">ТВОЯ ПЕРСОНАЛЬНАЯ ССЫЛКА</div>
@@ -3396,6 +3398,32 @@ async function loadCommunity() {
         setText("communityPointsShort", String(data.points));
         setText("communityReferrals", String(data.referrals));
         setText("communityReferralCount", String(data.referrals));
+        const achievementsHost = document.getElementById("communityAchievements");
+        if (achievementsHost) {
+            achievementsHost.replaceChildren();
+            const achievements = Array.isArray(data.achievements) ? data.achievements : [];
+            setText("communityAchievementCount", (data.achievement_count ?? achievements.filter(item => item.unlocked).length) + " / " + achievements.length);
+            for (const achievement of achievements) {
+                const card = document.createElement("article");
+                card.className = "activity-achievement" + (achievement.unlocked ? " is-unlocked" : "");
+                const icon = document.createElement("span");
+                icon.className = "activity-achievement-icon";
+                icon.textContent = achievement.icon || "❄️";
+                const copy = document.createElement("div");
+                copy.className = "activity-achievement-copy";
+                const title = document.createElement("strong");
+                title.textContent = achievement.title || "Достижение";
+                const description = document.createElement("small");
+                description.textContent = achievement.description || "";
+                copy.append(title, description);
+                const state = document.createElement("span");
+                state.className = "activity-achievement-state";
+                state.textContent = achievement.unlocked ? "Получено ✓" : "В процессе";
+                card.append(icon, copy, state);
+                achievementsHost.append(card);
+            }
+            if (!achievements.length) achievementsHost.textContent = "Достижения пока недоступны.";
+        }
         const referralField = document.getElementById("communityReferralLink");
         const referralUrl = getCommunityReferralUrl();
         if (referralField && referralUrl) referralField.value = referralUrl;
@@ -3992,6 +4020,17 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .activity-stats-v2>div{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #8ce2aa2e;border-radius:15px;background:linear-gradient(145deg,#103a29,#09281d)}
 .activity-stat-symbol{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:11px;background:#1a4b34;font-size:16px}
 .activity-stats-v2>div>div{display:grid;gap:3px;min-width:0}.activity-stats-v2 strong{color:#e9fff0;font-size:17px;line-height:1.1;overflow-wrap:anywhere}.activity-stats-v2 small{color:#a7cbb2;font-size:8px}
+ .activity-achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 17px}
+.activity-achievement{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:12px 10px;border:1px solid rgba(139,211,255,.17);border-radius:16px;background:linear-gradient(145deg,rgba(18,43,65,.92),rgba(8,24,39,.94));}
+.activity-achievement.is-unlocked{border-color:rgba(125,224,183,.42);background:linear-gradient(145deg,rgba(19,67,57,.9),rgba(8,31,34,.96));}
+.activity-achievement-icon{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(129,205,255,.11);font-size:17px}
+.activity-achievement-copy{display:grid;gap:4px;min-width:0;flex:1}
+.activity-achievement-copy strong{font-size:10px;line-height:1.3;color:#edf8ff}
+.activity-achievement-copy small{font-size:8px;line-height:1.45;color:#91a9c2}
+.activity-achievement-state{font-size:7px;line-height:1.3;color:#9bb4c9;white-space:nowrap}
+.activity-achievement.is-unlocked .activity-achievement-state{color:#8ce5b5}
+.activity-achievement-empty{grid-column:1/-1;padding:14px;text-align:center;color:#91a9c2;font-size:10px}
+@media(max-width:360px){.activity-achievement-grid{grid-template-columns:1fr}}
 .activity-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 3px 9px}
 .activity-section-heading>div{display:flex;align-items:center;gap:9px;min-width:0}
 .activity-section-heading>div>span{width:34px;height:34px;display:grid;place-items:center;border:1px solid #8ce2aa35;border-radius:11px;background:#103b29;font-size:16px}
