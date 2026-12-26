@@ -1345,22 +1345,22 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
     <button type="button" class="card-brand" data-brand="mastercard" onclick="selectDemoCardBrand('mastercard')"><strong>● ●</strong><small>Mastercard</small></button>
     <button type="button" class="card-brand" data-brand="mir" onclick="selectDemoCardBrand('mir')"><strong>МИР</strong><small>Мир</small></button>
    </div>
-   <div class="card-demo-fields" aria-label="Демонстрационный макет карты">
-    <div class="pay9-method-title"><strong>Предпросмотр карты</strong><small>Поля только для показа интерфейса</small></div>
-    <label>Номер карты
-     <input class="payment-select" type="text" value="0000 0000 0000 0000" readonly aria-label="Демо-номер карты">
+   <div class="card-demo-fields" aria-label="Тестовая форма макета карты">
+    <div class="pay9-method-title"><strong>Тестовые данные карты</strong><small>Поля активны только для проверки внешнего вида</small></div>
+    <label>Тестовый номер карты
+     <input id="demoCardNumber" class="payment-select" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="0000 0000 0000 0000" aria-label="Тестовый номер карты">
     </label>
     <div class="card-demo-row">
      <label>Срок действия
-      <input class="payment-select" type="text" value="ММ/ГГ" readonly aria-label="Демо-срок действия">
+      <input id="demoCardExpiry" class="payment-select" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="ММ/ГГ" aria-label="Тестовый срок действия">
      </label>
-     <label>Защитный код
-      <input class="payment-select" type="text" value="•••" readonly aria-label="Демо-защитный код">
+     <label>Тестовый код
+      <input id="demoCardCvc" class="payment-select" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="000" aria-label="Тестовый защитный код">
      </label>
     </div>
-    <small class="pay9-card-safe">Это не настоящая форма оплаты. Поля заблокированы и не принимают данные.</small>
+    <small class="pay9-card-safe">Введённые символы нужны только для демонстрации интерфейса. Они не проверяются и не сохраняются.</small>
    </div>
-   <div class="pay9-card-safe"><span>🔒</span> Не вводи сюда реквизиты настоящей карты. Реальная оплата пока не подключена.</div>
+   <div class="pay9-card-safe"><span>🧪</span> Используй только вымышленные тестовые цифры. Не вводи данные настоящей банковской карты. Никаких списаний или передачи данных нет.</div>
   </div>
   <button id="createPaymentButton" class="payment-submit pay9-submit" onclick="createUserTestPayment()"><span>Создать тестовую запись</span><span>→</span></button>
   <div id="paymentCreateStatus" class="payment-create-status" role="status" aria-live="polite"></div>
@@ -2762,9 +2762,28 @@ function selectDemoPaymentMethod(method) {
  const cardOptions = document.getElementById("cardDemoOptions");
  if (cardOptions) {
   cardOptions.hidden = selectedDemoPaymentMethod !== "card";
+  if (selectedDemoPaymentMethod === "card") setupDemoCardInputs();
   if (selectedDemoPaymentMethod === "card") cardOptions.scrollIntoView({ behavior: "smooth", block: "nearest" });
  }
  document.querySelector("#createPaymentButton span").textContent = selectedDemoPaymentMethod === "card" ? "Показать оформление карты" : "Перейти к оформлению";
+}
+function setupDemoCardInputs() {
+ const number = document.getElementById("demoCardNumber");
+ const expiry = document.getElementById("demoCardExpiry");
+ const cvc = document.getElementById("demoCardCvc");
+ if (!number || number.dataset.ready) return;
+ number.dataset.ready = "1";
+ number.addEventListener("input", function() {
+  const digits = number.value.replace(/\\D/g, "").slice(0, 16);
+  number.value = digits.replace(/(\\d{4})(?=\\d)/g, "$1 ");
+ });
+ expiry.addEventListener("input", function() {
+  const digits = expiry.value.replace(/\\D/g, "").slice(0, 4);
+  expiry.value = digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
+ });
+ cvc.addEventListener("input", function() {
+  cvc.value = cvc.value.replace(/\\D/g, "").slice(0, 3);
+ });
 }
 function selectDemoCardBrand(brand) {
  selectedDemoCardBrand = ["visa", "mastercard", "mir"].includes(brand) ? brand : "visa";
