@@ -920,6 +920,18 @@ body{
 
 </style>
 
+
+<style id="frost-demo-flow-v1">
+.pay9-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 17px}
+.pay9-flow-step{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:11px 9px;border:1px solid #78cfff30;border-radius:13px;background:linear-gradient(145deg,#102f49,#0a2338)}
+.pay9-flow-step>span{display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px solid #8ce2ff55;border-radius:8px;background:#174765;color:#aeeaff;font-size:8px;font-weight:950}
+.pay9-flow-step>div{display:grid;gap:4px;min-width:0}
+.pay9-flow-step strong{color:#eaf8ff;font-size:8px;line-height:1.35}
+.pay9-flow-step small{color:#91b3c9;font-size:7px;line-height:1.4}
+@media(max-width:390px){.pay9-flow{grid-template-columns:1fr;gap:6px}.pay9-flow-step{align-items:center;padding:9px 11px}.pay9-flow-step>div{gap:2px}.pay9-flow-step strong{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.pay9-flow-step{scroll-behavior:auto}}
+</style>
+
 </head>
 
 <body>
@@ -1269,7 +1281,12 @@ body{
   <div class="pay9-hero-bottom"><span>🛡️ Данные карт не нужны</span><span>🧪 Тестовый сценарий</span></div>
  </div>
  <div class="pay9-notice"><span>ⓘ</span><div><strong>Демонстрационный режим</strong><p>Создание заказа добавляет тестовую запись в историю. Деньги не списываются, платёж не подтверждается, подписка не активируется. Не вводи банковские реквизиты.</p></div></div>
- <div class="pay9-section-title"><span>01</span><div><strong>Создать заказ</strong><small>Выбери тариф и способ оплаты для макета</small></div></div>
+ <div class="pay9-flow" aria-label="Как работает демо-сценарий">
+  <div class="pay9-flow-step"><span>01</span><div><strong>Выбери тариф</strong><small>Только просмотр каталога</small></div></div>
+  <div class="pay9-flow-step"><span>02</span><div><strong>Создай запись</strong><small>Без оплаты и списаний</small></div></div>
+  <div class="pay9-flow-step"><span>03</span><div><strong>Проверь историю</strong><small>Запись и уведомление в Mini App</small></div></div>
+ </div>
+ <div class="pay9-section-title"><span>01</span><div><strong>Создать тестовую запись</strong><small>Выбери тариф для демонстрационного сценария</small></div></div>
  <div class="pay9-checkout-card">
   <label class="pay9-label" for="paymentPlanSelect">Тариф FrostVPN</label>
   <select id="paymentPlanSelect" class="payment-select pay9-plan-select" onchange="updateDemoCheckoutSummary()"><option value="">Загрузка тарифов...</option></select>
@@ -1302,7 +1319,7 @@ body{
    </div>
    <div class="pay9-card-safe"><span>🔒</span> Не вводи сюда реквизиты настоящей карты. Реальная оплата пока не подключена.</div>
   </div>
-  <button id="createPaymentButton" class="payment-submit pay9-submit" onclick="createUserTestPayment()"><span>Создать демо-заказ</span><span>→</span></button>
+  <button id="createPaymentButton" class="payment-submit pay9-submit" onclick="createUserTestPayment()"><span>Создать тестовую запись</span><span>→</span></button>
   <div id="paymentCreateStatus" class="payment-create-status" role="status" aria-live="polite"></div>
  </div>
  <div class="pay9-section-title pay9-history-title"><span>02</span><div><strong>История операций</strong><small>Данные загружаются из аккаунта</small></div><button class="payment-refresh" type="button" onclick="loadUserPayments()">↻ Обновить</button></div>
@@ -2680,7 +2697,7 @@ async function createUserTestPayment() {
     try {
         const data = await userPaymentRequest("create", planCode,
             selectedDemoPaymentMethod === "stars" ? "telegram_stars_demo" : selectedDemoPaymentMethod);
-        status.textContent = "Тестовый заказ создан. Реальная оплата не выполнялась.";
+        status.textContent = "Тестовая запись создана. Проверь историю и центр уведомлений — оплата не выполнялась.";
         openDemoCheckout(data);
         await loadUserPayments();
     } catch (error) {
@@ -2716,7 +2733,7 @@ function updateDemoCheckoutSummary() {
  setText("demoPaymentAmount", option && option.value ? (Number(option.dataset.priceStars || 0)).toLocaleString("ru-RU") : "—");
 }
 function openDemoCheckout(payment) {
- setText("demoCheckoutTitle", "Заказ создан");
+ setText("demoCheckoutTitle", "Тестовая запись создана");
  setText("demoCheckoutDescription", "Демонстрация экрана заказа. Платёж не выполняется.");
  setText("demoCheckoutRef", payment.payment_ref || "DEMO-ORDER");
  setText("demoCheckoutAmount", Number(payment.amount_stars || 0).toLocaleString("ru-RU") + " ⭐");
