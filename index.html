@@ -950,6 +950,20 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
 @media(hover:hover){.card:hover,.home-shortcut:hover,.frost21-favorite:hover{border-color:rgba(174,235,255,.42)!important;transform:translateY(-1px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<style id="frost-telegram-channel">
+.frost-channel-card{display:flex;align-items:center;gap:12px;margin:13px 0 17px;padding:15px;text-decoration:none;color:#effaff;border:1px solid rgba(126,216,255,.28);border-radius:19px;background:radial-gradient(circle at 100% 0%,rgba(54,165,222,.2),transparent 48%),linear-gradient(145deg,rgba(20,59,86,.94),rgba(8,27,45,.96));box-shadow:0 10px 25px rgba(0,0,0,.2);transition:transform .16s ease,border-color .16s ease}
+.frost-channel-card:active{transform:scale(.985)}
+.frost-channel-card:focus-visible{outline:2px solid #a6edff;outline-offset:3px}
+.frost-channel-logo{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid #8bdfff55;border-radius:15px;background:linear-gradient(145deg,#258fc3,#155078);color:#fff;font-size:23px;box-shadow:0 0 20px #39aaff2b}
+.frost-channel-copy{display:grid;gap:4px;flex:1;min-width:0}
+.frost-channel-copy small{color:#8edfff;font-size:8px;font-weight:900;letter-spacing:1px}
+.frost-channel-copy strong{font-size:14px;font-weight:900}
+.frost-channel-copy>span{color:#9dbbd0;font-size:10px;line-height:1.45}
+.frost-channel-action{display:flex;align-items:center;gap:4px;flex:none;padding:9px 10px;border:1px solid #8bdfff3d;border-radius:11px;background:#1a5270;color:#e8faff;font-size:9px;font-weight:850;white-space:nowrap}
+.frost-channel-action b{font-size:13px;color:#8ee4ff}
+@media(max-width:370px){.frost-channel-card{gap:9px;padding:12px}.frost-channel-logo{flex-basis:40px;width:40px;height:40px}.frost-channel-copy strong{font-size:12px}.frost-channel-copy>span{font-size:9px}.frost-channel-action{padding:8px 7px;font-size:8px}}
+</style>
+
 </head>
 
 <body>
@@ -1001,6 +1015,16 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
         </div>
         <div class="home-orbit" aria-hidden="true">❄</div>
     </div>
+
+    <a class="frost-channel-card" href="https://t.me/FrostVPN_Project" target="_blank" rel="noopener noreferrer" aria-label="Открыть Telegram-канал FrostVPN Project">
+        <span class="frost-channel-logo" aria-hidden="true">✈</span>
+        <span class="frost-channel-copy">
+            <small>ОФИЦИАЛЬНЫЙ TELEGRAM-КАНАЛ</small>
+            <strong>FrostVPN Project</strong>
+            <span>Новости, обновления и важные объявления проекта.</span>
+        </span>
+        <span class="frost-channel-action">Подписаться <b>↗</b></span>
+    </a>
 
     <div class="dash19-panel">
         <div class="dash19-panel-head"><div><span class="dash19-kicker">FROSTVPN DASHBOARD · V19</span><strong>Твой центр управления</strong></div><span class="dash19-mark">❄</span></div>
