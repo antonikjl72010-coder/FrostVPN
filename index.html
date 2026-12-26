@@ -1504,8 +1504,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <button class="subscription-refresh" type="button" onclick="loadProfile()">↻ Обновить статус подписки</button>
         <div class="vpn-profile-panel">
             <div class="subscription-label">🔐 VPN-ПОДКЛЮЧЕНИЕ</div>
-            <p>Получить личную VLESS-ссылку можно после активации подписки и настройки рабочего сервера.</p>
-            <button class="subscription-refresh" id="vpnProfileButton" type="button" onclick="loadVpnProfiles()">Получить конфигурацию</button>
+            <p>Создай персональную ссылку подписки. Её можно добавить в совместимое VPN-приложение; рабочие серверы появятся после настройки VPS.</p>
+            <button class="subscription-refresh" id="vpnProfileButton" type="button" onclick="loadVpnProfiles()">Создать ссылку подписки</button>
             <div id="vpnProfileStatus" role="status" aria-live="polite"></div>
             <div id="vpnProfileList"></div>
         </div>
@@ -2773,10 +2773,10 @@ async function loadVpnProfiles() {
         return;
     }
     if (button) button.disabled = true;
-    if (status) status.textContent = "Проверяем подписку и доступные серверы...";
+    if (status) status.textContent = "Создаём персональную ссылку подписки...";
     if (host) host.replaceChildren();
     try {
-        const response = await fetch(API_URL + "/webapp/vpn/profile", {
+        const response = await fetch(API_URL + "/webapp/vpn/subscription-link", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ initData: tg.initData })
@@ -2786,40 +2786,37 @@ async function loadVpnProfiles() {
             const messages = {
                 subscription_inactive: "Сначала активируй подписку.",
                 subscription_expired: "Срок подписки закончился.",
-                no_configured_online_nodes: "Рабочих VPN-серверов пока нет. Серверы ещё не настроены."
+                subscription_expiry_invalid: "Не удалось проверить срок подписки."
             };
-            throw new Error(messages[data.error] || data.message || "Не удалось получить конфигурацию.");
+            throw new Error(messages[data.error] || data.message || "Не удалось создать ссылку подписки.");
         }
-        if (!Array.isArray(data.profiles) || !data.profiles.length) {
-            throw new Error("Для аккаунта пока нет доступных серверов.");
-        }
-        if (status) status.textContent = "Конфигурации готовы. Каждая ссылка предназначена только для твоего аккаунта.";
-        for (const profile of data.profiles) {
-            const card = document.createElement("div");
-            card.className = "vpn-profile-item";
-            const title = document.createElement("strong");
-            title.textContent = "Сервер " + profile.server;
-            const copy = document.createElement("button");
-            copy.type = "button";
-            copy.textContent = "Скопировать VLESS-ссылку";
-            copy.addEventListener("click", async () => {
-                try {
-                    await navigator.clipboard.writeText(profile.uri);
-                    copy.textContent = "Скопировано";
-                } catch (_) {
-                    const field = document.createElement("textarea");
-                    field.value = profile.uri;
-                    card.appendChild(field);
-                    field.focus();
-                    field.select();
-                    copy.textContent = "Выдели и скопируй ссылку";
-                }
-            });
-            card.append(title, copy);
-            host.appendChild(card);
-        }
+        const card = document.createElement("div");
+        card.className = "vpn-profile-item";
+        const title = document.createElement("strong");
+        title.textContent = "Персональная подписка FrostVPN";
+        const link = document.createElement("input");
+        link.type = "text";
+        link.readOnly = true;
+        link.value = data.subscription_url;
+        link.setAttribute("aria-label", "Персональная ссылка подписки");
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.textContent = "Скопировать ссылку";
+        copy.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(data.subscription_url);
+                copy.textContent = "Скопировано";
+            } catch (_) {
+                link.focus();
+                link.select();
+                copy.textContent = "Выделено — скопируй ссылку";
+            }
+        });
+        card.append(title, link, copy);
+        host.appendChild(card);
+        if (status) status.textContent = "Ссылка создана. При создании новой ссылки предыдущая перестанет работать. Серверы появятся после настройки VPS.";
     } catch (error) {
-        if (status) status.textContent = error.message || "Ошибка получения конфигурации.";
+        if (status) status.textContent = error.message || "Ошибка создания ссылки.";
     } finally {
         if (button) button.disabled = false;
     }
