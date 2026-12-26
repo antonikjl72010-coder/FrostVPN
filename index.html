@@ -919,6 +919,23 @@ body{
 }
 
 </style>
+<style id="frost-smart-notifications-v17">
+.smart17-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.smart17-summary>div{display:grid;gap:4px;padding:12px;border:1px solid rgba(139,215,248,.22);border-radius:14px;background:linear-gradient(145deg,#12344d,#0a2033);text-align:center}
+.smart17-summary strong{font-size:20px;line-height:1;color:#effaff}.smart17-summary small{font-size:8px;color:#a6c5d8}
+.smart17-search-wrap{display:flex;align-items:center;gap:8px;margin:12px 0;padding:0 10px;border:1px solid rgba(139,215,248,.24);border-radius:13px;background:#081d2e}
+.smart17-search-wrap>span{font-size:20px;color:#8bdfff}.smart17-search-wrap input{flex:1;min-width:0;height:43px;border:0!important;outline:0;background:transparent!important;color:#effaff!important;font-size:11px}
+.smart17-search-wrap button{padding:5px 8px;border:0;background:transparent;color:#9bc6dc;font-size:18px}
+.smart17-category-filters{padding-bottom:2px}.smart17-category-filters .notify-filter{background:#102b40!important;border-color:rgba(139,215,248,.22)!important;color:#b8d5e6!important}
+.smart17-category-filters .notify-filter.active{background:#185274!important;border-color:#79dfff88!important;color:#effaff!important}
+.smart17-item{background:linear-gradient(145deg,#12334d,#0a2033)!important;border-color:rgba(139,215,248,.2)!important}
+.smart17-item.is-important.is-unread{border-color:rgba(255,174,113,.65)!important;box-shadow:inset 3px 0 #ffb36e}
+.smart17-tags{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 2px}
+.smart17-tags>span{padding:4px 7px;border:1px solid rgba(139,215,248,.2);border-radius:20px;background:#0b263a;color:#a9d8ee;font-size:8px;font-weight:800}
+.smart17-tags>.smart17-priority-important{background:#4b3022;border-color:#f1ad6b66;color:#ffd2a5}
+.smart17-tags>.smart17-priority-normal{background:#123a4c;border-color:#7edcff33;color:#b8eaff}
+@media(max-width:360px){.smart17-summary>div{padding:10px 5px}.smart17-summary strong{font-size:18px}.smart17-search-wrap input{font-size:10px}}
+</style>
 </head>
 
 <body>
@@ -1347,7 +1364,10 @@ body{
 <div class="notify-section-title"><div><strong>⚙️ Настройки доставки</strong><small>Выбери, где получать уведомления</small></div><span>01</span></div>
 <div class="card notify-settings-card"><label class="notify-setting-row" for="notifyTelegram"><span class="notify-setting-icon">✈️</span><span class="notify-setting-copy"><strong>Сообщения в Telegram</strong><small>Уведомления через Telegram-бота</small></span><input id="notifyTelegram" type="checkbox" checked></label><div class="notify-setting-divider"></div><label class="notify-setting-row" for="notifyApp"><span class="notify-setting-icon">🔔</span><span class="notify-setting-copy"><strong>Внутри Mini App</strong><small>События в истории приложения</small></span><input id="notifyApp" type="checkbox" checked></label><button class="notify-save-button" type="button" onclick="saveNotificationPreferences()">Сохранить настройки</button><div id="notificationSettingsStatus" class="notify-settings-status" role="status" aria-live="polite"></div></div>
 <div class="notify-section-title notify-history-title"><div><strong>📬 История уведомлений</strong><small>Платежи, подписка, промокоды и другие события</small></div><span>02</span></div>
-<div class="notify-filter-row" role="group" aria-label="Фильтр уведомлений"><button type="button" class="notify-filter active" data-notify-filter="all" onclick="setNotificationFilter('all',this)">Все</button><button type="button" class="notify-filter" data-notify-filter="unread" onclick="setNotificationFilter('unread',this)">Новые</button><button type="button" class="notify-filter" data-notify-filter="read" onclick="setNotificationFilter('read',this)">Прочитанные</button></div>
+<div class="smart17-summary" aria-label="Приоритет уведомлений"><div><strong id="smart17Important">—</strong><small>Важные</small></div><div><strong id="smart17Normal">—</strong><small>Обычные</small></div><div><strong id="smart17Other">—</strong><small>Другие</small></div></div>
+<label class="smart17-search-wrap"><span>⌕</span><input id="smart17Search" type="search" placeholder="Поиск по уведомлениям..." oninput="setNotificationSearch(this.value)" aria-label="Поиск по уведомлениям"><button type="button" onclick="clearNotificationSearch()" aria-label="Очистить поиск">×</button></label>
+<div class="notify-filter-row smart17-status-filters" role="group" aria-label="Фильтр по статусу"><button type="button" class="notify-filter active" data-notify-filter="all" onclick="setNotificationFilter('all')">Все</button><button type="button" class="notify-filter" data-notify-filter="unread" onclick="setNotificationFilter('unread')">Новые</button><button type="button" class="notify-filter" data-notify-filter="read" onclick="setNotificationFilter('read')">Прочитанные</button></div>
+<div class="notify-filter-row smart17-category-filters" role="group" aria-label="Категории уведомлений"><button type="button" class="notify-filter active" data-notify-category="all" onclick="setNotificationCategory('all')">Все темы</button><button type="button" class="notify-filter" data-notify-category="payments" onclick="setNotificationCategory('payments')">💳 Платежи</button><button type="button" class="notify-filter" data-notify-category="subscription" onclick="setNotificationCategory('subscription')">💎 Подписка</button><button type="button" class="notify-filter" data-notify-category="account" onclick="setNotificationCategory('account')">👤 Аккаунт</button><button type="button" class="notify-filter" data-notify-category="system" onclick="setNotificationCategory('system')">⚙️ Система</button><button type="button" class="notify-filter" data-notify-category="other" onclick="setNotificationCategory('other')">✦ Другое</button></div>
 <div class="notify-history-toolbar"><span id="notifyVisibleCount">Загрузка списка…</span><button id="markAllNotificationsRead" class="notification-read-all" type="button" onclick="markAllNotificationsRead()">Прочитать все</button></div>
 <div class="card notify-history-card"><div id="notificationHistory" class="notify-history-list" aria-live="polite">Загрузка...</div><button class="notify-refresh-button" type="button" onclick="loadNotifications()">↻ Обновить историю</button></div>
 <div class="notify-info-note"><span>ⓘ</span><p>Здесь отображаются события, которые действительно передал backend. Реальные платежи и VPN-трафик пока не подключены. Настройки каналов зависят от реализации уведомлений на сервере.</p></div>
@@ -2402,61 +2422,92 @@ function updateNotificationBadge(count) {
 }
 
 let currentNotificationFilter = "all";
+let currentNotificationCategory = "all";
+let currentNotificationSearch = "";
 
-function setNotificationFilter(filter, button) {
-    currentNotificationFilter = filter;
-    document.querySelectorAll("[data-notify-filter]").forEach(item => {
-        item.classList.toggle("active", item.dataset.notifyFilter === filter);
-    });
-    if (window.__frostNotificationItems) renderNotificationHistory(window.__frostNotificationItems);
+function classifyFrostNotification(item) {
+    const source = ((item.title || "") + " " + (item.message || "")).toLowerCase();
+    let category = "other";
+    if (/плат[её]ж|оплат|сч[её]т|заказ|чек|payment|invoice|billing/.test(source)) category = "payments";
+    else if (/подпис|тариф|срок действия|subscription|plan|quota|трафик/.test(source)) category = "subscription";
+    else if (/аккаунт|профил|вход|авторизац|telegram|пользоват|account/.test(source)) category = "account";
+    else if (/систем|сервер|обновлен|ошибк|сбой|доступ|техническ|api|system/.test(source)) category = "system";
+    const important = /ошибк|не удалось|отклон|сбой|истека|ист[её]к|просроч|недоступ|failed|error|expired|declined/.test(source);
+    return { category, priority: important ? "important" : "normal" };
 }
 
+function setNotificationFilter(filter) {
+    currentNotificationFilter = filter;
+    document.querySelectorAll("[data-notify-filter]").forEach(item => item.classList.toggle("active", item.dataset.notifyFilter === filter));
+    if (window.__frostNotificationItems) renderNotificationHistory(window.__frostNotificationItems);
+}
+function setNotificationCategory(category) {
+    currentNotificationCategory = category;
+    document.querySelectorAll("[data-notify-category]").forEach(item => item.classList.toggle("active", item.dataset.notifyCategory === category));
+    if (window.__frostNotificationItems) renderNotificationHistory(window.__frostNotificationItems);
+}
+function setNotificationSearch(value) {
+    currentNotificationSearch = String(value || "").trim().toLowerCase();
+    if (window.__frostNotificationItems) renderNotificationHistory(window.__frostNotificationItems);
+}
+function clearNotificationSearch() {
+    currentNotificationSearch = "";
+    const input = document.getElementById("smart17Search");
+    if (input) input.value = "";
+    if (window.__frostNotificationItems) renderNotificationHistory(window.__frostNotificationItems);
+}
 function renderNotificationHistory(items) {
     const host = document.getElementById("notificationHistory");
     if (!host) return;
     window.__frostNotificationItems = items;
     host.replaceChildren();
-    const markAll = document.getElementById("markAllNotificationsRead");
+    const classified = items.map(item => ({ item, meta: classifyFrostNotification(item) }));
     const unreadCount = items.filter(item => !item.read).length;
+    const importantCount = classified.filter(entry => entry.meta.priority === "important" && !entry.item.read).length;
+    const normalCount = classified.filter(entry => entry.meta.priority === "normal" && !entry.item.read).length;
+    const otherCount = classified.filter(entry => entry.meta.category === "other").length;
+    const markAll = document.getElementById("markAllNotificationsRead");
     if (markAll) markAll.hidden = unreadCount === 0;
     setText("notifyTotalCount", String(items.length));
     setText("notifyUnreadCount", String(unreadCount));
-    const filtered = items.filter(item => currentNotificationFilter === "all" ||
-        (currentNotificationFilter === "unread" ? !item.read : !!item.read));
+    setText("smart17Important", String(importantCount));
+    setText("smart17Normal", String(normalCount));
+    setText("smart17Other", String(otherCount));
+    const filtered = classified.filter(({item, meta}) => {
+        const statusMatch = currentNotificationFilter === "all" || (currentNotificationFilter === "unread" ? !item.read : !!item.read);
+        const categoryMatch = currentNotificationCategory === "all" || meta.category === currentNotificationCategory;
+        const haystack = ((item.title || "") + " " + (item.message || "")).toLowerCase();
+        return statusMatch && categoryMatch && (!currentNotificationSearch || haystack.includes(currentNotificationSearch));
+    });
     setText("notifyVisibleCount", filtered.length + " из " + items.length + " уведомлений");
     if (!filtered.length) {
         const empty = document.createElement("div");
         empty.className = "notify-empty-state";
-        empty.textContent = items.length
-            ? (currentNotificationFilter === "unread" ? "Новых уведомлений нет — всё прочитано!" : "В этой категории пока пусто.")
-            : "Пока уведомлений нет. Когда появятся события, они будут отображаться здесь.";
+        empty.textContent = items.length ? "По выбранным фильтрам ничего не найдено. Измени запрос или категорию." : "Пока уведомлений нет. Когда backend передаст события, они появятся здесь.";
         host.append(empty);
         return;
     }
-    for (const item of filtered) {
+    for (const {item, meta} of filtered) {
         const card = document.createElement("article");
-        card.className = "notification-item notify-item-v6" + (item.read ? " is-read" : " is-unread");
-        const top = document.createElement("div");
-        top.className = "notification-item-top";
-        const title = document.createElement("strong");
-        title.textContent = item.title || "Уведомление FrostVPN";
-        const state = document.createElement("span");
-        state.className = "notification-state";
-        state.textContent = item.read ? "✓ Прочитано" : "● Новое";
+        card.className = "notification-item notify-item-v6 smart17-item " + (item.read ? "is-read " : "is-unread ") + (meta.priority === "important" ? "is-important" : "is-normal");
+        const top = document.createElement("div"); top.className = "notification-item-top";
+        const title = document.createElement("strong"); title.textContent = item.title || "Уведомление FrostVPN";
+        const state = document.createElement("span"); state.className = "notification-state"; state.textContent = item.read ? "✓ Прочитано" : "● Новое";
         top.append(title, state);
-        const message = document.createElement("div");
-        message.className = "muted notification-message";
-        message.textContent = item.message || "";
-        const date = document.createElement("div");
-        date.className = "muted notification-date";
-        const parsed = new Date(item.created_at);
-        date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU");
-        card.append(top, message, date);
+        const tags = document.createElement("div"); tags.className = "smart17-tags";
+        const categoryTag = document.createElement("span");
+        categoryTag.textContent = ({payments:"💳 Платежи",subscription:"💎 Подписка",account:"👤 Аккаунт",system:"⚙️ Система",other:"✦ Другое"})[meta.category];
+        const priorityTag = document.createElement("span");
+        priorityTag.className = meta.priority === "important" ? "smart17-priority-important" : "smart17-priority-normal";
+        priorityTag.textContent = meta.priority === "important" ? "Важное" : "Обычное";
+        tags.append(categoryTag, priorityTag);
+        const message = document.createElement("div"); message.className = "muted notification-message"; message.textContent = item.message || "";
+        const date = document.createElement("div"); date.className = "muted notification-date";
+        const parsed = new Date(item.created_at); date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU");
+        card.append(top, tags, message, date);
         if (!item.read) {
-            const readButton = document.createElement("button");
-            readButton.type = "button";
-            readButton.className = "notification-read-button";
-            readButton.textContent = "✓ Отметить прочитанным";
+            const readButton = document.createElement("button"); readButton.type = "button";
+            readButton.className = "notification-read-button"; readButton.textContent = "✓ Отметить прочитанным";
             readButton.addEventListener("click", () => markNotificationRead(item.id, readButton));
             card.append(readButton);
         }
