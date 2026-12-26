@@ -1294,12 +1294,13 @@ const paymentStatusLabels = {
     cancelled: "Отменён"
 };
 
-async function userPaymentRequest(action = "list", planCode = "") {
+async function userPaymentRequest(action = "list", planCode = "", paymentMethod = "", paymentId = 0) {
     if (!tg?.initData) throw new Error("Открой Mini App через Telegram.");
     const response = await fetch(API_URL + "/webapp/payments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ initData: tg.initData, action, plan_code: planCode })
+        body: JSON.stringify({ initData: tg.initData, action, plan_code: planCode,
+            payment_method: paymentMethod, payment_id: paymentId })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
@@ -1371,11 +1372,37 @@ function renderUserPayments(payments) {
         date.className = "muted";
         const parsed = new Date(payment.created_at);
         date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU");
+        const method = document.createElement("div");
+        method.className = "payment-footnote";
+        method.textContent = "Способ: " + (payment.payment_method === "sbp" ? "СБП (демо)" : payment.payment_method === "card" ? "Карта (демо)" : "Демо");
         const note = document.createElement("div");
         note.className = "payment-footnote";
         note.textContent = "Тестовая запись · списания не было";
-        card.append(top, reference, amount, date, note);
+        card.append(top, reference, amount, date, method, note);
+        if (payment.status === "pending") {
+            const cancel = document.createElement("button");
+            cancel.type = "button";
+            cancel.className = "payment-cancel-button";
+            cancel.textContent = "Отменить заказ";
+            cancel.addEventListener("click", () => cancelUserTestPayment(payment.id, cancel));
+            card.append(cancel);
+        }
         host.append(card);
+    }
+}
+
+async function cancelUserTestPayment(paymentId, button) {
+    if (!confirm("Отменить этот демо-заказ?")) return;
+    button.disabled = true;
+    button.textContent = "Отменяем...";
+    try {
+        await userPaymentRequest("cancel", "", "", paymentId);
+        await loadUserPayments();
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "Отменить заказ";
+        alert("Не удалось отменить заказ: " + error.message);
     }
 }
 
@@ -1404,7 +1431,7 @@ async function createUserTestPayment() {
     button.querySelector("span").textContent = "Создаю заказ...";
     status.textContent = "";
     try {
-        const data = await userPaymentRequest("create", planCode);
+        const data = await userPaymentRequest("create", planCode, selectedDemoPaymentMethod);
         status.textContent = "Тестовый заказ создан. Реальная оплата не выполнялась.";
         openDemoCheckout(data);
         await loadUserPayments();
@@ -2051,6 +2078,11 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .activity-history-item{padding:10px 0;border-bottom:1px solid #ffffff16}.activity-history-item:last-child{border-bottom:0}
 .activity-history-item strong{font-size:12px}.activity-history-item small{display:block;color:#8fa9c0;font-size:10px;margin-top:4px}
 .nav{overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{flex:0 0 68px;min-width:68px}
+</style>
+
+<style>
+.payment-cancel-button{margin-top:10px;padding:9px 12px;border-radius:10px;border:1px solid #ff9aab55;background:#53283a;color:#ffdce3;font-size:11px;font-weight:800}
+.payment-cancel-button:disabled{opacity:.6}
 </style>
 
 </body>
