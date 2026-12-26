@@ -760,8 +760,25 @@ body{background-attachment:scroll!important}
 }
 .holiday-lights{filter:none!important;contain:paint}
 .holiday-lights span{
-  animation:none!important;
   filter:none!important;
+  animation:festiveTwinkle 1.8s ease-in-out infinite alternate, garlandRunX 2.8s linear infinite!important;
+}
+.holiday-lights-left,.holiday-lights-right{
+  animation:festiveTwinkle 1.8s ease-in-out infinite alternate, garlandRunY 2.8s linear infinite!important;
+}
+.holiday-lights-bottom{animation-delay:-.9s,-1.4s!important}
+.holiday-lights-left{animation-delay:-.6s,-.7s!important}
+.holiday-lights-right{animation-delay:-1.1s,-2.1s!important}
+@keyframes garlandRunX{
+  from{background-position:0 0,0 0,0 0,0 0,0 0}
+  to{background-position:72px 0,72px 0,72px 0,72px 0,36px 0}
+}
+@keyframes garlandRunY{
+  from{background-position:0 0,0 0,0 0,0 0,0 0}
+  to{background-position:0 72px,0 72px,0 72px,0 72px,0 36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .holiday-lights span{animation:none!important}
 }
 @media(max-width:700px){
   .card,.wrap .card,.stat,.section .card{
