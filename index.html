@@ -1167,6 +1167,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .holiday-lights span{animation:none!important;opacity:1!important;filter:brightness(1.35) drop-shadow(0 0 5px rgba(255,225,145,.7))!important}
 }
 </style>
+<style id="frost-garland-blink">
+/* Отдельный ритм мигания гирлянды */
+.holiday-lights-top,.holiday-lights-bottom{
+  animation:frostGarlandBlink .9s steps(2,end) infinite!important;
+}
+.holiday-lights-left,.holiday-lights-right{
+  animation:frostGarlandBlink 1.15s steps(2,end) infinite!important;
+}
+.holiday-lights-bottom{animation-delay:-.45s!important}
+.holiday-lights-left{animation-delay:-.28s!important}
+.holiday-lights-right{animation-delay:-.78s!important}
+@keyframes frostGarlandBlink{
+  0%,100%{opacity:1;filter:brightness(1.8) drop-shadow(0 0 8px rgba(255,225,145,.95))}
+  50%{opacity:.28;filter:brightness(.55) drop-shadow(0 0 1px rgba(255,225,145,.2))}
+}
+@media(prefers-reduced-motion:reduce){
+  .holiday-lights span{animation:none!important;opacity:1!important;filter:brightness(1.5) drop-shadow(0 0 6px rgba(255,225,145,.8))!important}
+}
+</style>
 </head>
 
 <body>
