@@ -879,49 +879,67 @@ body{background-attachment:scroll!important}
 </section>
 
 <!-- ПРОФИЛЬ -->
-
 <section id="profile" class="page">
+    <div class="profile-page-head">
+        <div class="profile-overline">FROSTVPN ACCOUNT</div>
+        <div class="section-heading">Мой профиль</div>
+        <div class="section-desc">Твой аккаунт и персональная информация.</div>
+    </div>
 
-    <div class="section-heading">Мой профиль</div>
-    <div class="section-desc">Информация о твоём Telegram-аккаунте.</div>
-
-    <div class="card">
-        <div class="avatar-wrap">
-
-            <img id="avatar" class="avatar" alt="Аватар">
-
+    <div class="profile-identity-card">
+        <div class="profile-identity-glow"></div>
+        <div class="profile-avatar-frame">
+            <img id="avatar" class="avatar" alt="Аватар Telegram">
             <div id="avatarFallback" class="avatar">👤</div>
-
-            <div id="profileName" class="name">Пользователь</div>
-            <div id="profileUsername" class="muted">Telegram</div>
-
+            <span class="profile-avatar-check">✓</span>
         </div>
+        <div id="profileName" class="name">Пользователь</div>
+        <div id="profileUsername" class="muted">Telegram</div>
+        <div class="profile-account-label"><span></span> TELEGRAM ACCOUNT</div>
+    </div>
 
-        <div class="line"></div>
-
-        <div class="info">
-            <span>🆔 Telegram ID</span>
-            <strong id="telegramId">—</strong>
+    <div class="profile-section-caption"><span>01</span> ДАННЫЕ АККАУНТА</div>
+    <div class="card profile-data-card">
+        <div class="profile-data-row">
+            <div class="profile-data-icon">🆔</div>
+            <div class="profile-data-copy"><small>Уникальный идентификатор</small><strong id="telegramId">—</strong></div>
+            <span class="profile-data-mark">ID</span>
         </div>
-
-        <div class="info">
-            <span>📦 Подписка</span>
-            <strong id="profileStatus">Проверка...</strong>
+        <div class="profile-data-row">
+            <div class="profile-data-icon">📨</div>
+            <div class="profile-data-copy"><small>Имя пользователя</small><strong id="profileUsernameDetail">Не указано</strong></div>
         </div>
-
-        <div class="info">
-            <span>🌐 VPN</span>
-            <strong>Не настроено</strong>
+        <div class="profile-data-row">
+            <div class="profile-data-icon">🔐</div>
+            <div class="profile-data-copy"><small>Источник авторизации</small><strong>Telegram WebApp</strong></div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-title">🛡 Безопасность</div>
-        <p class="muted">
-            Данные аккаунта загружаются через Telegram WebApp и API FrostVPN.
-        </p>
+    <div class="profile-section-caption"><span>02</span> СОСТОЯНИЕ FROSTVPN</div>
+    <div class="profile-state-card">
+        <div class="profile-state-top">
+            <div class="profile-state-icon">💎</div>
+            <div class="profile-state-copy"><small>СТАТУС ПОДПИСКИ</small><strong id="profileStatus">Проверка...</strong></div>
+            <span class="profile-demo-chip">DEMO</span>
+        </div>
+        <div class="profile-state-divider"></div>
+        <div class="profile-vpn-row"><span>🌐 VPN-подключение</span><strong>Не настроено</strong></div>
+        <p>Профиль синхронизируется с API FrostVPN. Реальный VPN-туннель пока не подключён.</p>
+        <button class="action profile-refresh" type="button" onclick="loadProfile()">↻ Обновить данные профиля</button>
     </div>
 
+    <div class="profile-section-caption"><span>03</span> БЫСТРЫЕ ДЕЙСТВИЯ</div>
+    <div class="profile-actions-grid">
+        <button type="button" onclick="go('subscription')"><span>💎</span><strong>Моя подписка</strong><small>Тариф и статус</small><b>→</b></button>
+        <button type="button" onclick="go('activity')"><span>⭐</span><strong>Активность</strong><small>Задания и награды</small><b>→</b></button>
+        <button type="button" onclick="go('support')"><span>🛟</span><strong>Поддержка</strong><small>Помощь команды</small><b>→</b></button>
+        <button type="button" onclick="go('whatsnew')"><span>📰</span><strong>Обновления</strong><small>История версий</small><b>→</b></button>
+    </div>
+
+    <div class="profile-security-note">
+        <span>🛡️</span>
+        <div><strong>Защита аккаунта</strong><small>Авторизация выполняется через Telegram. Не передавай третьим лицам ссылки входа и коды подтверждения.</small></div>
+    </div>
 </section>
 
 <!-- ПОДПИСКА -->
@@ -2508,5 +2526,47 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 @media(max-width:360px){.home-status-tag{font-size:6px;padding:5px}.home-metric{padding:9px}.home-shortcut{padding:10px;column-gap:7px}}
 </style>
 
-</body>
+
+<style id="frost-profile-v2">
+.profile-page-head{margin-bottom:16px}.profile-overline{font-size:9px;font-weight:950;letter-spacing:2px;color:#8ce5ad}
+.profile-identity-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:25px 18px 20px;border:1px solid rgba(135,226,255,.25);border-radius:24px;background:radial-gradient(circle at 50% 0%,rgba(73,177,226,.2),transparent 52%),linear-gradient(145deg,#123b56,#0a2034 75%);box-shadow:0 13px 30px #0003;text-align:center}
+.profile-identity-glow{position:absolute;width:190px;height:110px;top:-75px;border-radius:50%;background:#56cfff;filter:blur(55px);opacity:.2;pointer-events:none}
+.profile-avatar-frame{position:relative;width:104px;height:104px;padding:5px;border-radius:50%;background:linear-gradient(145deg,#a8efff,#3e9fd0,#9cbbff);box-shadow:0 0 0 5px #7edbff16,0 0 28px #39baff38}
+.profile-avatar-frame .avatar{width:94px;height:94px;border:2px solid #0b263c;box-shadow:none;background:#17476b}
+.profile-avatar-check{position:absolute;right:0;bottom:2px;width:25px;height:25px;display:grid;place-items:center;border:2px solid #102c43;border-radius:50%;background:#37b77d;color:white;font-size:13px;font-weight:950}
+.profile-identity-card .name{position:relative;margin-top:16px;font-size:21px;max-width:100%;color:#f1fbff}
+.profile-identity-card .muted{position:relative;margin-top:3px;color:#a8c8dc}
+.profile-account-label{display:flex;align-items:center;gap:7px;margin-top:15px;padding:6px 10px;border:1px solid #78dfff30;border-radius:30px;background:#08243a;color:#a9eaff;font-size:8px;font-weight:900;letter-spacing:1.2px}
+.profile-account-label span{width:6px;height:6px;border-radius:50%;background:#65e5a5;box-shadow:0 0 8px #65e5a5}
+.profile-section-caption{display:flex;align-items:center;gap:9px;margin:23px 2px 9px;color:#9edff4;font-size:9px;font-weight:950;letter-spacing:1.5px}
+.profile-section-caption>span{display:grid;place-items:center;width:23px;height:23px;border:1px solid #79dfff3d;border-radius:8px;background:#103750;color:#a7eaff;font-size:8px;letter-spacing:0}
+.profile-data-card{padding:5px 15px;background:linear-gradient(145deg,#102d45,#0a1d30)!important;border-color:#76d7ff27!important}
+.profile-data-row{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid #ffffff12;min-width:0}
+.profile-data-row:last-child{border-bottom:0}
+.profile-data-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border:1px solid #7ddcff24;border-radius:12px;background:#123b56;font-size:16px}
+.profile-data-copy{display:grid;gap:4px;min-width:0;flex:1}
+.profile-data-copy small{color:#91b1c8;font-size:9px}
+.profile-data-copy strong{color:#e5f7ff;font-size:12px;overflow-wrap:anywhere}
+.profile-data-mark{padding:5px 7px;border-radius:7px;background:#143b54;color:#9ee5ff;font-size:8px;font-weight:900}
+.profile-state-card{padding:16px;border:1px solid #83dcb13d;border-radius:19px;background:radial-gradient(circle at 100% 0%,#1e75452c,transparent 42%),linear-gradient(145deg,#103c2b,#09271d);box-shadow:0 9px 22px #0002}
+.profile-state-top{display:flex;align-items:center;gap:11px}
+.profile-state-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:14px;background:#1a593b;font-size:20px}
+.profile-state-copy{display:grid;gap:4px;flex:1;min-width:0}
+.profile-state-copy small{color:#a6d9b8;font-size:8px;font-weight:900;letter-spacing:1px}
+.profile-state-copy strong{color:#effff3;font-size:13px;overflow-wrap:anywhere}
+.profile-demo-chip{padding:5px 7px;border:1px solid #e8c16b55;border-radius:8px;background:#5b46233d;color:#ffdc9b;font-size:8px;font-weight:950}
+.profile-state-divider{height:1px;margin:14px 0;background:#ffffff19}
+.profile-vpn-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px}
+.profile-vpn-row span{color:#acd1ba}.profile-vpn-row strong{color:#ffdc9b;font-size:10px;text-align:right}
+.profile-state-card>p{margin:11px 0 0;color:#a9cdb6;font-size:10px;line-height:1.55}
+.profile-refresh{margin-top:13px;min-height:42px;font-size:11px}
+.profile-actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.profile-actions-grid button{position:relative;display:grid;grid-template-columns:34px 1fr 13px;grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:0;padding:12px;border:1px solid #76d7ff2c!important;border-radius:15px;background:linear-gradient(145deg,#123c55,#0a263b)!important;color:#effaff!important;text-align:left}
+.profile-actions-grid button>span{grid-row:span 2;width:33px;height:33px;display:grid;place-items:center;border-radius:10px;background:#1a4b67;font-size:16px}
+.profile-actions-grid button strong{font-size:11px}.profile-actions-grid button small{font-size:9px;color:#a1c2d7}.profile-actions-grid button>b{grid-column:3;grid-row:1/3;color:#8cdef8;font-size:14px}
+.profile-security-note{display:flex;gap:10px;margin:15px 0 5px;padding:13px;border:1px solid #7ddcff25;border-radius:15px;background:#0d2b405e}
+.profile-security-note>span{font-size:19px}.profile-security-note div{display:grid;gap:4px}.profile-security-note strong{font-size:11px;color:#d9f4ff}.profile-security-note small{font-size:9px;line-height:1.55;color:#9dbbd0}
+@media(max-width:360px){.profile-actions-grid{gap:7px}.profile-actions-grid button{padding:10px;column-gap:6px}.profile-actions-grid button strong{font-size:10px}}
+</style>
+\n</body>
 </html>
