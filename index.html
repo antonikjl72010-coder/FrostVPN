@@ -986,6 +986,11 @@ body{
         <div class="dash19-bottom"><span><i></i><b id="dash19Sync">Ожидаем данные</b></span><button type="button" onclick="refreshAll()">↻ Синхронизировать</button></div>
     </div>
 
+    <div class="frost-personal-home" id="frostPersonalHome">
+        <div class="frost-personal-home-head"><div><span>ТВОЁ ПРОСТРАНСТВО · V21</span><strong>Избранное</strong></div><button type="button" onclick="go('settings')">Настроить <b>→</b></button></div>
+        <div class="frost-personal-favorites" id="frostPersonalFavorites"></div>
+    </div>
+
     <div class="home-section-head">
         <div><span class="home-overline">ОБЗОР</span><h2>Состояние аккаунта</h2></div>
         <span class="home-live-label"><i></i> LIVE STATUS</span>
@@ -1467,6 +1472,28 @@ body{
  <div class="set10-card set10-link-card"><div class="set10-card-head"><div><strong>Центр безопасности</strong><small>Авторизация, устройства и приватность</small></div><span>🛡️</span></div><button type="button" class="set10-open-link" onclick="go('security')">Открыть центр безопасности <span>→</span></button></div>
  <div class="set10-group-title"><span>05</span><div><strong>Приватность и приложение</strong><small>Информация о сохранении настроек</small></div></div>
  <div class="set10-card"><div class="set10-privacy-row"><span>🔒</span><div><strong>Локальное хранение</strong><small>Выбранные акцент, плотность и анимации сохраняются в памяти браузера этого устройства. Они не отправляются на сервер.</small></div></div><div class="set10-privacy-row"><span>🧊</span><div><strong>FrostVPN Demo</strong><small>Настройки не создают VPN-туннель, не меняют подписку и не включают реальные платежи.</small></div></div><button type="button" class="set10-reset" onclick="resetFrostSettings()">↺ Сбросить настройки интерфейса</button><div id="set10Status" class="set10-status" role="status" aria-live="polite">Изменения применяются сразу и сохраняются автоматически.</div></div>
+ <div class="set10-group-title"><span>06</span><div><strong>Персонализация</strong><small>Сделай главную страницу своей</small></div></div>
+ <div class="set10-card frost21-personal-card">
+  <div class="set10-card-head"><div><strong>Твоё имя в приветствии</strong><small>Это имя видно только в интерфейсе на этом устройстве</small></div><span>✨</span></div>
+  <input id="frost21DisplayName" class="frost21-name-input" type="text" maxlength="24" placeholder="Например, Snuxy" autocomplete="nickname" aria-label="Имя для приветствия">
+  <div class="frost21-help">Оставь поле пустым, чтобы использовать имя из Telegram.</div>
+  <div class="frost21-fav-head"><strong>Избранные разделы</strong><small>Выбери до 6 быстрых переходов на главной</small></div>
+  <div id="frost21FavoritePicker" class="frost21-favorite-picker">
+   <button type="button" data-frost-favorite="profile" onclick="toggleFrostFavorite('profile')">👤 Профиль</button>
+   <button type="button" data-frost-favorite="subscription" onclick="toggleFrostFavorite('subscription')">💎 Подписка</button>
+   <button type="button" data-frost-favorite="servers" onclick="toggleFrostFavorite('servers')">🌍 Серверы</button>
+   <button type="button" data-frost-favorite="payments" onclick="toggleFrostFavorite('payments')">💳 Платежи</button>
+   <button type="button" data-frost-favorite="activity" onclick="toggleFrostFavorite('activity')">⭐ Активность</button>
+   <button type="button" data-frost-favorite="notifications" onclick="toggleFrostFavorite('notifications')">🔔 Уведомления</button>
+   <button type="button" data-frost-favorite="support" onclick="toggleFrostFavorite('support')">🛟 Поддержка</button>
+   <button type="button" data-frost-favorite="intelligence" onclick="toggleFrostFavorite('intelligence')">🧠 Аналитика</button>
+   <button type="button" data-frost-favorite="command" onclick="toggleFrostFavorite('command')">🎛️ Панель</button>
+   <button type="button" data-frost-favorite="whatsnew" onclick="toggleFrostFavorite('whatsnew')">📰 Новости</button>
+  </div>
+  <div class="frost21-count" id="frost21FavoriteCount" aria-live="polite">0 из 6 выбрано</div>
+  <div class="frost21-actions"><button type="button" onclick="saveFrostPersonalization()">Сохранить изменения</button><button type="button" onclick="resetFrostPersonalization()">Сбросить</button></div>
+  <div id="frost21Status" class="set10-status" role="status" aria-live="polite">Изменения хранятся только в браузере этого устройства.</div>
+ </div>
  <div class="set10-version"><span>❄ FROSTVPN</span><span>PERSONAL CONTROL CENTER</span></div>
 </section>
 
@@ -1690,6 +1717,109 @@ function resetFrostSettings() {
     setText("set10Status", "Настройки интерфейса сброшены до исходных.");
 }
 
+const FROST_PERSONAL_KEY = "frostvpn_personalization_v21";
+const FROST_FAVORITE_OPTIONS = [
+    {id:"profile",title:"Профиль",hint:"Данные аккаунта",icon:"👤"},
+    {id:"subscription",title:"Подписка",hint:"Тариф и срок действия",icon:"💎"},
+    {id:"servers",title:"Серверы",hint:"Регионы и статусы",icon:"🌍"},
+    {id:"payments",title:"Платежи",hint:"Заказы и история",icon:"💳"},
+    {id:"activity",title:"Активность",hint:"Задания и достижения",icon:"⭐"},
+    {id:"notifications",title:"Уведомления",hint:"Центр событий",icon:"🔔"},
+    {id:"support",title:"Поддержка",hint:"Помощь и обращения",icon:"🛟"},
+    {id:"intelligence",title:"Аналитика",hint:"Обзор аккаунта",icon:"🧠"},
+    {id:"command",title:"Панель",hint:"Центр управления",icon:"🎛️"},
+    {id:"whatsnew",title:"Новости",hint:"Последние обновления",icon:"📰"}
+];
+const FROST_DEFAULT_FAVORITES = ["profile","subscription","servers","payments"];
+
+function readFrostPersonalization() {
+    try {
+        const value = JSON.parse(localStorage.getItem(FROST_PERSONAL_KEY) || "{}");
+        return value && typeof value === "object" ? value : {};
+    } catch (_) { return {}; }
+}
+function getFrostFavorites() {
+    const saved = readFrostPersonalization().favorites;
+    const valid = Array.isArray(saved) ? saved.filter(id => FROST_FAVORITE_OPTIONS.some(item => item.id === id)) : FROST_DEFAULT_FAVORITES;
+    return [...new Set(valid)].slice(0,6);
+}
+function renderFrostPersonalFavorites() {
+    const host = document.getElementById("frostPersonalFavorites");
+    if (!host) return;
+    host.replaceChildren();
+    const favorites = getFrostFavorites();
+    if (!favorites.length) {
+        const empty = document.createElement("div");
+        empty.className = "frost21-empty";
+        empty.textContent = "Пока нет избранных разделов. Добавь их в настройках персонализации.";
+        host.append(empty);
+        return;
+    }
+    favorites.forEach(id => {
+        const item = FROST_FAVORITE_OPTIONS.find(option => option.id === id);
+        if (!item) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "frost21-favorite";
+        const icon = document.createElement("span");
+        icon.textContent = item.icon;
+        const copy = document.createElement("span");
+        copy.className = "frost21-favorite-copy";
+        const title = document.createElement("strong");
+        title.textContent = item.title;
+        const hint = document.createElement("small");
+        hint.textContent = item.hint;
+        copy.append(title,hint);
+        const arrow = document.createElement("b");
+        arrow.textContent = "→";
+        button.append(icon,copy,arrow);
+        button.addEventListener("click", () => go(item.id));
+        host.append(button);
+    });
+}
+function loadFrostPersonalization() {
+    const prefs = readFrostPersonalization();
+    const nameInput = document.getElementById("frost21DisplayName");
+    if (nameInput) nameInput.value = typeof prefs.displayName === "string" ? prefs.displayName : "";
+    const favorites = getFrostFavorites();
+    document.querySelectorAll("[data-frost-favorite]").forEach(button => {
+        const selected = favorites.includes(button.dataset.frostFavorite);
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    const count = document.getElementById("frost21FavoriteCount");
+    if (count) count.textContent = favorites.length + " из 6 выбрано";
+    const greeting = document.getElementById("homeGreetingName");
+    const telegramName = tg?.initDataUnsafe?.user?.first_name || "пользователь";
+    if (greeting) greeting.textContent = prefs.displayName || telegramName;
+    renderFrostPersonalFavorites();
+}
+function toggleFrostFavorite(id) {
+    if (!FROST_FAVORITE_OPTIONS.some(item => item.id === id)) return;
+    const prefs = readFrostPersonalization();
+    const favorites = getFrostFavorites();
+    const next = favorites.includes(id) ? favorites.filter(item => item !== id) : favorites.length < 6 ? [...favorites,id] : favorites;
+    try { localStorage.setItem(FROST_PERSONAL_KEY, JSON.stringify({...prefs,favorites:next})); } catch (_) {}
+    loadFrostPersonalization();
+    setText("frost21Status", favorites.includes(id) ? "Раздел убран из избранного." : favorites.length < 6 ? "Раздел добавлен в избранное." : "Можно выбрать не больше 6 разделов.");
+}
+function saveFrostPersonalization() {
+    const input = document.getElementById("frost21DisplayName");
+    const displayName = (input?.value || "").trim().replace(/\s+/g," ").slice(0,24);
+    const previous = readFrostPersonalization();
+    try { localStorage.setItem(FROST_PERSONAL_KEY, JSON.stringify({...previous,displayName})); } catch (_) {
+        setText("frost21Status","Не удалось сохранить настройки в браузере.");
+        return;
+    }
+    loadFrostPersonalization();
+    setText("frost21Status", displayName ? "Персональное приветствие сохранено на этом устройстве." : "Будет использоваться имя из Telegram.");
+}
+function resetFrostPersonalization() {
+    try { localStorage.removeItem(FROST_PERSONAL_KEY); } catch (_) {}
+    loadFrostPersonalization();
+    setText("frost21Status","Персонализация сброшена. Возвращены стандартные разделы.");
+}
+
 function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
@@ -1710,7 +1840,7 @@ function go(page) {
         '[data-page="' + page + '"]'
     )?.classList.add("active");
 
-    if (page === "settings") loadFrostSettings();
+    if (page === "settings") { loadFrostSettings(); loadFrostPersonalization(); }
     if (page === "security") refreshSecurityCenter();
     if (page === "payments") {
         loadPaymentPlans();
@@ -3157,6 +3287,7 @@ if (tg) {
 }
 
 showTelegramUser();
+loadFrostPersonalization();
 refreshAll();
 loadPublicPlans();
 loadNotifications();
@@ -4073,4 +4204,12 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 .frost-search-input-wrap{display:flex;align-items:center;gap:9px;padding:0 11px;border:1px solid #8bdfff55;border-radius:14px;background:#061a2b;box-shadow:0 0 0 3px #69d6ff0b}.frost-search-input-wrap>span{font-size:25px;color:#8ee4ff}.frost-search-input-wrap input{width:100%;min-width:0;padding:14px 0;border:0;outline:0;background:transparent;color:#f2fbff;font:inherit;font-size:13px}.frost-search-input-wrap input::placeholder{color:#7899af}.frost-search-input-wrap kbd{padding:4px 6px;border:1px solid #8bdfff2b;border-radius:6px;color:#8cb5ca;font-size:8px}.frost-search-meta{padding:12px 2px 8px;color:#91b5ca;font-size:10px}.frost-search-results{display:grid;gap:7px;overflow-y:auto;min-height:0;padding:2px 2px 5px}.frost-search-result{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:11px;border:1px solid #8bdfff20;border-radius:13px;background:#0d263b;color:#effaff;text-align:left}.frost-search-result:active{background:#164461}.frost-search-result-icon{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:11px;background:#174563;font-size:17px}.frost-search-result-copy{display:grid;gap:4px;flex:1;min-width:0}.frost-search-result-copy strong{font-size:11px;line-height:1.35;overflow-wrap:anywhere}.frost-search-result-copy small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#8eafc3;font-size:9px;line-height:1.4}.frost-search-result em{padding:4px 6px;border:1px solid #8bdfff25;border-radius:7px;color:#91dff6;font-size:8px;font-style:normal;white-space:nowrap}.frost-search-result>b{color:#8de7ff;font-size:15px}.frost-search-empty{padding:24px 12px;border:1px dashed #8bdfff30;border-radius:14px;color:#9ab8ca;font-size:11px;line-height:1.6;text-align:center}.frost-search-foot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #8bdfff20;color:#779bb1;font-size:8px;letter-spacing:.8px}.frost-search-open{overflow:hidden}
 @media(max-width:380px){.header{gap:7px}.frost-global-search-trigger{padding:8px 9px;gap:5px}.frost-global-search-trigger kbd{display:none}.header-badge{font-size:9px;padding:7px 8px}.frost-search-panel{padding:13px}.frost-search-result{gap:7px;padding:9px}.frost-search-result em{font-size:7px}}
 @media(prefers-reduced-motion:no-preference){.frost-search-panel{animation:frost-search-in .2s ease both}@keyframes frost-search-in{from{opacity:.6;transform:translateY(-8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}}
+</style>
+
+<style id="frost-personalization-v21">
+/* FROSTVPN PERSONALIZATION — V21 */
+.frost-personal-home{margin:17px 0 22px;padding:15px;border:1px solid #83ddff36;border-radius:20px;background:radial-gradient(circle at 100% 0%,#2875a633,transparent 42%),linear-gradient(145deg,#102d46,#0a1b2c);box-shadow:0 10px 28px #0003}.frost-personal-home-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.frost-personal-home-head>div{display:grid;gap:4px}.frost-personal-home-head>div>span{font-size:8px;letter-spacing:1.3px;color:#8ce4ff;font-weight:900}.frost-personal-home-head>div>strong{font-size:17px;color:#f0faff}.frost-personal-home-head>button{padding:8px 10px;border:1px solid #8bdfff3d;border-radius:10px;background:#17405b;color:#bceeff;font-size:9px;font-weight:800}.frost-personal-favorites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.frost21-favorite{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid #8bdfff24;border-radius:13px;background:#071e30b8;color:#effaff;text-align:left}.frost21-favorite>span:first-child{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;background:#174361;font-size:16px}.frost21-favorite-copy{display:grid;gap:3px;flex:1;min-width:0}.frost21-favorite-copy strong{font-size:10px;overflow-wrap:anywhere}.frost21-favorite-copy small{font-size:8px;color:#8eafc3;overflow-wrap:anywhere}.frost21-favorite>b{color:#8ce4ff;font-size:13px}.frost21-empty{grid-column:1/-1;padding:13px;border:1px dashed #8bdfff32;border-radius:12px;color:#9bb9cb;font-size:10px;line-height:1.5;text-align:center}
+.frost21-personal-card{overflow:hidden}.frost21-name-input{width:100%;margin-top:13px;padding:13px 14px;border:1px solid #83dfff48;border-radius:13px;outline:none;background:#071b2c;color:#f0faff;font:inherit;font-size:13px}.frost21-name-input:focus{border-color:#83e5ff;box-shadow:0 0 0 3px #69d6ff17}.frost21-name-input::placeholder{color:#7899af}.frost21-help{margin-top:6px;color:#8caabd;font-size:9px;line-height:1.5}.frost21-fav-head{display:grid;gap:4px;margin:20px 0 11px}.frost21-fav-head strong{font-size:13px;color:#eefaff}.frost21-fav-head small{font-size:10px;color:#8eafc3}.frost21-favorite-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.frost21-favorite-picker button{min-width:0;padding:10px 8px;border:1px solid #8bdfff24;border-radius:11px;background:#0b2134;color:#a8c2d3;font-size:10px;text-align:left}.frost21-favorite-picker button.selected{border-color:#75dfff99;background:linear-gradient(120deg,#164866,#12334c);color:#eafaff;box-shadow:inset 0 0 0 1px #8ce7ff18}.frost21-favorite-picker button.selected:before{content:"✓ ";color:#8ce9ff;font-weight:900}.frost21-count{margin-top:10px;color:#8edff6;font-size:9px;text-align:right}.frost21-actions{display:flex;gap:8px;margin-top:13px}.frost21-actions button{flex:1;padding:12px 9px;border:1px solid #83ddff55;border-radius:12px;background:linear-gradient(120deg,#1679a9,#2456a2);color:white;font-size:10px;font-weight:800}.frost21-actions button+button{flex:0 0 auto;background:#132d43;border-color:#8bdfff28;color:#b7d4e5}.frost21-personal-card .set10-status{margin-top:10px}
+@media(max-width:360px){.frost-personal-home{padding:12px}.frost-personal-favorites{gap:6px}.frost21-favorite{padding:8px;gap:7px}.frost21-favorite>span:first-child{flex-basis:28px;width:28px;height:28px}.frost21-favorite-copy strong{font-size:9px}.frost21-favorite-copy small{font-size:7px}.frost21-favorite-picker{gap:6px}.frost21-favorite-picker button{font-size:9px;padding:9px 7px}}
+@media(prefers-reduced-motion:no-preference){.frost21-favorite,.frost21-favorite-picker button{transition:background .15s,border-color .15s,transform .15s}.frost21-favorite:active{transform:scale(.98)}}
 </style>
