@@ -4068,6 +4068,34 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 @media(max-width:360px){.set10-hero{padding:15px}.set10-hero h2{font-size:21px}.set10-themes{gap:5px}.set10-theme{padding:9px 2px}.set10-theme span{font-size:7px}}
 </style>
 
+<style id="frost-global-snow-v22">
+#frost-snow-layer{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;contain:strict}
+#frost-snow-layer .frost-snowflake{position:absolute;top:-12vh;left:var(--snow-x);width:var(--snow-size);height:var(--snow-size);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#dff7ff 48%,#8bdfff 100%);opacity:var(--snow-opacity);filter:drop-shadow(0 0 4px #a9eaff88);animation:frost-snow-fall var(--snow-duration) var(--snow-delay) linear infinite;will-change:transform}
+@keyframes frost-snow-fall{0%{transform:translate3d(0,-12vh,0) rotate(0)}50%{transform:translate3d(var(--snow-drift),48vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--snow-drift)*-.35),112vh,0) rotate(360deg)}}
+html.frost-reduce-motion #frost-snow-layer{display:none!important}
+@media(prefers-reduced-motion:reduce){#frost-snow-layer{display:none!important}}
+@media(max-width:600px){#frost-snow-layer .frost-snowflake{filter:drop-shadow(0 0 2px #a9eaff66)}}
+</style>
+<div id="frost-snow-layer" aria-hidden="true"></div>
+<script id="frost-global-snow-script">
+(function(){
+  const layer=document.getElementById("frost-snow-layer");
+  if(!layer || layer.dataset.ready==="1") return;
+  layer.dataset.ready="1";
+  const count=window.matchMedia("(max-width: 600px)").matches?20:30;
+  for(let i=0;i<count;i++){
+    const flake=document.createElement("i");
+    flake.className="frost-snowflake";
+    flake.style.setProperty("--snow-x",(Math.random()*100)+"%");
+    flake.style.setProperty("--snow-size",(2+Math.random()*4)+"px");
+    flake.style.setProperty("--snow-opacity",(0.22+Math.random()*0.48).toFixed(2));
+    flake.style.setProperty("--snow-duration",(13+Math.random()*15)+"s");
+    flake.style.setProperty("--snow-delay",(-Math.random()*25)+"s");
+    flake.style.setProperty("--snow-drift",(Math.random()*90-45)+"px");
+    layer.appendChild(flake);
+  }
+})();
+</script>
 </body>
 </html>
 <style>
