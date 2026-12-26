@@ -7,7 +7,7 @@
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<title>FrostVPN 6.6 • Winter Edition</title>
+<title>FrostVPN 6.7 • Winter Edition</title>
 
 <style>
 * {
@@ -777,10 +777,10 @@ body{background-attachment:scroll!important}
         <div class="logo">❄️</div>
         <div>
             <div class="brand-name">FROSTVPN</div>
-            <div class="brand-version">PERSONAL CABINET • 6.6</div>
+            <div class="brand-version">PERSONAL CABINET • 6.7</div>
         </div>
     </div>
-    <div class="header-badge">❄ WINTER EDITION 6.6</div>
+    <div class="header-badge">❄ WINTER EDITION 6.7</div>
 </header>
 
 <!-- ГЛАВНАЯ -->
@@ -1128,7 +1128,7 @@ body{background-attachment:scroll!important}
     </div>
     <div class="card">
         <div class="card-title">📡 Состояние FrostVPN</div>
-        <div class="info"><span>Версия приложения</span><strong>6.0</strong></div>
+        <div class="info"><span>Версия приложения</span><strong>6.7</strong></div>
         <div class="info"><span>API</span><strong id="supportApi">Проверка...</strong></div>
         <div class="info"><span>VPN-сервер</span><strong>Не подключён</strong></div>
         <button class="action secondary" onclick="refreshAll()">Проверить систему</button>
@@ -2332,19 +2332,34 @@ window.loadTickets=async function(){
   if(!d.tickets?.length){box.textContent="Пока нет обращений.";return;}
   for(const t of d.tickets){
    const card=document.createElement("article");card.className="v6-ticket-card";
-   const title=document.createElement("strong");title.textContent="Обращение #"+t.id+" · "+(t.status==="closed"?"Закрыто":t.status==="waiting_user"?"Ожидает вас":t.status==="in_progress"?"В работе":"Новое");
-   const original=document.createElement("p");original.textContent=t.message;card.append(title,original);
-   if(t.reply){const answer=document.createElement("p");answer.className="v6-ticket-reply";answer.textContent="Ответ поддержки: "+t.reply;card.append(answer);}
+   const status=t.status==="closed"?"Закрыто":t.status==="waiting_user"?"Ожидает вас":t.status==="in_progress"?"В работе":"Новое";
+   const head=document.createElement("div");head.className="v6-ticket-head";
+   const title=document.createElement("strong");title.textContent="Обращение #"+t.id;
+   const chip=document.createElement("span");chip.className="v6-ticket-status";chip.textContent=status;
+   head.append(title,chip);card.append(head);
+   const timeline=document.createElement("div");timeline.className="v6-ticket-timeline";
+   const messages=Array.isArray(t.messages)&&t.messages.length?t.messages:[
+    {sender_type:"user",message:t.message,created_at:t.created_at},
+    ...(t.reply?[{sender_type:"admin",message:t.reply,created_at:t.replied_at||t.created_at}]:[])
+   ];
+   for(const entry of messages){
+    const bubble=document.createElement("div");bubble.className="v6-ticket-message "+(entry.sender_type==="admin"?"from-admin":"from-user");
+    const label=document.createElement("small");label.textContent=entry.sender_type==="admin"?"❄ Команда FrostVPN":"👤 Вы";
+    const content=document.createElement("p");content.textContent=entry.message;
+    const time=document.createElement("time");const parsed=new Date(entry.created_at);time.textContent=Number.isNaN(parsed.getTime())?"":parsed.toLocaleString("ru-RU");
+    bubble.append(label,content,time);timeline.append(bubble);
+   }
+   card.append(timeline);
    if(t.status!=="closed"){
-    const area=document.createElement("textarea");area.maxLength=1500;area.placeholder="Ответить в этом обращении...";
-    const btn=document.createElement("button");btn.className="action secondary";btn.textContent="Отправить ответ";
-    btn.addEventListener("click",async()=>{const message=area.value.trim();if(!message)return;btn.disabled=true;btn.textContent="Отправляем...";try{const rr=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"reply",ticket:t.id,message})});const dd=await rr.json();if(!rr.ok)throw Error(dd.error||"Ошибка");await loadTickets();}catch(e){btn.disabled=false;btn.textContent="Отправить ответ";alert("Не удалось отправить: "+e.message);}});
+    const area=document.createElement("textarea");area.maxLength=1500;area.placeholder="Написать сообщение в обращение...";
+    const btn=document.createElement("button");btn.className="action secondary";btn.textContent="Отправить сообщение";
+    btn.addEventListener("click",async()=>{const message=area.value.trim();if(!message)return;btn.disabled=true;btn.textContent="Отправляем...";try{const rr=await fetch(API_URL+"/webapp/support",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,action:"reply",ticket:t.id,message})});const dd=await rr.json();if(!rr.ok)throw Error(dd.error||"Ошибка");await loadTickets();}catch(e){btn.disabled=false;btn.textContent="Отправить сообщение";alert("Не удалось отправить: "+e.message);}});
     card.append(area,btn);
    }
    box.append(card);
   }
  }catch(e){box.textContent="Не удалось загрузить обращения: "+e.message;}
-};
+}
 })();
 </script>
 <style>
@@ -2364,6 +2379,9 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}body{min-height:100dvh;backg
 .nav{display:flex;justify-content:space-around;gap:2px;overflow-x:auto;scrollbar-width:none;backdrop-filter:blur(18px)}.nav::-webkit-scrollbar{display:none}.nav button{flex:1 0 0;min-width:0;white-space:nowrap}.nav button span{display:block}
 button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.55;cursor:wait}.card,.v6-plan-card,.payment-plan-panel{backdrop-filter:blur(8px)}
 @media(max-width:390px){.app{padding-left:12px;padding-right:12px}.v6-plan-grid{gap:8px}.v6-plan-card{padding:10px}.v6-plan-price{font-size:21px}.v6-plan-card-top strong{font-size:12px}.nav button{font-size:8px}.nav button span{font-size:18px}}@media(min-width:560px){.v6-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* FrostVPN 6.7 — threaded support conversation */
+.v6-ticket-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.v6-ticket-status{flex:none;padding:5px 8px;border:1px solid #78dfff33;border-radius:20px;background:#12334a;color:#b9edff;font-size:9px;font-weight:800}.v6-ticket-timeline{display:grid;gap:9px;margin:13px 0}.v6-ticket-message{max-width:94%;padding:11px 12px;border:1px solid #ffffff16;border-radius:14px}.v6-ticket-message.from-user{justify-self:end;background:linear-gradient(145deg,#123b58,#10283d);border-color:#6bcfff30}.v6-ticket-message.from-admin{justify-self:start;background:linear-gradient(145deg,#153b32,#0d2924);border-color:#73e8ad35}.v6-ticket-message small{display:block;color:#9fdfff;font-size:10px;font-weight:850}.v6-ticket-message p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#e5f5ff}.v6-ticket-message time{display:block;color:#8daabd;font-size:9px;text-align:right}.v6-ticket-card textarea{width:100%;min-height:75px;resize:vertical;padding:12px;border:1px solid #365a77;border-radius:13px;background:#071729;color:#effaff;font:inherit;margin:7px 0 10px}
 </style>
 <style>
 .activity-level-card{background:radial-gradient(circle at 100% 0%,#24618b55,transparent 45%),linear-gradient(145deg,#163d5c,#0a1a2b)}
