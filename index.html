@@ -982,6 +982,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 </section>
 
+<!-- АКТИВНОСТЬ И ДОСТИЖЕНИЯ -->
+<section id="activity" class="page">
+ <div class="section-heading">Моя активность</div>
+ <div class="section-desc">Уровни, задания и история демо-баллов FrostVPN.</div>
+ <div class="card activity-level-card">
+  <div class="activity-kicker">FROST RANK</div>
+  <div class="activity-level-row"><strong id="communityLevel">Новичок</strong><span id="communityPoints">0 баллов</span></div>
+  <div class="activity-progress"><span id="communityProgress"></span></div>
+  <div class="activity-level-meta"><span id="communityProgressText">Начни выполнять задания</span><span id="communityNextLevel">Следующий уровень: 25</span></div>
+  <div class="activity-stats"><div><strong id="communityReferrals">0</strong><small>Друзей приглашено</small></div><div><strong>DEMO</strong><small>Баллы без денежной ценности</small></div></div>
+ </div>
+ <div class="card"><div class="card-title">🎯 Задания и награды</div><div id="communityTasks" class="activity-task-list">Загружаем задания...</div></div>
+ <div class="card"><div class="card-title">📜 История операций</div><div class="muted">Начисления демо-баллов и тестовые заказы. Реальных списаний нет.</div><div id="communityHistory" class="activity-history">Загрузка...</div><button class="action secondary" type="button" onclick="loadCommunity()">↻ Обновить историю</button></div>
+</section>
+
 <!-- УВЕДОМЛЕНИЯ -->
 
 <section id="notifications" class="page">
@@ -1070,6 +1085,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
         <span>🌍</span>Серверы
     </button>
 
+    <button data-page="activity" onclick="go('activity')">
+        <span>⭐</span>Активность
+    </button>
+
     <button data-page="notifications" onclick="go('notifications')">
         <span>🔔</span>Уведомления
     </button>
@@ -1127,6 +1146,7 @@ function go(page) {
         loadUserPayments();
     }
     if (page === "support") loadTickets();
+    if (page === "activity") loadCommunity();
 
     window.scrollTo(0, 0);
 }
@@ -1681,6 +1701,111 @@ async function redeemPromo() {
     }
 }
 
+async function communityRequest(action = "list", task = "") {
+    if (!tg?.initData) throw new Error("Открой Mini App через Telegram.");
+    const response = await fetch(API_URL + "/webapp/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initData: tg.initData, action, task })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const messages = {
+            already_claimed: "Эта награда уже получена.",
+            task_not_completed: "Сначала выполни условия задания."
+        };
+        throw new Error(messages[data.error] || data.error || ("HTTP " + response.status));
+    }
+    return data;
+}
+
+async function claimCommunityTask(key, button) {
+    button.disabled = true;
+    button.textContent = "Начисляем...";
+    try {
+        const result = await communityRequest("claim", key);
+        await loadCommunity();
+        if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "Забрать награду";
+        alert(error.message);
+    }
+}
+
+async function loadCommunity() {
+    const tasksHost = document.getElementById("communityTasks");
+    const historyHost = document.getElementById("communityHistory");
+    if (!tasksHost || !historyHost) return;
+    tasksHost.textContent = "Загружаем задания...";
+    historyHost.textContent = "Загружаем историю...";
+    try {
+        const data = await communityRequest();
+        setText("communityLevel", data.level);
+        setText("communityPoints", data.points + " демо-баллов");
+        setText("communityReferrals", String(data.referrals));
+        const bar = document.getElementById("communityProgress");
+        if (bar) bar.style.width = data.progress + "%";
+        setText("communityProgressText", data.next_level
+            ? data.points + " / " + data.next_level.min + " баллов"
+            : "Максимальный уровень достигнут");
+        setText("communityNextLevel", data.next_level
+            ? "Следующий уровень: " + data.next_level.name
+            : "Максимальный уровень");
+
+        tasksHost.replaceChildren();
+        for (const task of data.tasks || []) {
+            const item = document.createElement("article");
+            item.className = "activity-task";
+            const copy = document.createElement("div");
+            copy.className = "activity-task-copy";
+            const title = document.createElement("strong");
+            title.textContent = task.title;
+            const desc = document.createElement("small");
+            desc.textContent = task.description + " · +" + task.reward + " баллов";
+            copy.append(title, desc);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "activity-claim";
+            if (task.claimed) {
+                button.textContent = "Получено ✓";
+                button.disabled = true;
+            } else if (task.claimable) {
+                button.textContent = "Забрать";
+                button.addEventListener("click", () => claimCommunityTask(task.key, button));
+            } else {
+                button.textContent = "В процессе";
+                button.disabled = true;
+            }
+            item.append(copy, button);
+            tasksHost.append(item);
+        }
+
+        historyHost.replaceChildren();
+        if (!(data.history || []).length) {
+            historyHost.textContent = "Пока нет операций. Выполни первое задание!";
+        } else {
+            for (const entry of data.history) {
+                const item = document.createElement("div");
+                item.className = "activity-history-item";
+                const title = document.createElement("strong");
+                title.textContent = entry.title;
+                const detail = document.createElement("div");
+                detail.className = "muted";
+                detail.textContent = entry.detail;
+                const date = document.createElement("small");
+                const parsed = new Date(entry.created_at);
+                date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU");
+                item.append(title, detail, date);
+                historyHost.append(item);
+            }
+        }
+    } catch (error) {
+        tasksHost.textContent = "Не удалось загрузить задания: " + error.message;
+        historyHost.textContent = "Не удалось загрузить историю.";
+    }
+}
+
 function refreshAll() {
     checkApi();
     loadProfile();
@@ -1907,5 +2032,26 @@ html{scroll-behavior:smooth;scroll-padding-top:18px}body{min-height:100dvh;backg
 button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.55;cursor:wait}.card,.v6-plan-card,.payment-plan-panel{backdrop-filter:blur(8px)}
 @media(max-width:390px){.app{padding-left:12px;padding-right:12px}.v6-plan-grid{gap:8px}.v6-plan-card{padding:10px}.v6-plan-price{font-size:21px}.v6-plan-card-top strong{font-size:12px}.nav button{font-size:8px}.nav button span{font-size:18px}}@media(min-width:560px){.v6-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<style>
+.activity-level-card{background:radial-gradient(circle at 100% 0%,#24618b55,transparent 45%),linear-gradient(145deg,#163d5c,#0a1a2b)}
+.activity-kicker{font-size:9px;letter-spacing:2px;color:#8ee4ff;font-weight:900}
+.activity-level-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0 13px}
+.activity-level-row strong{font-size:23px}.activity-level-row span{font-size:12px;color:#b8eaff}
+.activity-progress{height:10px;background:#061322;border:1px solid #6ac8ed33;border-radius:20px;overflow:hidden}
+.activity-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#238fca,#9beaff);transition:width .25s}
+.activity-level-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#a8bfd1;font-size:10px}
+.activity-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
+.activity-stats>div{padding:11px;border:1px solid #8bdcff20;border-radius:12px;background:#071a2b99}
+.activity-stats strong,.activity-stats small{display:block}.activity-stats strong{font-size:18px;color:#a9ecff}.activity-stats small{font-size:10px;color:#9bb4c9;margin-top:3px}
+.activity-task-list,.activity-history{display:grid;gap:9px;margin-top:12px}
+.activity-task{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--border);border-radius:13px;background:#091b2d}
+.activity-task-copy{display:grid;gap:4px;min-width:0}.activity-task-copy strong{font-size:12px}.activity-task-copy small{font-size:10px;color:#9eb6ca;line-height:1.45}
+.activity-claim{flex:none;padding:8px 10px;border:1px solid #68c9ed66;border-radius:10px;background:#155276;color:#eafaff;font-size:10px;font-weight:800}
+.activity-claim:disabled{opacity:.55;background:#172b3d;border-color:#365066}
+.activity-history-item{padding:10px 0;border-bottom:1px solid #ffffff16}.activity-history-item:last-child{border-bottom:0}
+.activity-history-item strong{font-size:12px}.activity-history-item small{display:block;color:#8fa9c0;font-size:10px;margin-top:4px}
+.nav{overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{flex:0 0 68px;min-width:68px}
+</style>
+
 </body>
 </html>
