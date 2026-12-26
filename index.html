@@ -1105,17 +1105,26 @@ body{background-attachment:scroll!important}
 
 <!-- АКТИВНОСТЬ И ДОСТИЖЕНИЯ -->
 <section id="activity" class="page">
- <div class="section-heading">Моя активность</div>
- <div class="section-desc">Уровни, задания и история демо-баллов FrostVPN.</div>
- <div class="card activity-level-card">
-  <div class="activity-kicker">FROST RANK</div>
-  <div class="activity-level-row"><strong id="communityLevel">Новичок</strong><span id="communityPoints">0 баллов</span></div>
-  <div class="activity-progress"><span id="communityProgress"></span></div>
-  <div class="activity-level-meta"><span id="communityProgressText">Начни выполнять задания</span><span id="communityNextLevel">Следующий уровень: 25</span></div>
-  <div class="activity-stats"><div><strong id="communityReferrals">0</strong><small>Друзей приглашено</small></div><div><strong>DEMO</strong><small>Баллы без денежной ценности</small></div></div>
+ <div class="activity-heading">
+  <div><div class="activity-kicker">FROST COMMUNITY</div><div class="section-heading">Активность</div><div class="section-desc">Твой прогресс, задания и история достижений.</div></div>
+  <div class="activity-heading-icon">🏆</div>
  </div>
- <div class="card"><div class="card-title">🎯 Задания и награды</div><div id="communityTasks" class="activity-task-list">Загружаем задания...</div></div>
- <div class="card"><div class="card-title">📜 История операций</div><div class="muted">Начисления демо-баллов и тестовые заказы. Реальных списаний нет.</div><div id="communityHistory" class="activity-history">Загрузка...</div><button class="action secondary" type="button" onclick="loadCommunity()">↻ Обновить историю</button></div>
+ <div class="activity-rank-hero">
+  <div class="activity-rank-top"><span class="activity-rank-label">ТВОЙ FROST RANK</span><span class="activity-demo-badge">DEMO POINTS</span></div>
+  <div class="activity-rank-main"><div class="activity-rank-emblem">❄️</div><div class="activity-rank-copy"><small>ТЕКУЩИЙ УРОВЕНЬ</small><strong id="communityLevel">Новичок</strong><span id="communityPoints">0 демо-баллов</span></div></div>
+  <div class="activity-progress-head"><span>Прогресс до следующего уровня</span><strong id="communityProgressText">Начни выполнять задания</strong></div>
+  <div class="activity-progress activity-progress-v2"><span id="communityProgress"></span></div>
+  <div class="activity-rank-bottom"><span>Следующая ступень</span><strong id="communityNextLevel">Следующий уровень: 25</strong></div>
+ </div>
+ <div class="activity-stats activity-stats-v2">
+  <div><span class="activity-stat-symbol">⭐</span><div><strong id="communityPointsShort">—</strong><small>Твои баллы</small></div></div>
+  <div><span class="activity-stat-symbol">👥</span><div><strong id="communityReferrals">0</strong><small>Приглашено друзей</small></div></div>
+ </div>
+ <div class="activity-section-heading"><div><span>🎯</span><div><strong>Задания и награды</strong><small>Выполняй доступные задания и забирай баллы</small></div></div><span class="activity-section-index">01</span></div>
+ <div class="card activity-panel"><div id="communityTasks" class="activity-task-list">Загружаем задания...</div></div>
+ <div class="activity-section-heading activity-history-heading-v2"><div><span>📜</span><div><strong>История операций</strong><small>Последние начисления и действия</small></div></div><span class="activity-section-index">02</span></div>
+ <div class="card activity-panel"><div id="communityHistory" class="activity-history">Загрузка...</div><button class="activity-refresh" type="button" onclick="loadCommunity()">↻ Обновить данные</button></div>
+ <div class="activity-demo-note"><span>ⓘ</span><p>Баллы FrostVPN — демонстрационная система активности. Они не являются деньгами, не имеют денежной ценности и не обмениваются на реальные выплаты или VPN-доступ.</p></div>
 </section>
 
 <!-- УВЕДОМЛЕНИЯ -->
@@ -2133,6 +2142,7 @@ async function loadCommunity() {
         const data = await communityRequest();
         setText("communityLevel", data.level);
         setText("communityPoints", data.points + " демо-баллов");
+        setText("communityPointsShort", String(data.points));
         setText("communityReferrals", String(data.referrals));
         const bar = document.getElementById("communityProgress");
         if (bar) bar.style.width = data.progress + "%";
@@ -2695,6 +2705,49 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .servers-refresh-button:disabled{opacity:.6}
 .servers-disclaimer{display:flex;gap:8px;margin:12px 2px 5px;color:#c9bd91;font-size:9px;line-height:1.55}.servers-disclaimer:first-letter{color:#f3ce72}
 @media(max-width:360px){.servers-overview{padding:14px}.servers-stats{gap:6px}.servers-stats>div{padding:9px 6px}.servers-stats small{font-size:7px}.servers-overview-foot{font-size:7px}.servers-node-status{font-size:7px;padding:5px 6px}.servers-refresh-panel{align-items:flex-start;flex-direction:column}.servers-refresh-button{width:100%}}
+</style>
+
+<style id="frost-activity-v5">
+.activity-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 2px 16px}
+.activity-heading .section-heading{margin:5px 0 3px}.activity-heading .section-desc{margin:0;max-width:290px}
+.activity-kicker{color:#8ce5ad;font-size:8px;font-weight:950;letter-spacing:1.8px}
+.activity-heading-icon{width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid #8ce2aa40;border-radius:17px;background:linear-gradient(145deg,#174d35,#0b3021);font-size:25px;box-shadow:0 8px 20px #0003}
+.activity-rank-hero{position:relative;overflow:hidden;padding:18px;border:1px solid #8ce2aa45;border-radius:22px;background:radial-gradient(circle at 100% 0%,#8ce2aa29,transparent 42%),linear-gradient(145deg,#145438,#0a3022 68%,#08271d);box-shadow:0 14px 30px #0003,inset 0 1px #ffffff12}
+.activity-rank-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.activity-rank-label{font-size:8px;font-weight:950;letter-spacing:1.6px;color:#b8f5c9}
+.activity-demo-badge{padding:5px 7px;border:1px solid #a3edbd45;border-radius:8px;background:#082b1d;color:#baf5ca;font-size:7px;font-weight:950;letter-spacing:.8px}
+.activity-rank-main{display:flex;align-items:center;gap:13px;margin:21px 0 19px}
+.activity-rank-emblem{width:58px;height:58px;display:grid;place-items:center;flex:none;border:1px solid #b0f2c65c;border-radius:18px;background:linear-gradient(145deg,#246e48,#10432e);font-size:29px;box-shadow:0 8px 20px #031b10aa}
+.activity-rank-copy{display:grid;gap:4px;min-width:0}.activity-rank-copy small{color:#a7d9b6;font-size:7px;font-weight:900;letter-spacing:1.4px}
+.activity-rank-copy strong{color:#f0fff4;font-size:23px;line-height:1.1;overflow-wrap:anywhere}.activity-rank-copy span{color:#b4edc4;font-size:10px}
+.activity-progress-head,.activity-rank-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9px}
+.activity-progress-head{margin-bottom:8px;color:#b5d9c0}.activity-progress-head strong{color:#e8ffed;text-align:right;font-size:9px}
+.activity-progress-v2{height:11px;border:1px solid #b0edc52b;background:#052317;border-radius:20px;overflow:hidden}
+.activity-progress-v2 span{background:linear-gradient(90deg,#4bbd78,#b2f6c6);box-shadow:0 0 12px #72e59b66}
+.activity-rank-bottom{margin-top:9px;color:#a6d2b4}.activity-rank-bottom strong{color:#d8ffe2;text-align:right}
+.activity-stats-v2{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:11px 0 22px}
+.activity-stats-v2>div{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #8ce2aa2e;border-radius:15px;background:linear-gradient(145deg,#103a29,#09281d)}
+.activity-stat-symbol{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:11px;background:#1a4b34;font-size:16px}
+.activity-stats-v2>div>div{display:grid;gap:3px;min-width:0}.activity-stats-v2 strong{color:#e9fff0;font-size:17px;line-height:1.1;overflow-wrap:anywhere}.activity-stats-v2 small{color:#a7cbb2;font-size:8px}
+.activity-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 3px 9px}
+.activity-section-heading>div{display:flex;align-items:center;gap:9px;min-width:0}
+.activity-section-heading>div>span{width:34px;height:34px;display:grid;place-items:center;border:1px solid #8ce2aa35;border-radius:11px;background:#103b29;font-size:16px}
+.activity-section-heading>div>div{display:grid;gap:3px;min-width:0}
+.activity-section-heading strong{font-size:12px;color:#effff3}.activity-section-heading small{font-size:8px;color:#a4c7af;line-height:1.35}
+.activity-section-index{color:#7eaf90;font-size:9px;font-weight:950;letter-spacing:1px}
+.activity-panel{padding:13px!important;border:1px solid #8ce2aa2c!important;border-radius:17px!important;background:linear-gradient(145deg,#103727,#09271d)!important}
+.activity-task-list,.activity-history{gap:8px;margin-top:0}
+.activity-task{padding:12px;border:1px solid #8ce2aa24;border-radius:13px;background:#08271c}
+.activity-task-copy strong{font-size:11px;color:#effff3}.activity-task-copy small{font-size:9px;color:#a6cbb2;line-height:1.5}
+.activity-claim{padding:8px 10px;border:1px solid #86e5a84f;border-radius:10px;background:linear-gradient(135deg,#17683e,#23864e);color:#effff3;font-size:9px;font-weight:900}
+.activity-claim:disabled{border-color:#496b56;background:#1b3527;color:#a4b9a9;opacity:.8}
+.activity-history-item{padding:11px 2px;border-bottom:1px solid #ffffff15}
+.activity-history-item strong{font-size:11px;color:#eaffef}.activity-history-item .muted{margin-top:4px;color:#a5c8b0;font-size:9px;line-height:1.45}
+.activity-history-item small{color:#83ad91;font-size:8px}
+.activity-refresh{width:100%;margin-top:12px;padding:11px;border:1px solid #83e6a844;border-radius:11px;background:#123f2b;color:#dffff0;font-size:10px;font-weight:850}
+.activity-demo-note{display:flex;gap:8px;margin:13px 3px 5px;padding:11px;border:1px solid #d6bd7440;border-radius:13px;background:#342d1b55;color:#d8c995}
+.activity-demo-note>span{flex:none;color:#f0d47f;font-size:13px}.activity-demo-note p{margin:0;font-size:8px;line-height:1.55}
+@media(max-width:360px){.activity-rank-hero{padding:15px}.activity-rank-copy strong{font-size:20px}.activity-stats-v2>div{padding:10px 8px;gap:7px}.activity-stat-symbol{width:30px;height:30px}.activity-task{align-items:flex-start}.activity-claim{padding:7px 8px}}
 </style>
 
 </body>
