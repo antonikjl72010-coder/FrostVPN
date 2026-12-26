@@ -1266,6 +1266,7 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
         </div>
     </div>
 
+    <div id="frostTrialNotice" class="frost-trial-notice" hidden aria-live="polite"></div>
     <div class="subscription-catalog-head">
         <div><div class="subscription-kicker">CHOOSE YOUR PLAN</div><h2>Каталог тарифов</h2><p>Выбери вариант, который тебе подходит.</p></div>
         <span class="subscription-catalog-icon">❄️</span>
@@ -2550,6 +2551,66 @@ async function userPaymentRequest(action = "list", planCode = "", paymentMethod 
     return data;
 }
 
+
+// FrostVPN demo catalogue. Prices are display-only; no payment is processed.
+const FROST_DEMO_CATALOG = {
+ frost_trial: { title: "Frost Trial", price_rub: 0, price_stars: 0, duration_days: 14, quota_gb: 2 },
+ frost_mini: { title: "Frost Mini", price_rub: 49, price_stars: 25, duration_days: 7, quota_gb: 5 },
+ frost_start: { title: "Frost Start", price_rub: 79, price_stars: 40, duration_days: 14, quota_gb: 10 },
+ frost_basic: { title: "Frost Basic", price_rub: 149, price_stars: 75, duration_days: 30, quota_gb: 20 },
+ frost_plus: { title: "Frost Plus", price_rub: 199, price_stars: 100, duration_days: 30, quota_gb: 50 },
+ frost_pro: { title: "Frost Pro", price_rub: 299, price_stars: 150, duration_days: 30, quota_gb: 100 },
+ frost_pro_plus: { title: "Frost Pro+", price_rub: 699, price_stars: 350, duration_days: 90, quota_gb: 150 },
+ frost_ultra: { title: "Frost Ultra", price_rub: 1199, price_stars: 600, duration_days: 180, quota_gb: 250 },
+ frost_max: { title: "Frost Max", price_rub: 1999, price_stars: 1000, duration_days: 365, quota_gb: 750 }
+};
+function getFrostDemoPlans(source) {
+ return Object.entries(FROST_DEMO_CATALOG).map(([code, values]) => {
+  const original = (source || []).find(item => item.code === code) || {};
+  return { ...original, ...values, code };
+ });
+}
+function frostTrialStorageKey() {
+ const userId = tg?.initDataUnsafe?.user?.id || "browser";
+ return "frostvpn_demo_trial_v1_" + userId;
+}
+function startFrostDemoTrial() {
+ const key = frostTrialStorageKey();
+ if (localStorage.getItem(key)) {
+  updateFrostDemoTrialNotice();
+  return;
+ }
+ const start = Date.now();
+ localStorage.setItem(key, JSON.stringify({ startedAt: start, endsAt: start + 14 * 86400000, reminded: [] }));
+ updateFrostDemoTrialNotice();
+}
+function updateFrostDemoTrialNotice() {
+ const host = document.getElementById("frostTrialNotice");
+ if (!host) return;
+ const raw = localStorage.getItem(frostTrialStorageKey());
+ if (!raw) {
+  host.hidden = false;
+  host.className = "frost-trial-notice";
+  host.innerHTML = '<strong>❄️ Frost Trial · 14 дней бесплатно</strong><p>Один демонстрационный пробный период на этом устройстве. Запуск не выдаёт VPN-доступ.</p><button type="button" class="action" onclick="startFrostDemoTrial()">Начать демо-период</button>';
+  return;
+ }
+ let trial;
+ try { trial = JSON.parse(raw); } catch (_) { localStorage.removeItem(frostTrialStorageKey()); updateFrostDemoTrialNotice(); return; }
+ const remaining = Number(trial.endsAt) - Date.now();
+ const days = Math.ceil(remaining / 86400000);
+ const reminded = Array.isArray(trial.reminded) ? trial.reminded : [];
+ let message = "";
+ if (remaining <= 0) message = "Пробный период завершён. Это демонстрационный таймер; платное продление не выполняется.";
+ else if (days <= 1 && !reminded.includes(1)) { message = "⏰ До окончания Frost Trial остался 1 день."; reminded.push(1); }
+ else if (days <= 3 && !reminded.includes(3)) { message = "⏰ До окончания Frost Trial осталось 3 дня."; reminded.push(3); }
+ else message = "Пробный период активен · осталось " + days + " дн.";
+ trial.reminded = reminded;
+ localStorage.setItem(frostTrialStorageKey(), JSON.stringify(trial));
+ host.hidden = false;
+ host.className = "frost-trial-notice" + (remaining <= 0 ? " is-ended" : "");
+ host.textContent = message;
+}
+
 async function loadPaymentPlans() {
     const select = document.getElementById("paymentPlanSelect");
     if (!select || select.dataset.loaded === "true") return;
@@ -2562,7 +2623,7 @@ async function loadPaymentPlans() {
         const response = await fetch(API_URL + "/webapp/plans");
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
-        for (const plan of (data.plans || [])) {
+        for (const plan of getFrostDemoPlans(data.plans)) {
             const option = document.createElement("option");
             option.value = plan.code;
             option.textContent = plan.title + " · " + Number(plan.price_stars || 0).toLocaleString("ru-RU") + " ⭐ / " + Number(plan.price_rub || 0).toLocaleString("ru-RU") + " ₽";
@@ -3034,20 +3095,22 @@ async function loadPublicPlans() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
         host.replaceChildren();
-        const plans = data.plans || [];
+        const plans = getFrostDemoPlans(data.plans);
+        updateFrostDemoTrialNotice();
         for (const plan of plans) {
             const card = document.createElement("article"); card.className = "v6-plan-card";
             const top = document.createElement("div"); top.className = "v6-plan-card-top";
             const name = document.createElement("strong"); name.textContent = plan.title;
             const badge = document.createElement("span"); badge.textContent = plan.code === "frost_max" ? "MAX" : (plan.code.includes("ultra") ? "ULTRA" : "FROST");
             top.append(name,badge);
-            const price = document.createElement("div"); price.className = "v6-plan-price"; price.textContent = Number(plan.price_stars).toLocaleString("ru-RU") + " ⭐";
+            const price = document.createElement("div"); price.className = "v6-plan-price"; price.textContent = Number(plan.price_rub).toLocaleString("ru-RU") + " ₽ · " + Number(plan.price_stars).toLocaleString("ru-RU") + " ⭐";
             const details = document.createElement("div"); details.className = "v6-plan-details";
             const quota = Number(plan.quota_gb) >= 1024 ? (Number(plan.quota_gb)/1024).toLocaleString("ru-RU") + " ТБ" : plan.quota_gb + " ГБ";
             details.textContent = quota + " трафика · " + plan.duration_days + " дней";
-            const button = document.createElement("button"); button.className = "action"; button.textContent = "Создать тестовую запись";
-            button.addEventListener("click",()=>activateTestPlan(plan.code,button));
-            const note = document.createElement("small"); note.className = "v6-plan-note"; note.textContent = "⭐ Telegram Stars · демо · без списания и VPN-доступа";
+            const button = document.createElement("button"); button.className = "action"; button.textContent = plan.code === "frost_trial" ? "Начать 14 дней бесплатно" : "Создать демо-запись";
+            if (plan.code === "frost_trial") button.addEventListener("click", startFrostDemoTrial);
+            else button.addEventListener("click",()=>activateTestPlan(plan.code,button));
+            const note = document.createElement("small"); note.className = "v6-plan-note"; note.textContent = plan.code === "frost_trial" ? "Один раз · локальный демо-таймер · без VPN-доступа" : "Цены для макета · без списания и VPN-доступа";
             card.append(top,price,details,button,note); host.append(card);
         }
         if (!plans.length) host.textContent = "Пока нет опубликованных тарифов.";
@@ -3390,6 +3453,8 @@ showTelegramUser();
 loadFrostPersonalization();
 refreshAll();
 loadPublicPlans();
+updateFrostDemoTrialNotice();
+setInterval(updateFrostDemoTrialNotice, 60000);
 loadNotifications();
 createSnow();
 checkAdminEntry();
@@ -4340,4 +4405,7 @@ html.frost-reduce-motion #frost-snow-layer{display:none!important}
 .frost21-personal-card{overflow:hidden}.frost21-name-input{width:100%;margin-top:13px;padding:13px 14px;border:1px solid #83dfff48;border-radius:13px;outline:none;background:#071b2c;color:#f0faff;font:inherit;font-size:13px}.frost21-name-input:focus{border-color:#83e5ff;box-shadow:0 0 0 3px #69d6ff17}.frost21-name-input::placeholder{color:#7899af}.frost21-help{margin-top:6px;color:#8caabd;font-size:9px;line-height:1.5}.frost21-fav-head{display:grid;gap:4px;margin:20px 0 11px}.frost21-fav-head strong{font-size:13px;color:#eefaff}.frost21-fav-head small{font-size:10px;color:#8eafc3}.frost21-favorite-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.frost21-favorite-picker button{min-width:0;padding:10px 8px;border:1px solid #8bdfff24;border-radius:11px;background:#0b2134;color:#a8c2d3;font-size:10px;text-align:left}.frost21-favorite-picker button.selected{border-color:#75dfff99;background:linear-gradient(120deg,#164866,#12334c);color:#eafaff;box-shadow:inset 0 0 0 1px #8ce7ff18}.frost21-favorite-picker button.selected:before{content:"✓ ";color:#8ce9ff;font-weight:900}.frost21-count{margin-top:10px;color:#8edff6;font-size:9px;text-align:right}.frost21-actions{display:flex;gap:8px;margin-top:13px}.frost21-actions button{flex:1;padding:12px 9px;border:1px solid #83ddff55;border-radius:12px;background:linear-gradient(120deg,#1679a9,#2456a2);color:white;font-size:10px;font-weight:800}.frost21-actions button+button{flex:0 0 auto;background:#132d43;border-color:#8bdfff28;color:#b7d4e5}.frost21-personal-card .set10-status{margin-top:10px}
 @media(max-width:360px){.frost-personal-home{padding:12px}.frost-personal-favorites{gap:6px}.frost21-favorite{padding:8px;gap:7px}.frost21-favorite>span:first-child{flex-basis:28px;width:28px;height:28px}.frost21-favorite-copy strong{font-size:9px}.frost21-favorite-copy small{font-size:7px}.frost21-favorite-picker{gap:6px}.frost21-favorite-picker button{font-size:9px;padding:9px 7px}}
 @media(prefers-reduced-motion:no-preference){.frost21-favorite,.frost21-favorite-picker button{transition:background .15s,border-color .15s,transform .15s}.frost21-favorite:active{transform:scale(.98)}}
+
+.frost-trial-notice{margin:14px 0;padding:16px 18px;border:1px solid rgba(99,190,255,.35);border-radius:18px;background:linear-gradient(135deg,rgba(22,78,112,.45),rgba(11,28,47,.9));color:#eaf7ff;line-height:1.5}
+.frost-trial-notice strong{display:block;font-size:16px}.frost-trial-notice p{margin:6px 0 12px;color:#b8d5e8;font-size:13px}.frost-trial-notice.is-ended{border-color:rgba(255,174,120,.45);background:linear-gradient(135deg,rgba(105,52,36,.35),rgba(30,25,31,.92))}
 </style>
