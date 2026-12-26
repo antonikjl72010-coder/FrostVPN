@@ -1007,6 +1007,24 @@ body{background-attachment:scroll!important}
         <button class="subscription-refresh" type="button" onclick="loadProfile()">↻ Обновить статус подписки</button>
     </div>
 
+    <div class="premium-experience">
+        <div class="premium-experience-glow"></div>
+        <div class="premium-experience-top"><span>FROSTVPN EXPERIENCE</span><b>V13 · MEMBERSHIP</b></div>
+        <div class="premium-experience-title">Твой тариф.<br><strong>Твои правила.</strong></div>
+        <p>Управляй подпиской в одном месте: изучай доступные планы, собирай CUSTOM и следи за статусом аккаунта.</p>
+        <div class="premium-feature-grid">
+            <div><span>◇</span><strong>Каталог</strong><small>Опубликованные тарифы</small></div>
+            <div><span>⌘</span><strong>CUSTOM</strong><small>Настройка объёма и срока</small></div>
+            <div><span>✦</span><strong>Бонусы</strong><small>Раздел промокодов</small></div>
+            <div><span>◷</span><strong>Контроль</strong><small>Статус и параметры плана</small></div>
+        </div>
+        <div class="premium-usage">
+            <div class="premium-usage-head"><strong>Использование трафика</strong><span id="premiumUsageLabel">Нет данных</span></div>
+            <div class="premium-usage-track"><span id="premiumUsageBar"></span></div>
+            <small id="premiumUsageHint">Показатель появится, когда сервер будет передавать статистику.</small>
+        </div>
+    </div>
+
     <div class="subscription-catalog-head">
         <div><div class="subscription-kicker">CHOOSE YOUR PLAN</div><h2>Каталог тарифов</h2><p>Выбери вариант, который тебе подходит.</p></div>
         <span class="subscription-catalog-icon">❄️</span>
@@ -1749,6 +1767,29 @@ async function loadProfile() {
             "subReset",
             sub.traffic_reset_rule || (data.vpn_server === "not_connected" ? "Нет данных" : "30-го числа каждого месяца")
         );
+
+        const usageBar = document.getElementById("premiumUsageBar");
+        const usageLabel = document.getElementById("premiumUsageLabel");
+        const usageHint = document.getElementById("premiumUsageHint");
+        const quotaValue = Number(sub.quota_gb);
+        const usedValue = Number(sub.used_gb);
+        const usageAvailable = data.vpn_server !== "not_connected" &&
+            sub.quota_gb != null && sub.used_gb != null &&
+            Number.isFinite(quotaValue) && quotaValue > 0 &&
+            Number.isFinite(usedValue) && usedValue >= 0;
+        if (usageBar && usageLabel && usageHint) {
+            if (usageAvailable) {
+                const percent = Math.max(0, Math.min(100, usedValue / quotaValue * 100));
+                usageBar.style.width = percent.toFixed(1) + "%";
+                usageLabel.textContent = percent.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + "%";
+                usageHint.textContent = usedValue.toLocaleString("ru-RU") + " из " +
+                    quotaValue.toLocaleString("ru-RU") + " ГБ использовано";
+            } else {
+                usageBar.style.width = "0%";
+                usageLabel.textContent = "Нет данных";
+                usageHint.textContent = "VPN-туннель не подключён или сервер не передал статистику трафика.";
+            }
+        }
         if (sub.expires_at) {
             const expiry = new Date(sub.expires_at);
             setText("subExpiry", Number.isNaN(expiry.getTime())
@@ -3359,3 +3400,27 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 
 </body>
 </html>
+<style>
+
+/* FROST PREMIUM EXPERIENCE V13 */
+.premium-experience{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 23px;padding:19px;border:1px solid #8ce2ff42;border-radius:24px;background:radial-gradient(ellipse at 92% 0%,#42c9ff30,transparent 38%),radial-gradient(ellipse at 0% 100%,#7d7bff20,transparent 42%),linear-gradient(145deg,#102d4c 0%,#091a30 62%,#101d3c 100%);box-shadow:0 16px 38px #020b1a66}
+.premium-experience-glow{position:absolute;z-index:-1;right:-55px;top:65px;width:160px;height:160px;border-radius:50%;background:#55cfff18;filter:blur(35px);pointer-events:none}
+.premium-experience-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#8edfff;font-size:8px;font-weight:950;letter-spacing:1.5px}
+.premium-experience-top b{padding:5px 7px;border:1px solid #8ce2ff35;border-radius:8px;background:#9bdfff0d;color:#b8eaff;font-size:7px;letter-spacing:1px}
+.premium-experience-title{margin:19px 0 8px;color:#f1f9ff;font-size:27px;font-weight:850;line-height:1.08;letter-spacing:-1px}
+.premium-experience-title strong{color:#8be2ff}
+.premium-experience>p{max-width:330px;margin:0;color:#a8c5dc;font-size:10px;line-height:1.6}
+.premium-feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.premium-feature-grid>div{display:grid;grid-template-columns:27px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;padding:10px;border:1px solid #9edfff1b;border-radius:13px;background:#06182b99}
+.premium-feature-grid>div>span{grid-row:1/3;display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#69cfff19;color:#9be7ff;font-size:16px}
+.premium-feature-grid strong{color:#eaf8ff;font-size:10px}
+.premium-feature-grid small{margin-top:3px;color:#91aec5;font-size:8px;line-height:1.35}
+.premium-usage{margin-top:14px;padding:12px;border:1px solid #83dfff2c;border-radius:14px;background:#0416299c}
+.premium-usage-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.premium-usage-head strong{color:#e9f8ff;font-size:9px}.premium-usage-head span{color:#9ce7ff;font-size:9px;font-weight:850}
+.premium-usage-track{height:7px;margin:10px 0 7px;overflow:hidden;border-radius:20px;background:#29445c}
+.premium-usage-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#4bbfff,#a0f1ff);transition:width .35s ease}
+.premium-usage>small{color:#8eabc1;font-size:8px;line-height:1.4}
+@media(max-width:360px){.premium-experience{padding:15px}.premium-experience-title{font-size:24px}.premium-feature-grid>div{padding:8px}}
+
+</style>
