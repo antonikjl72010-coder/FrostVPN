@@ -1167,6 +1167,21 @@ input,textarea,select,.field{background:rgba(5,19,33,.72)!important;border-color
         <div class="profile2-sync"><span class="profile2-sync-dot"></span><span id="profile2SyncText">Ожидаем синхронизацию профиля</span></div>
     </div>
 
+    <div class="profile-v8-stats-card">
+        <div class="profile-v8-section-head"><div><span class="profile2-kicker">ACCOUNT INSIGHTS</span><strong>Статистика аккаунта</strong></div><span>✧</span></div>
+        <div class="profile-v8-stat-grid">
+            <div><small>📅 С НАМИ</small><strong id="profileV8Age">—</strong><span>дней</span></div>
+            <div><small>🧾 ДЕМО-ЗАКАЗЫ</small><strong id="profileV8Orders">—</strong><span>записей</span></div>
+            <div><small>🛟 ОБРАЩЕНИЯ</small><strong id="profileV8Tickets">—</strong><span>тикетов</span></div>
+            <div><small>⭐ ДЕМО-БАЛЛЫ</small><strong id="profileV8Points">—</strong><span>баллов</span></div>
+        </div>
+        <div class="profile-v8-referrals">👥 Приглашено участников <strong id="profileV8Referrals">—</strong></div>
+    </div>
+    <div class="profile-v8-history-card">
+        <div class="profile-v8-section-head"><div><span class="profile2-kicker">ACCOUNT TIMELINE</span><strong>История аккаунта</strong></div><span>◷</span></div>
+        <div id="profileV8History" class="profile-v8-history" aria-live="polite"><div class="profile-v8-history-empty">История появится после синхронизации.</div></div>
+        <p>История показывает события Mini App. Заказы и баллы здесь демонстрационные.</p>
+    </div>
     <div class="profile2-achievements">
         <div class="profile2-achievements-head"><div><span class="profile2-kicker">ACCOUNT MILESTONES</span><strong>Статус аккаунта</strong></div><span>✦</span></div>
         <div class="profile2-badges">
@@ -2236,7 +2251,48 @@ function copyFrostProfileId() {
 function updateFrostProfileOverview(data, sub, active) {
     const user = tg?.initDataUnsafe?.user;
     const id = user?.id ? String(user.id) : "";
-    setText("profile2Id", id || "Нет Telegram ID");
+    const profile = data.profile || {};
+    const stats = profile.stats || {};
+    const frostId = profile.frost_id || "";
+    setText("profile2Id", frostId || "Нет Frost ID");
+    setText("profileV8Age", profile.account_age_days ?? "—");
+    setText("profileV8Orders", stats.demo_orders ?? 0);
+    setText("profileV8Tickets", stats.support_tickets ?? 0);
+    setText("profileV8Points", stats.community_points ?? 0);
+    setText("profileV8Referrals", stats.referrals ?? 0);
+    const historyHost = document.getElementById("profileV8History");
+    if (historyHost) {
+        historyHost.replaceChildren();
+        const events = Array.isArray(profile.events) ? profile.events : [];
+        for (const event of events) {
+            const item = document.createElement("article");
+            item.className = "profile-v8-event";
+            const marker = document.createElement("span");
+            marker.className = "profile-v8-event-marker";
+            marker.textContent = event.event_type === "demo_order" ? "🧾" :
+                event.event_type === "support_ticket" ? "🛟" :
+                event.event_type === "account_created" ? "❄️" : "🔐";
+            const copy = document.createElement("div");
+            copy.className = "profile-v8-event-copy";
+            const title = document.createElement("strong");
+            title.textContent = event.title || "Событие аккаунта";
+            const description = document.createElement("small");
+            description.textContent = event.description || "";
+            const date = document.createElement("time");
+            const parsedDate = new Date(event.created_at);
+            date.textContent = Number.isNaN(parsedDate.getTime()) ? "" :
+                parsedDate.toLocaleString("ru-RU", {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+            copy.append(title, description);
+            item.append(marker, copy, date);
+            historyHost.append(item);
+        }
+        if (!events.length) {
+            const empty = document.createElement("div");
+            empty.className = "profile-v8-history-empty";
+            empty.textContent = "Пока нет событий. Они появятся по мере использования Mini App.";
+            historyHost.append(empty);
+        }
+    }
     setText("profile2Plan", active ? (sub.plan_title || sub.plan || "Тестовый тариф") : "Нет тарифа");
     const expiry = sub.expires_at ? new Date(sub.expires_at) : null;
     if (expiry && !Number.isNaN(expiry.getTime())) {
@@ -4464,6 +4520,28 @@ html.frost-reduce-motion #frost-snow-layer{display:none!important}
 
 <style id="frost-profile-v18">
 /* FROSTVPN PROFILE 2.0 — V18 */
+.profile-v8-stats-card,.profile-v8-history-card{margin:13px 0;padding:16px;border:1px solid rgba(135,205,255,.18);border-radius:20px;background:linear-gradient(145deg,rgba(17,42,64,.96),rgba(8,23,38,.96));box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.profile-v8-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.profile-v8-section-head>div{display:grid;gap:4px}
+.profile-v8-section-head>div>strong{font-size:15px;color:#eff8ff}
+.profile-v8-section-head>span{font-size:21px;color:#8bdcff}
+.profile-v8-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.profile-v8-stat-grid>div{display:grid;grid-template-columns:1fr auto;gap:3px 6px;padding:12px;border:1px solid rgba(139,211,255,.12);border-radius:14px;background:rgba(5,18,31,.45)}
+.profile-v8-stat-grid small{grid-column:1/-1;color:#8fa9c1;font-size:8px;letter-spacing:.6px}
+.profile-v8-stat-grid strong{font-size:22px;color:#f0f9ff}
+.profile-v8-stat-grid span{align-self:end;color:#8fa9c1;font-size:9px;padding-bottom:3px}
+.profile-v8-referrals{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:11px 12px;border-radius:12px;background:rgba(118,193,240,.08);font-size:10px;color:#b9cee0}
+.profile-v8-referrals strong{color:#eaf8ff;font-size:13px}
+.profile-v8-history{display:grid;gap:0}
+.profile-v8-event{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:start;gap:9px;padding:11px 0;border-bottom:1px solid rgba(143,190,224,.1)}
+.profile-v8-event:last-child{border-bottom:0}
+.profile-v8-event-marker{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(127,202,255,.1)}
+.profile-v8-event-copy{display:grid;gap:3px;min-width:0}
+.profile-v8-event-copy strong{font-size:10px;color:#eaf6ff}
+.profile-v8-event-copy small{font-size:9px;line-height:1.45;color:#8fa9c1}
+.profile-v8-event time{font-size:8px;color:#7993aa;white-space:nowrap}
+.profile-v8-history-empty{padding:14px 4px;color:#8fa9c1;font-size:10px;text-align:center}
+.profile-v8-history-card>p{margin:10px 0 0;color:#7894ab;font-size:9px;line-height:1.5}
 .profile2-overview,.profile2-achievements{position:relative;overflow:hidden;margin:14px 0;padding:17px;border:1px solid rgba(126,211,255,.23);border-radius:22px;background:radial-gradient(circle at 100% 0%,rgba(69,178,231,.2),transparent 40%),linear-gradient(145deg,#12344e,#091d30);box-shadow:0 12px 30px #0003,inset 0 1px #ffffff0d}
 .profile2-overview-head,.profile2-achievements-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .profile2-overview-head>div,.profile2-achievements-head>div{display:grid;gap:5px}.profile2-kicker{font-size:8px;font-weight:900;letter-spacing:1.6px;color:#8bdfff}.profile2-overview-head strong,.profile2-achievements-head strong{font-size:17px;color:#f0f9ff}.profile2-orbit{display:grid;place-items:center;width:37px;height:37px;border:1px solid #8bdfff55;border-radius:13px;background:#1a5270;color:#c9f5ff;font-size:21px}
