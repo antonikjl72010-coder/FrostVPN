@@ -3633,3 +3633,137 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 @media(max-width:350px){.cmd15-hero{padding:16px}.cmd15-status-grid article{padding:10px}.cmd15-actions button{padding:9px}}
 
 </style>
+
+<style id="frost-design-system-v16">
+
+/* FROSTVPN DESIGN SYSTEM V16 — unified visual language */
+:root{
+ --frost-v16-bg:#071522;
+ --frost-v16-surface:#10283d;
+ --frost-v16-surface-2:#0b2033;
+ --frost-v16-line:rgba(139,215,248,.19);
+ --frost-v16-ice:#a8eaff;
+ --frost-v16-blue:#278fc4;
+ --frost-v16-text:#eff9ff;
+ --frost-v16-muted:#9bb6ca;
+ --frost-v16-radius:18px;
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 50% -14%,rgba(38,137,190,.25),transparent 47%),
+  linear-gradient(180deg,#081a2a 0%,#071522 60%,#081827 100%)!important;
+ color:var(--frost-v16-text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+.app{max-width:620px}
+.header{align-items:center}
+.logo{
+ background:linear-gradient(145deg,#38b8e9,#17466f 76%)!important;
+ border:1px solid #9ce8ff70!important;
+ box-shadow:0 7px 24px #159ee333,inset 0 1px #ffffff55!important;
+}
+.brand-name{letter-spacing:2px}
+.header-badge{
+ background:linear-gradient(135deg,#123b58,#10243a)!important;
+ color:#c4f1ff!important;border-color:#76dfff55!important;
+}
+.page.active{animation:frostV16Enter .2s ease both}
+@keyframes frostV16Enter{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page .section-heading{color:#f0f9ff;letter-spacing:-.65px}
+.page .section-desc{color:#9bb6ca}
+.page .card,.page .sec12-card,.page .intel14-card,.page .cmd15-notice{
+ background:linear-gradient(145deg,rgba(17,43,65,.98),rgba(9,27,44,.99))!important;
+ border:1px solid var(--frost-v16-line)!important;
+ border-radius:var(--frost-v16-radius)!important;
+ box-shadow:0 7px 20px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)!important;
+}
+.page .hero,.page .payment-hero,.page .home-welcome,.page .intel14-hero,.page .cmd15-hero{
+ background:
+  radial-gradient(circle at 100% 0%,rgba(65,190,238,.2),transparent 43%),
+  linear-gradient(145deg,#17476a,#0b2035 76%)!important;
+ border:1px solid rgba(133,220,250,.32)!important;
+ box-shadow:0 13px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.055)!important;
+}
+.page .card-title,.page .home-section-head h2{color:#eff9ff}
+.page .muted,.page .info span:first-child{color:#9bb6ca}
+.page button:not(.nav button),.page .action,.page .payment-submit{
+ border-radius:13px;
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.page button:not(.nav button):active{transform:scale(.985)}
+.page button.primary,.page .action:not(.secondary),.page .payment-submit,
+.page .intel14-action,.page .intel14-refresh,.page .cmd15-refresh{
+ background:linear-gradient(110deg,#1679aa,#258fc0 58%,#286db2)!important;
+ border:1px solid rgba(150,229,255,.42)!important;
+ color:#f3fbff!important;
+ box-shadow:0 6px 16px rgba(21,132,190,.17)!important;
+}
+.page .action.secondary,.page button.secondary{
+ background:linear-gradient(145deg,#173951,#102a40)!important;
+ border:1px solid rgba(127,196,229,.27)!important;color:#d9f3ff!important;
+}
+.page input,.page textarea,.page select,.page .field{
+ border-radius:12px;
+ background:#081d2e!important;color:#eff9ff!important;
+ border-color:rgba(132,202,236,.28)!important;
+}
+.page input::placeholder,.page textarea::placeholder{color:#7896ad}
+.page .nav{background:rgba(5,17,29,.97)!important;border-color:rgba(139,215,248,.2)!important}
+.nav button{transition:background .16s ease,color .16s ease}
+.nav button.active{
+ background:linear-gradient(180deg,#194967,#102d46)!important;
+ color:#c8f2ff!important;border:1px solid rgba(129,220,250,.22)!important;
+}
+.page .home-status-card,.page .home-shortcut,.page .home-notice,
+.page .intel14-stat,.page .cmd15-status-grid article,.page .cmd15-actions button{
+ background:linear-gradient(145deg,#12334e,#0b2135)!important;
+ border-color:rgba(132,207,240,.2)!important;
+}
+.page .home-kicker,.page .home-overline,.page .cmd15-kicker,
+.page .intel14-kicker{color:#8edfff}
+.page .home-demo-pill,.page .home-version-pill{
+ border-color:rgba(142,222,255,.25)!important;
+}
+.page .home-welcome-bottom{gap:7px}
+.page .support-shortcut,.page .connection{
+ background:linear-gradient(110deg,#143b58,#10283e)!important;
+ border-color:rgba(126,207,242,.24)!important;
+}
+.page .notification-item,.page .notification-item.is-unread{
+ background:linear-gradient(145deg,#12334d,#0b2135)!important;
+ border-color:rgba(132,207,240,.22)!important;
+}
+.page .notification-item.is-unread{border-color:rgba(106,213,255,.48)!important}
+.page .payment-test-banner,.page .demo-checkout-panel{
+ background:linear-gradient(145deg,#143b58,#0b2035)!important;
+ border-color:rgba(126,207,242,.25)!important;
+}
+.page .set10-theme,.page .set10-control,.page .sec12-info,.page .sec12-steps{
+ border-color:rgba(132,207,240,.2)!important;
+}
+.page a{color:#8fddff}
+.page button:focus-visible,.page input:focus-visible,.page textarea:focus-visible,
+.page select:focus-visible,.nav button:focus-visible{
+ outline:2px solid #a6eaff!important;outline-offset:3px;
+}
+@media(hover:hover){
+ .page .card,.page .home-shortcut,.page .cmd15-actions button{
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+ }
+ .page .home-shortcut:hover,.page .cmd15-actions button:hover{
+  transform:translateY(-2px);border-color:rgba(142,225,255,.4)!important;
+  box-shadow:0 9px 22px rgba(0,0,0,.22)!important;
+ }
+}
+@media(max-width:380px){
+ .app{padding-left:12px;padding-right:12px}
+ .page .card{border-radius:16px!important}
+ .page .section-heading{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .page.active{animation:none}
+}
+
+</style>
