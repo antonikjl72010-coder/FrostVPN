@@ -120,14 +120,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <h2>🎁 Создать розыгрыш</h2>
 <p class="muted">Настрой бесплатный демонстрационный розыгрыш и проверь параметры перед публикацией.</p>
 <div class="draw-layout"><div class="draw-settings">
+<label for="drawTheme">🎨 Оформление</label><select class="field" id="drawTheme"><option value="frost">❄️ Frost Glass</option><option value="gold">🏆 Gold</option><option value="night">🌙 Night</option></select>
+<label for="drawCustom">📝 Текст объявления</label><textarea class="field" id="drawCustom" maxlength="800" rows="4" placeholder="Необязательный текст для канала"></textarea><small id="drawTextCount" class="muted">0 / 800</small>
 <label for="drawPrize">01 · 🎁 Приз</label><select class="field" id="drawPrize"></select>
 <label for="drawCount">02 · 🏆 Победители</label><select class="field" id="drawCount"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select>
 <label for="drawHours">03 · ⏳ Длительность</label><select class="field" id="drawHours"><option value="1">1 час</option><option value="24">1 день</option><option value="72">3 дня</option><option value="168">7 дней</option></select>
-</div><div class="draw-preview"><div class="draw-kicker">ПРЕДПРОСМОТР</div><h3>🎉 Розыгрыш FrostVPN</h3>
+</div><div class="draw-preview"><div class="draw-kicker">ПРЕДПРОСМОТР</div><h3 id="drawPreviewHeading">❄️ FROSTVPN • РОЗЫГРЫШ</h3><p id="drawPreviewText" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
 <div class="draw-prize" id="drawPreviewPrize"></div>
 <div class="draw-detail">🏆 <span id="drawPreviewCount"></span></div>
 <div class="draw-detail">⏳ <span id="drawPreviewTime"></span></div>
-<div class="draw-detail">📅 Окончание: <span id="drawPreviewEnd"></span></div>
+<div class="draw-detail">📅 Окончание: <span id="drawPreviewEnd"></span></div><div class="draw-detail">⏱ <span id="drawCountdown"></span></div>
 <p class="muted">Участие бесплатное · Приз демонстрационный</p></div></div>
 <button class="primary" id="createDraw">🚀 Создать и опубликовать</button><p id="drawFeedback" class="muted" role="status"></p>
 </div>
@@ -385,18 +387,24 @@ const drawPrizes=["7 дней подписки","14 дней подписки","
 for(const prize of drawPrizes){const o=document.createElement("option");o.value=prize;o.textContent=prize;$("drawPrize").append(o)}
 function updateDrawPreview(){
  const prize=$("drawPrize"),count=$("drawCount"),hours=$("drawHours");
+ const theme=$("drawTheme").value,custom=$("drawCustom").value;
+ $("drawPreviewHeading").textContent={frost:"❄️ FROSTVPN • РОЗЫГРЫШ",gold:"🏆 FROSTVPN • ПРИЗОВОЙ РОЗЫГРЫШ",night:"🌙 FROSTVPN • РОЗЫГРЫШ"}[theme];
+ $("drawPreviewText").textContent=custom;
+ $("drawTextCount").textContent=custom.length+" / 800";
+ document.querySelector(".draw-preview").style.background={frost:"linear-gradient(135deg,#193c58,#0b1c31)",gold:"linear-gradient(135deg,#55421c,#201b13)",night:"linear-gradient(135deg,#322654,#101326)"}[theme];
  $("drawPreviewPrize").textContent=prize.value||"Выбери приз";
  $("drawPreviewCount").textContent="Победителей: "+count.value;
  $("drawPreviewTime").textContent=hours.selectedOptions[0]?.textContent||"";
  $("drawPreviewEnd").textContent=new Date(Date.now()+Number(hours.value)*3600000).toLocaleString("ru-RU");
 }
+$("drawCustom").addEventListener("input",updateDrawPreview);$("drawTheme").addEventListener("change",updateDrawPreview);
 for(const id of ["drawPrize","drawCount","drawHours"])$(id).addEventListener("change",updateDrawPreview);
 updateDrawPreview();
 $("createDraw").onclick=async()=>{
  const prize=$("drawPrize").value,winners_count=Number($("drawCount").value),hours=Number($("drawHours").value);
  if(!confirm("Опубликовать розыгрыш?\nПриз: "+prize+"\nПобедителей: "+winners_count+"\nДлительность: "+$("drawHours").selectedOptions[0].textContent+"\nПриз демонстрационный."))return;
  const b=$("createDraw"),f=$("drawFeedback");b.disabled=true;f.textContent="Создание…";
- try{const d=await api("/webapp/admin/giveaways/create","POST",{prize,winners_count,hours});f.textContent="Розыгрыш #"+d.id+" создан. Публикация поставлена в очередь.";await loadCommunity()}
+ try{const d=await api("/webapp/admin/giveaways/create","POST",{prize,winners_count,hours,theme:$("drawTheme").value,custom_text:$("drawCustom").value});f.textContent="Розыгрыш #"+d.id+" создан. Публикация поставлена в очередь.";await loadCommunity()}
  catch(e){f.textContent="Ошибка: "+e.message}finally{b.disabled=false}
 };
 async function loadCommunity(){
@@ -416,8 +424,8 @@ async function loadCommunity(){
    const title=document.createElement("strong");title.textContent="#"+g.id+" · "+g.prize;
    const info=document.createElement("div");info.className="muted";
    const status={open:"Открыт",finished:"Завершён",cancelled:"Отменён"}[g.status]||g.status;
-   info.textContent=status+" · Победителей: "+g.winners_count+(g.ends_at?" · До: "+fmt(g.ends_at):"");
-   item.append(title,info);
+   info.textContent=status+" · Мест: "+g.winners_count+" · Участников: "+(g.participants??0)+" · Победителей: "+(g.winners??0)+(g.ends_at?" · До: "+fmt(g.ends_at):"")+(g.announce_pending?" · Публикация в очереди":"")+(g.result_pending?" · Итоги в очереди":"");
+   item.append(title,info); if(g.status==="open"&&g.ends_at){const t=document.createElement("small");t.dataset.giveEnd=g.ends_at;t.className="muted";item.append(t);updateGiveCountdowns();}
    if(g.status==="open"){
     const actions=document.createElement("div");actions.className="actions";actions.style.marginTop="10px";
     for(const [action,label] of [["finish","🏁 Завершить"],["cancel","❌ Отменить"]]){
@@ -466,4 +474,11 @@ async function loadTeamOverview(){
  }catch(e){members.textContent="Не удалось загрузить команду: "+e.message;history.textContent="История недоступна."}
 }
 </script>
-</body></html>
+<script>
+function updateGiveCountdowns(){
+ const format=ms=>{const sec=Math.max(0,Math.floor(ms/1000));return Math.floor(sec/3600)+"ч "+Math.floor(sec%3600/60)+"м "+sec%60+"с"};
+ const preview=$("drawCountdown");if(preview)preview.textContent=format(Number($("drawHours").value)*3600000);
+ document.querySelectorAll("[data-give-end]").forEach(n=>{const ms=Date.parse(n.dataset.giveEnd)-Date.now();n.textContent=ms>0?"⏳ Осталось: "+format(ms):"⏳ Ожидает завершения"});
+}
+setInterval(updateGiveCountdowns,1000);updateGiveCountdowns();
+</script></body></html>
