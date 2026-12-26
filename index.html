@@ -2774,15 +2774,15 @@ function setupDemoCardInputs() {
  if (!number || number.dataset.ready) return;
  number.dataset.ready = "1";
  number.addEventListener("input", function() {
-  const digits = number.value.replace(/\\D/g, "").slice(0, 16);
-  number.value = digits.replace(/(\\d{4})(?=\\d)/g, "$1 ");
+  const digits = number.value.replace(/\D/g, "").slice(0, 16);
+  number.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
  });
  expiry.addEventListener("input", function() {
-  const digits = expiry.value.replace(/\\D/g, "").slice(0, 4);
+  const digits = expiry.value.replace(/\D/g, "").slice(0, 4);
   expiry.value = digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
  });
  cvc.addEventListener("input", function() {
-  cvc.value = cvc.value.replace(/\\D/g, "").slice(0, 3);
+  cvc.value = cvc.value.replace(/\D/g, "").slice(0, 3);
  });
 }
 function selectDemoCardBrand(brand) {
