@@ -883,6 +883,7 @@ body{background-attachment:scroll!important}
         <button class="home-shortcut" onclick="go('servers')"><span class="home-shortcut-icon">🌍</span><strong>Серверы</strong><small>Регионы и статусы</small><b>→</b></button>
         <button class="home-shortcut" onclick="go('activity')"><span class="home-shortcut-icon">⭐</span><strong>Активность</strong><small>Задания и награды</small><b>→</b></button>
         <button class="home-shortcut" onclick="go('intelligence')"><span class="home-shortcut-icon">🧠</span><strong>Аналитика</strong><small>Персональный обзор</small><b>→</b></button>
+        <button class="home-shortcut" onclick="go('command')"><span class="home-shortcut-icon">🎛️</span><strong>Command Center</strong><small>Управление и статус</small><b>→</b></button>
     </div>
 
     <button class="home-support-banner" type="button" onclick="go('support')">
@@ -1342,6 +1343,43 @@ body{background-attachment:scroll!important}
  <button type="button" class="intel14-back" onclick="go('home')">← На главную</button>
 </section>
 
+<!-- FROSTVPN COMMAND CENTER V15 -->
+<section id="command" class="page">
+ <div class="cmd15-head">
+  <div class="cmd15-kicker">FROSTVPN · COMMAND CENTER</div>
+  <div class="section-heading">Панель управления</div>
+  <div class="section-desc">Главные разделы и состояние твоего аккаунта — на одном экране.</div>
+ </div>
+ <div class="cmd15-hero">
+  <div class="cmd15-hero-orb">❄</div><span class="cmd15-eyebrow">PERSONAL CONTROL HUB · V15</span>
+  <h2>Всё под<br><strong>контролем.</strong></h2>
+  <p>Переходи к нужным функциям и проверяй доступность сервисов FrostVPN.</p>
+  <div class="cmd15-hero-status"><span class="cmd15-dot"></span><span id="cmd15Overall">Проверяем состояние...</span></div>
+  <small id="cmd15Updated">Данные ещё не обновлялись</small>
+ </div>
+ <div class="cmd15-section-title"><strong>Системный обзор</strong><span>LIVE DATA</span></div>
+ <div class="cmd15-status-grid">
+  <article><span>🔌</span><small>BACKEND API</small><strong id="cmd15Api">Проверка...</strong><em>Ответ /health</em></article>
+  <article><span>💎</span><small>ПОДПИСКА</small><strong id="cmd15Sub">Загрузка...</strong><em>Профиль аккаунта</em></article>
+  <article><span>🔔</span><small>УВЕДОМЛЕНИЯ</small><strong id="cmd15Unread">Загрузка...</strong><em>Непрочитанные</em></article>
+  <article><span>🧊</span><small>VPN-ТУННЕЛЬ</small><strong>Не подключён</strong><em>Подключение не настроено</em></article>
+ </div>
+ <div class="cmd15-section-title"><strong>Быстрые действия</strong><span>SHORTCUTS</span></div>
+ <div class="cmd15-actions">
+  <button type="button" onclick="go('profile')"><span>👤</span><strong>Мой профиль</strong><small>Данные аккаунта</small><b>↗</b></button>
+  <button type="button" onclick="go('subscription')"><span>💎</span><strong>Тарифы</strong><small>Подписка и CUSTOM</small><b>↗</b></button>
+  <button type="button" onclick="go('servers')"><span>🌍</span><strong>Серверы</strong><small>Мониторинг узлов</small><b>↗</b></button>
+  <button type="button" onclick="go('payments')"><span>💳</span><strong>Платежи</strong><small>Тестовые заказы</small><b>↗</b></button>
+  <button type="button" onclick="go('notifications')"><span>🔔</span><strong>Уведомления</strong><small>Центр сообщений</small><b>↗</b></button>
+  <button type="button" onclick="go('intelligence')"><span>🧠</span><strong>Аналитика</strong><small>Персональная сводка</small><b>↗</b></button>
+  <button type="button" onclick="go('support')"><span>🛟</span><strong>Поддержка</strong><small>Создать обращение</small><b>↗</b></button>
+  <button type="button" onclick="go('whatsnew')"><span>📰</span><strong>Обновления</strong><small>История версий</small><b>↗</b></button>
+ </div>
+ <div class="cmd15-notice"><div class="cmd15-notice-icon">ⓘ</div><div><strong>Режим демонстрации</strong><p>Панель управляет разделами Mini App и показывает доступные ответы API. Реальный VPN-туннель и приём платежей пока не подключены.</p></div></div>
+ <button type="button" class="cmd15-refresh" onclick="refreshAll()">↻ Обновить состояние</button>
+ <button type="button" class="cmd15-back" onclick="go('home')">← На главную</button>
+</section>
+
 </div>
 
 <!-- НИЖНЕЕ МЕНЮ -->
@@ -1373,6 +1411,9 @@ body{background-attachment:scroll!important}
     </button>
     <button data-page="intelligence" onclick="go('intelligence')">
         <span>🧠</span>Аналитика
+    </button>
+    <button data-page="command" onclick="go('command')">
+        <span>🎛️</span>Панель
     </button>
 
     <button data-page="notifications" onclick="go('notifications')">
@@ -1498,6 +1539,10 @@ function go(page) {
     if (page === "servers") loadServerStatuses();
     if (page === "whatsnew") loadChangelog();
     if (page === "intelligence") refreshAll();
+    if (page === "command") {
+        refreshAll();
+        refreshNotificationData().catch(() => setText("cmd15Unread", "Нет данных"));
+    }
 
     window.scrollTo(0, 0);
 }
@@ -1607,6 +1652,7 @@ function setStatus(value) {
     setText("profileStatus", value);
     setText("subStatus", value);
     setText("homeSubStatus", value);
+    setText("cmd15Sub", value.replace(/^\S+\s*/, ""));
 }
 
 function showTelegramUser() {
@@ -1659,11 +1705,15 @@ async function checkApi() {
         setText("apiStatus", status);
         setText("supportApi", status);
         setText("intel14Api", status);
+        setText("cmd15Api", status);
+        setText("cmd15Overall", response.ok ? "API отвечает · аккаунт проверяется отдельно" : "API вернул ошибку");
 
     } catch (error) {
         setText("apiStatus", "🔴 Недоступен");
         setText("supportApi", "🔴 Недоступен");
         setText("intel14Api", "🔴 Недоступен");
+        setText("cmd15Api", "🔴 Недоступен");
+        setText("cmd15Overall", "Backend API недоступен");
     }
 }
 
@@ -1913,6 +1963,7 @@ async function loadProfile() {
 
     } catch (error) {
         setStatus("⚠️ Ошибка API");
+        setText("cmd15Sub", "Нет данных");
     }
 }
 
@@ -2214,6 +2265,7 @@ function updateNotificationBadge(count) {
     badge.textContent = unread > 99 ? "99+" : String(unread);
     badge.hidden = unread === 0;
     badge.setAttribute("aria-label", unread + " непрочитанных уведомлений");
+    setText("cmd15Unread", String(unread));
 }
 
 let currentNotificationFilter = "all";
@@ -2679,6 +2731,7 @@ async function refreshAll() {
     await Promise.all([checkApi(), loadProfile()]);
     const updated = document.getElementById("homeUpdatedAt");
     if (updated) updated.textContent = "Обновлено: " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    setText("cmd15Updated", "Обновлено: " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"}));
     if (button) {
         button.disabled = false;
         button.textContent = "↻ Обновить";
@@ -3546,5 +3599,37 @@ html.frost-reduce-motion *,html.frost-reduce-motion *:before,html.frost-reduce-m
 .intel14-foot{display:grid;gap:5px;margin:13px 2px;color:#e5f6ff}.intel14-foot strong{font-size:9px}.intel14-foot span{color:#8eabc1;font-size:8px;line-height:1.5}
 .intel14-refresh{margin-top:12px}.intel14-back{display:block;width:100%;margin:12px 0 4px;padding:10px;border:0;background:transparent;color:#9fc8df;font-size:10px}
 @media(max-width:350px){.intel14-stat{padding:10px}.intel14-stat strong{font-size:13px}.intel14-hero{padding:16px}}
+
+</style>
+
+<style>
+
+/* FROSTVPN COMMAND CENTER V15 */
+.cmd15-head{margin:5px 2px 16px}.cmd15-kicker{margin-bottom:7px;color:#8bdfff;font-size:8px;font-weight:950;letter-spacing:1.6px}
+.cmd15-hero{position:relative;isolation:isolate;overflow:hidden;padding:20px;border:1px solid #8ce2ff40;border-radius:23px;background:radial-gradient(circle at 100% 0%,#4bcfff2d,transparent 42%),linear-gradient(145deg,#153b5c,#091a30 75%);box-shadow:0 15px 32px #0003}
+.cmd15-hero-orb{position:absolute;z-index:-1;right:13px;top:24px;color:#8de4ff22;font-size:105px;line-height:1}
+.cmd15-eyebrow{color:#a0e8ff;font-size:8px;font-weight:900;letter-spacing:1.4px}
+.cmd15-hero h2{margin:17px 0 8px;color:#f0f9ff;font-size:29px;line-height:1.04;letter-spacing:-1px}.cmd15-hero h2 strong{color:#8ce4ff}
+.cmd15-hero p{max-width:290px;margin:0;color:#a8c6dc;font-size:10px;line-height:1.6}
+.cmd15-hero-status{display:flex;align-items:center;gap:7px;margin-top:18px;padding:9px 10px;border:1px solid #9de7ff25;border-radius:11px;background:#06182b99;color:#d7f4ff;font-size:9px;font-weight:750}
+.cmd15-dot{width:7px;height:7px;border-radius:50%;background:#76d8ff;box-shadow:0 0 10px #76d8ff}
+.cmd15-hero>small{display:block;margin-top:9px;color:#8eabc1;font-size:8px}
+.cmd15-section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:19px 2px 10px}.cmd15-section-title strong{color:var(--text,#eaf5ff);font-size:12px}.cmd15-section-title span{color:#83cce9;font-size:7px;font-weight:900;letter-spacing:1.2px}
+.cmd15-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cmd15-status-grid article{min-width:0;padding:12px;border:1px solid #7fd8ff26;border-radius:15px;background:linear-gradient(145deg,#102d47,#091d32)}
+.cmd15-status-grid article>span{display:block;margin-bottom:8px;font-size:16px}
+.cmd15-status-grid small{display:block;color:#89abc3;font-size:7px;font-weight:900;letter-spacing:.9px}
+.cmd15-status-grid strong{display:block;margin-top:6px;color:#effaff;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.cmd15-status-grid em{display:block;margin-top:4px;color:#8baac1;font-size:8px;font-style:normal}
+.cmd15-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmd15-actions button{position:relative;display:grid;grid-template-columns:27px 1fr 12px;grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:0;padding:11px;border:1px solid #7fd8ff26!important;border-radius:14px;background:linear-gradient(145deg,#102d47,#091d32)!important;text-align:left}
+.cmd15-actions button>span{grid-row:1/3;display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#67d3ff19;font-size:14px}
+.cmd15-actions button strong{color:#eaf8ff;font-size:9px}.cmd15-actions button small{margin-top:3px;color:#91aec5;font-size:7px}.cmd15-actions button b{grid-column:3;grid-row:1/3;color:#8edfff;font-size:12px}
+.cmd15-notice{display:flex;gap:10px;margin-top:14px;padding:13px;border:1px solid #80d8ff28;border-radius:15px;background:#10283e}
+.cmd15-notice-icon{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:9px;background:#68d5ff18;color:#9be7ff;font-size:15px}
+.cmd15-notice strong{color:#eaf8ff;font-size:9px}.cmd15-notice p{margin:5px 0 0;color:#9bb8cc;font-size:8px;line-height:1.55}
+.cmd15-refresh{width:100%;min-height:42px;margin-top:13px;border:1px solid #80dcff4a!important;border-radius:12px;background:linear-gradient(110deg,#17648a,#245d9a)!important;color:#f0fbff!important;font-size:10px;font-weight:850}
+.cmd15-back{display:block;width:100%;margin:12px 0 4px;padding:10px;border:0;background:transparent;color:#9fc8df;font-size:10px}
+@media(max-width:350px){.cmd15-hero{padding:16px}.cmd15-status-grid article{padding:10px}.cmd15-actions button{padding:9px}}
 
 </style>
