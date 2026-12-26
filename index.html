@@ -868,14 +868,25 @@ body{background-attachment:scroll!important}
     </button>
 </section>
 
-<!-- ЧТО НОВОГО -->
+<!-- ЖУРНАЛ ОБНОВЛЕНИЙ -->
 <section id="whatsnew" class="page">
-    <div class="section-heading">🆕 Что нового</div>
-    <div class="section-desc">История изменений FrostVPN. Здесь публикуются добавления, обновления и исправления.</div>
-    <div id="changelogList" class="card" aria-live="polite">
-        <p class="muted">Загрузка журнала обновлений...</p>
-    </div>
-    <button class="action secondary" onclick="go('home')">← На главную</button>
+ <div class="news-v8-heading"><div><div class="news-v8-kicker">FROSTVPN · RELEASE CENTER</div><div class="section-heading">Новости и обновления</div><div class="section-desc">Следи за развитием FrostVPN: новые возможности, улучшения и исправления.</div></div><div class="news-v8-icon">📰</div></div>
+ <div class="news-v8-hero">
+  <div class="news-v8-hero-top"><span>❄ FROSTVPN JOURNAL</span><span class="news-v8-live"><i></i> RELEASE NOTES</span></div>
+  <div class="news-v8-hero-title">Каждое обновление<br>делает Frost лучше.</div>
+  <p>Все опубликованные изменения собраны в одном месте — от новых функций до небольших улучшений.</p>
+  <div class="news-v8-hero-foot"><span>📦 История версий</span><span>🔎 Проверенные записи API</span></div>
+ </div>
+ <div class="news-v8-stats">
+  <div><small>ОПУБЛИКОВАНО</small><strong id="newsEntryCount">—</strong><span>записей</span></div>
+  <div><small>ПОСЛЕДНЯЯ ВЕРСИЯ</small><strong id="newsLatestVersion">—</strong><span id="newsLatestDate">Ожидание данных</span></div>
+ </div>
+ <div class="news-v8-list-head"><div><strong>📚 Лента изменений</strong><small>Сначала самые свежие публикации</small></div><span>01</span></div>
+ <div class="news-v8-search-wrap"><span>⌕</span><input id="newsSearch" type="search" placeholder="Найти обновление или функцию…" autocomplete="off" aria-label="Поиск по обновлениям"></div>
+ <div class="news-v8-toolbar"><span id="newsResultsCount">Загрузка журнала…</span><button type="button" class="news-v8-refresh" onclick="loadChangelog()">↻ Обновить</button></div>
+ <div id="changelogList" class="news-v8-feed" aria-live="polite"><div class="news-v8-state">Загружаем журнал обновлений…</div></div>
+ <div class="news-v8-footer"><span>🧊</span><p>Показываются только публикации, полученные из журнала FrostVPN. Если записей пока нет, они появятся после публикации обновлений.</p></div>
+ <button class="news-v8-home" type="button" onclick="go('home')">← Вернуться на главную</button>
 </section>
 
 <!-- ПРОФИЛЬ -->
@@ -1274,57 +1285,106 @@ function go(page) {
     window.scrollTo(0, 0);
 }
 
+let frostChangelogEntries = [];
+
+function renderChangelogEntries() {
+    const container = document.getElementById("changelogList");
+    if (!container) return;
+    const query = (document.getElementById("newsSearch")?.value || "").trim().toLocaleLowerCase("ru");
+    const filtered = frostChangelogEntries.filter(entry => {
+        const searchable = [entry.title, entry.version, entry.date, ...(Array.isArray(entry.items) ? entry.items : [])]
+            .map(value => String(value ?? "")).join(" ").toLocaleLowerCase("ru");
+        return searchable.includes(query);
+    });
+    container.replaceChildren();
+    setText("newsEntryCount", String(frostChangelogEntries.length));
+    setText("newsResultsCount", filtered.length + " из " + frostChangelogEntries.length + " публикаций");
+    const latest = frostChangelogEntries[0];
+    setText("newsLatestVersion", latest ? String(latest.version || "—") : "—");
+    setText("newsLatestDate", latest ? String(latest.date || "Дата не указана") : "Пока нет публикаций");
+    if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "news-v8-state";
+        empty.textContent = frostChangelogEntries.length
+            ? "По этому запросу ничего не найдено. Попробуй другое слово."
+            : "Пока нет опубликованных обновлений. Загляни сюда позже!";
+        container.appendChild(empty);
+        return;
+    }
+    filtered.forEach((entry, index) => {
+        const article = document.createElement("article");
+        article.className = "news-v8-entry";
+        const marker = document.createElement("div");
+        marker.className = "news-v8-entry-marker";
+        marker.textContent = index === 0 && !query ? "✦" : "❄";
+        const body = document.createElement("div");
+        body.className = "news-v8-entry-body";
+        const top = document.createElement("div");
+        top.className = "news-v8-entry-top";
+        const version = document.createElement("span");
+        version.className = "news-v8-version";
+        version.textContent = "VERSION " + String(entry.version || "—");
+        const date = document.createElement("time");
+        date.className = "news-v8-date";
+        date.textContent = String(entry.date || "Дата не указана");
+        top.append(version, date);
+        const title = document.createElement("h3");
+        title.textContent = entry.title || ("Обновление FrostVPN " + String(entry.version || ""));
+        body.append(top, title);
+        const items = Array.isArray(entry.items) ? entry.items : [];
+        if (items.length) {
+            const list = document.createElement("ul");
+            items.forEach(item => {
+                const li = document.createElement("li");
+                const bullet = document.createElement("span");
+                bullet.className = "news-v8-bullet";
+                bullet.textContent = "✓";
+                const text = document.createElement("span");
+                text.textContent = String(item);
+                li.append(bullet, text);
+                list.appendChild(li);
+            });
+            body.appendChild(list);
+        } else {
+            const note = document.createElement("p");
+            note.className = "news-v8-no-details";
+            note.textContent = "Подробности этого обновления не указаны.";
+            body.appendChild(note);
+        }
+        const foot = document.createElement("div");
+        foot.className = "news-v8-entry-foot";
+        foot.textContent = "FROSTVPN RELEASE NOTES";
+        body.append(foot);
+        article.append(marker, body);
+        container.appendChild(article);
+    });
+}
+
 async function loadChangelog() {
     const container = document.getElementById("changelogList");
     if (!container) return;
     container.replaceChildren();
-    const loading = document.createElement("p");
-    loading.className = "muted";
-    loading.textContent = "Загрузка журнала обновлений...";
+    const loading = document.createElement("div");
+    loading.className = "news-v8-state";
+    loading.textContent = "Загружаем журнал обновлений…";
     container.appendChild(loading);
-
     try {
         const response = await fetch(API_URL + "/changelog", { method: "GET" });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
-        container.replaceChildren();
-
-        if (!Array.isArray(data.entries) || data.entries.length === 0) {
-            const empty = document.createElement("p");
-            empty.className = "muted";
-            empty.textContent = "Пока нет опубликованных обновлений.";
-            container.appendChild(empty);
-            return;
-        }
-
-        data.entries.forEach(entry => {
-            const article = document.createElement("article");
-            article.className = "changelog-entry";
-            const heading = document.createElement("h3");
-            heading.textContent = "❄ " + (entry.title || ("FrostVPN " + entry.version));
-            const meta = document.createElement("p");
-            meta.className = "muted";
-            meta.textContent = "Версия " + entry.version + " · " + entry.date;
-            article.append(heading, meta);
-
-            const list = document.createElement("ul");
-            (Array.isArray(entry.items) ? entry.items : []).forEach(item => {
-                const li = document.createElement("li");
-                li.textContent = String(item);
-                list.appendChild(li);
-            });
-            article.appendChild(list);
-            container.appendChild(article);
-        });
+        frostChangelogEntries = Array.isArray(data.entries) ? data.entries : [];
+        renderChangelogEntries();
     } catch (error) {
         container.replaceChildren();
-        const failed = document.createElement("p");
-        failed.className = "muted";
-        failed.textContent = "Не удалось загрузить обновления. Попробуй открыть раздел позже.";
+        const failed = document.createElement("div");
+        failed.className = "news-v8-state news-v8-error";
+        failed.textContent = "Не удалось загрузить обновления. Проверь соединение и попробуй ещё раз.";
         container.appendChild(failed);
+        setText("newsResultsCount", "Ошибка загрузки");
         console.warn("Changelog load failed:", error);
     }
 }
+
 
 function setStatus(value) {
     setText("profileStatus", value);
@@ -2865,6 +2925,53 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .support-v7-refresh-system{width:100%;margin-top:10px;padding:10px}
 .support-v7-footnote{margin:11px 3px 4px;color:#83a98e;font-size:8px;line-height:1.6}
 @media(max-width:360px){.support-v7-hero{padding:15px}.support-v7-hero-title{font-size:21px}.support-v7-ticket-toolbar{align-items:flex-start}}
+</style>
+
+<style id="frost-news-v8">
+.news-v8-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 2px 15px}
+.news-v8-heading .section-heading{margin:5px 0 3px}.news-v8-heading .section-desc{margin:0;max-width:300px}
+.news-v8-kicker{color:#8ce5ad;font-size:8px;font-weight:950;letter-spacing:1.6px}
+.news-v8-icon{width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid #8ce2aa40;border-radius:17px;background:linear-gradient(145deg,#174d35,#0b3021);font-size:25px;box-shadow:0 8px 20px #0003}
+.news-v8-hero{position:relative;overflow:hidden;padding:18px;border:1px solid #8ce2aa44;border-radius:21px;background:radial-gradient(circle at 100% 0%,#65e99c2a,transparent 42%),linear-gradient(145deg,#124b32,#08291d);box-shadow:0 12px 27px #0003}
+.news-v8-hero:after{content:"✧";position:absolute;right:9px;bottom:-50px;color:#b8ffd015;font-size:155px;line-height:1;pointer-events:none}
+.news-v8-hero-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b8f5c8;font-size:8px;font-weight:950;letter-spacing:1px}
+.news-v8-live{color:#b4d7bf;font-size:7px}.news-v8-live i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#7cf2a4;box-shadow:0 0 8px #7cf2a4}
+.news-v8-hero-title{position:relative;z-index:1;margin-top:17px;color:#f0fff4;font-size:23px;font-weight:950;line-height:1.12;letter-spacing:-.7px}
+.news-v8-hero p{position:relative;z-index:1;max-width:330px;margin:9px 0 16px;color:#c0ddc9;font-size:10px;line-height:1.65}
+.news-v8-hero-foot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;padding-top:11px;border-top:1px solid #ffffff20;color:#a8d7b6;font-size:8px;font-weight:750}
+.news-v8-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.news-v8-stats>div{display:grid;gap:5px;padding:13px;border:1px solid #83e6a833;border-radius:14px;background:linear-gradient(145deg,#103727,#09271d)}
+.news-v8-stats small{color:#83ad91;font-size:7px;font-weight:950;letter-spacing:1px}
+.news-v8-stats strong{color:#effff3;font-size:19px;line-height:1.1;overflow-wrap:anywhere}
+.news-v8-stats span{color:#a4c7af;font-size:8px}
+.news-v8-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 3px 9px}
+.news-v8-list-head>div{display:grid;gap:3px}.news-v8-list-head strong{color:#effff3;font-size:12px}.news-v8-list-head small{color:#a4c7af;font-size:8px}
+.news-v8-list-head>span{color:#7eaf90;font-size:9px;font-weight:950;letter-spacing:1px}
+.news-v8-search-wrap{display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #83e6a844;border-radius:12px;background:#08291d}
+.news-v8-search-wrap>span{color:#9fe6b4;font-size:21px}
+.news-v8-search-wrap input{width:100%;min-width:0;padding:12px 0;border:0!important;outline:0;background:transparent!important;color:#effff3!important;font-size:10px}
+.news-v8-search-wrap input::placeholder{color:#719a7e}
+.news-v8-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 1px;color:#9fc4ac;font-size:8px}
+.news-v8-refresh{padding:8px 11px;border:1px solid #83e6a855;border-radius:10px;background:#123f2b;color:#dffff0;font-size:8px;font-weight:850}
+.news-v8-feed{position:relative;display:grid;gap:10px}
+.news-v8-entry{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:9px;padding:13px;border:1px solid #83e6a833;border-radius:16px;background:linear-gradient(145deg,#103727,#09271d);box-shadow:0 7px 18px #0002}
+.news-v8-entry-marker{display:grid;place-items:center;width:27px;height:27px;border:1px solid #83e6a855;border-radius:9px;background:#164a30;color:#b9f4c9;font-size:13px}
+.news-v8-entry-body{min-width:0}
+.news-v8-entry-top{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.news-v8-version{padding:4px 7px;border:1px solid #83e6a844;border-radius:20px;background:#123f2b;color:#c9f5d5;font-size:7px;font-weight:950;letter-spacing:.6px}
+.news-v8-date{color:#83ad91;font-size:8px}
+.news-v8-entry h3{margin:9px 0;color:#effff3;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.news-v8-entry ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.news-v8-entry li{display:flex;align-items:flex-start;gap:7px;color:#b9d8c2;font-size:9px;line-height:1.55;overflow-wrap:anywhere}
+.news-v8-bullet{display:grid;place-items:center;flex:none;width:15px;height:15px;margin-top:1px;border-radius:5px;background:#1a5638;color:#aef2c0;font-size:9px;font-weight:950}
+.news-v8-no-details{margin:0;color:#a4c7af;font-size:9px}
+.news-v8-entry-foot{margin-top:12px;padding-top:8px;border-top:1px solid #ffffff13;color:#6f9b7d;font-size:7px;font-weight:900;letter-spacing:1px}
+.news-v8-state{padding:22px 14px;border:1px dashed #83e6a844;border-radius:15px;text-align:center;color:#a8cbb3;font-size:10px;line-height:1.6;background:#0b2b1f}
+.news-v8-error{border-color:#d58b7c55;color:#e5b3a7}
+.news-v8-footer{display:flex;gap:9px;margin:12px 2px;padding:11px;border:1px solid #83e6a833;border-radius:13px;background:#0d3022;color:#b4d2bd}
+.news-v8-footer>span{flex:none;color:#a8edbd}.news-v8-footer p{margin:0;font-size:8px;line-height:1.6}
+.news-v8-home{width:100%;margin-top:10px;padding:11px;border:1px solid #83e6a844;border-radius:11px;background:#123f2b;color:#dffff0;font-size:9px;font-weight:850}
+@media(max-width:360px){.news-v8-hero{padding:15px}.news-v8-hero-title{font-size:21px}.news-v8-entry{padding:11px;grid-template-columns:25px minmax(0,1fr);gap:7px}.news-v8-entry-marker{width:25px;height:25px}}
 </style>
 
 </body>
