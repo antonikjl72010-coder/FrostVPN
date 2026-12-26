@@ -943,78 +943,77 @@ body{background-attachment:scroll!important}
 </section>
 
 <!-- ПОДПИСКА -->
-
 <section id="subscription" class="page">
+    <div class="subscription-heading">
+        <div class="subscription-kicker">FROSTVPN MEMBERSHIP</div>
+        <div class="section-heading">Подписка</div>
+        <div class="section-desc">Управляй тарифом и настрой подходящий вариант.</div>
+    </div>
 
-    <div class="section-heading">Подписка</div>
-    <div class="section-desc">Твой тариф FrostVPN.</div>
-
-    <div class="card v6-current-card">
-        <div class="v6-card-topline"><span class="eyebrow">💎 ТВОЙ ТЕКУЩИЙ СТАТУС</span><span class="v6-status-chip">DEMO MODE</span></div>
-        <h2 class="v6-current-title" id="subPlan">Нет активного тарифа</h2>
-        <p class="muted v6-current-copy">Здесь появится информация о тестовом тарифе, если он будет активирован.</p>
-        <div class="v6-status-grid">
-            <div><small>Статус</small><strong id="subStatus">Проверка...</strong></div>
-            <div><small>Действует до</small><strong id="subExpiry">—</strong></div>
-            <div><small>Лимит</small><strong id="subQuota">—</strong></div>
-            <div><small>Использовано</small><strong id="subUsed">Нет данных</strong></div>
-            <div><small>Осталось</small><strong id="subRemaining">Нет данных</strong></div>
-            <div><small>Сброс трафика</small><strong id="subReset">Нет данных</strong></div>
+    <div class="subscription-current">
+        <div class="subscription-current-top">
+            <span class="subscription-label">💎 ТВОЙ ТАРИФ</span>
+            <span class="subscription-demo">DEMO MODE</span>
         </div>
-        <div class="v6-callout"><span>ⓘ</span><p>VPN-сервер ещё не подключён. Поэтому реальное подключение и статистика трафика пока недоступны.</p></div>
-        <button class="action" onclick="loadProfile()">↻ Обновить статус</button>
+        <div class="subscription-current-name" id="subPlan">Нет активного тарифа</div>
+        <div class="subscription-current-caption">Текущий статус аккаунта FrostVPN</div>
+        <div class="subscription-status-line"><span class="subscription-status-dot"></span><strong id="subStatus">Проверка...</strong></div>
+        <div class="subscription-facts">
+            <div><small>ДЕЙСТВУЕТ ДО</small><strong id="subExpiry">—</strong></div>
+            <div><small>ЛИМИТ ТРАФИКА</small><strong id="subQuota">—</strong></div>
+            <div><small>ИСПОЛЬЗОВАНО</small><strong id="subUsed">Нет данных</strong></div>
+            <div><small>ОСТАЛОСЬ</small><strong id="subRemaining">Нет данных</strong></div>
+            <div class="subscription-fact-wide"><small>СБРОС ТРАФИКА</small><strong id="subReset">Нет данных</strong></div>
+        </div>
+        <div class="subscription-warning"><span>ⓘ</span><p>Это тестовый режим. Реальный VPN-сервер и VPN-туннель пока не подключены, поэтому статистика трафика недоступна.</p></div>
+        <button class="subscription-refresh" type="button" onclick="loadProfile()">↻ Обновить статус подписки</button>
     </div>
-    <div class="card">
-        <div class="v6-section-title"><span>❄️</span><div><strong>Каталог FrostVPN</strong><small>9 готовых тарифов · цены и параметры V6.0</small></div></div>
-        <div id="publicPlans" class="v6-plan-grid"><div class="muted">Загрузка каталога...</div></div>
-        <p class="muted v6-footnote">🧪 Любая активация здесь только тестовая: деньги не списываются, VPN-доступ не выдаётся.</p>
+
+    <div class="subscription-catalog-head">
+        <div><div class="subscription-kicker">CHOOSE YOUR PLAN</div><h2>Каталог тарифов</h2><p>Выбери вариант, который тебе подходит.</p></div>
+        <span class="subscription-catalog-icon">❄️</span>
     </div>
-    <div class="card">
-        <div class="card-title">🧊 Конструктор Frost CUSTOM</div>
-        <p class="muted">Настрой объём от 5 до 1000 ГБ и срок от 7 до 365 дней. Формула: 0,10 ₽ × ГБ × дни. Например, 50 ГБ на 30 дней — 150 ₽.</p>
-        <div class="custom-slider-block">
-            <div class="custom-slider-heading">
-                <label for="customQuota">❄️ Объём трафика</label>
-                <strong id="customQuotaValue">50 ГБ</strong>
-            </div>
+    <div id="publicPlans" class="subscription-plan-grid"><div class="muted">Загрузка каталога...</div></div>
+    <div class="subscription-demo-note"><span>🧪</span><p><strong>Только демонстрация</strong><br>Активация создаёт тестовую запись. Деньги не списываются, реальный VPN-доступ не выдаётся.</p></div>
+
+    <div class="subscription-custom-card">
+        <div class="subscription-custom-top"><span>🧊</span><div><strong>Frost CUSTOM</strong><small>Собери собственный тариф</small></div><b>FLEX</b></div>
+        <p class="subscription-custom-desc">Выбери объём трафика и срок действия. Стоимость рассчитывается автоматически.</p>
+        <div class="subscription-slider-panel">
+            <div class="custom-slider-heading"><label for="customQuota">Объём трафика</label><strong id="customQuotaValue">50 ГБ</strong></div>
             <input id="customQuota" class="custom-range" type="range" min="5" max="1000" step="5" value="50" oninput="updateCustomPrice()">
             <div class="custom-slider-scale"><span>5 ГБ</span><span>1000 ГБ</span></div>
         </div>
-        <div class="custom-slider-block">
-            <div class="custom-slider-heading">
-                <label for="customDuration">🗓️ Срок действия</label>
-                <strong id="customDurationValue">30 дней</strong>
-            </div>
+        <div class="subscription-slider-panel">
+            <div class="custom-slider-heading"><label for="customDuration">Срок действия</label><strong id="customDurationValue">30 дней</strong></div>
             <input id="customDuration" class="custom-range" type="range" min="7" max="365" step="1" value="30" oninput="updateCustomPrice()">
             <div class="custom-slider-scale"><span>7 дней</span><span>365 дней</span></div>
         </div>
-        <div class="feature">Расчётная стоимость (не списывается): <strong id="customPrice">150,00 ₽</strong></div>
-        <p class="muted">🧪 Только тестовая активация. Деньги не списываются, VPN-доступ не выдаётся.</p>
-        <button id="customActivateButton" class="action" onclick="activateCustomPlan()">🧪 Создать тестовую запись CUSTOM</button>
-        <div id="customPlanStatus" class="muted" role="status"></div>
+        <div class="subscription-price-box"><div><small>РАСЧЁТНАЯ СТОИМОСТЬ</small><strong id="customPrice">150,00 ₽</strong></div><span>₽</span></div>
+        <p class="subscription-custom-footnote">Формула: 0,10 ₽ × ГБ × дни. Сумма справочная, оплата не производится.</p>
+        <button id="customActivateButton" class="action subscription-custom-button" onclick="activateCustomPlan()">🧪 Создать тестовый CUSTOM</button>
+        <div id="customPlanStatus" class="muted code-status" role="status"></div>
     </div>
 
-    <div class="card code-card">
-        <div class="card-title">🎟️ Секретный промокод</div>
-        <p class="code-caption">Есть код от FrostVPN? Введи его, чтобы проверить доступный бонус.</p>
-        <div class="code-input-wrap">
-            <span class="code-input-icon">🎁</span>
-            <input id="promoRedeemCode" class="field" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Промокод">
+    <details class="subscription-extra">
+        <summary><span>🎟️</span><span><strong>Промокод</strong><small>Активировать бонус FrostVPN</small></span><b>＋</b></summary>
+        <div class="subscription-extra-body">
+            <p class="muted">Если у тебя есть промокод, введи его ниже.</p>
+            <div class="code-input-wrap"><span class="code-input-icon">🎁</span><input id="promoRedeemCode" class="field" placeholder="ВВЕДИ ПРОМОКОД" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Промокод"></div>
+            <button class="action" onclick="redeemPromo()">✨ Активировать бонус</button>
+            <div id="promoRedeemStatus" class="muted code-status" role="status"></div>
         </div>
-        <button class="action" onclick="redeemPromo()">✨ Активировать бонус</button>
-        <div id="promoRedeemStatus" class="muted code-status" role="status"></div>
-    </div>
-    <div class="card code-card">
-        <div class="card-title">🛡️ Код приглашения</div>
-        <p class="code-caption">Приглашение администратора выдаёт только владелец FrostVPN. Код одноразовый.</p>
-        <div class="code-input-wrap">
-            <span class="code-input-icon">🔑</span>
-            <input id="adminInviteCode" class="field" placeholder="FROST_ADMIN-XXXXXXXXXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="28" aria-label="Код приглашения">
-        </div>
-        <button class="action" onclick="redeemAdminInvitation()">❄️ Принять приглашение</button>
-        <div id="adminInviteStatus" class="muted code-status" role="status"></div>
-    </div>
+    </details>
 
+    <details class="subscription-extra">
+        <summary><span>🛡️</span><span><strong>Код приглашения администратора</strong><small>Для приглашений от владельца FrostVPN</small></span><b>＋</b></summary>
+        <div class="subscription-extra-body">
+            <p class="muted">Код одноразовый. Используй его только если получил приглашение от владельца FrostVPN.</p>
+            <div class="code-input-wrap"><span class="code-input-icon">🔑</span><input id="adminInviteCode" class="field" placeholder="FROST_ADMIN-XXXXXXXXXXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="28" aria-label="Код приглашения"></div>
+            <button class="action" onclick="redeemAdminInvitation()">❄️ Принять приглашение</button>
+            <div id="adminInviteStatus" class="muted code-status" role="status"></div>
+        </div>
+    </details>
 </section>
 
 <!-- МОИ ПЛАТЕЖИ -->
@@ -2567,6 +2566,67 @@ button,input,textarea,select{touch-action:manipulation}button:disabled{opacity:.
 .profile-security-note{display:flex;gap:10px;margin:15px 0 5px;padding:13px;border:1px solid #7ddcff25;border-radius:15px;background:#0d2b405e}
 .profile-security-note>span{font-size:19px}.profile-security-note div{display:grid;gap:4px}.profile-security-note strong{font-size:11px;color:#d9f4ff}.profile-security-note small{font-size:9px;line-height:1.55;color:#9dbbd0}
 @media(max-width:360px){.profile-actions-grid{gap:7px}.profile-actions-grid button{padding:10px;column-gap:6px}.profile-actions-grid button strong{font-size:10px}}
+</style>
+\n
+<style id="frost-subscription-v3">
+.subscription-heading{margin-bottom:17px}.subscription-kicker{color:#8edfff;font-size:8px;font-weight:950;letter-spacing:1.8px}
+.subscription-current{position:relative;overflow:hidden;padding:18px;border:1px solid #78dfff43;border-radius:23px;background:radial-gradient(circle at 100% 0%,#4bb9e333,transparent 42%),linear-gradient(145deg,#164b6c,#0b263e 70%,#091d30);box-shadow:0 14px 30px #0003,inset 0 1px #ffffff12}
+.subscription-current:after{content:"❄";position:absolute;right:-4px;top:38px;font-size:130px;line-height:1;color:#d9f7ff;opacity:.045;pointer-events:none}
+.subscription-current-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.subscription-label{color:#bceeff;font-size:8px;font-weight:950;letter-spacing:1.2px}
+.subscription-demo{padding:5px 8px;border:1px solid #f2c56a55;border-radius:8px;background:#60491e55;color:#ffe1a1;font-size:8px;font-weight:950;letter-spacing:.8px}
+.subscription-current-name{position:relative;z-index:1;margin-top:18px;color:#f1fbff;font-size:25px;font-weight:950;letter-spacing:-.7px;line-height:1.2;overflow-wrap:anywhere}
+.subscription-current-caption{margin-top:5px;color:#a8c9dd;font-size:10px}
+.subscription-status-line{display:flex;align-items:center;gap:8px;margin-top:15px;color:#d9f5ff;font-size:11px}
+.subscription-status-dot{width:7px;height:7px;border-radius:50%;background:#ffcf77;box-shadow:0 0 9px #ffcf77}
+.subscription-facts{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.subscription-facts>div{display:grid;gap:5px;min-width:0;padding:11px;border:1px solid #b4eaff1b;border-radius:13px;background:#061e32a8}
+.subscription-facts small{color:#8fb7d0;font-size:7px;font-weight:900;letter-spacing:1px}
+.subscription-facts strong{color:#eaf8ff;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.subscription-facts .subscription-fact-wide{grid-column:1/-1}
+.subscription-warning{position:relative;z-index:1;display:flex;gap:9px;margin-top:12px;padding:11px;border:1px solid #edc36a38;border-radius:13px;background:#60451d35}
+.subscription-warning>span{color:#ffd27c;font-weight:950}.subscription-warning p{margin:0;color:#d8c99f;font-size:9px;line-height:1.55}
+.subscription-refresh{position:relative;z-index:1;width:100%;min-height:43px;margin-top:12px;border:1px solid #7ddcff55!important;border-radius:13px;background:linear-gradient(110deg,#17658c,#245c9b)!important;color:#f1fbff!important;font-size:11px;font-weight:850}
+.subscription-catalog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:25px 2px 12px}
+.subscription-catalog-head h2{margin:4px 0;font-size:20px;letter-spacing:-.5px}
+.subscription-catalog-head p{margin:0;color:#9ebbd0;font-size:10px}
+.subscription-catalog-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border:1px solid #79dfff30;border-radius:14px;background:#123b55;font-size:21px}
+.subscription-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subscription-plan-grid .v6-plan-card{display:flex;flex-direction:column;min-width:0;padding:13px;border:1px solid #75d8ff2c;border-radius:17px;background:linear-gradient(145deg,#143b57,#0a2034);box-shadow:0 8px 18px #0002}
+.subscription-plan-grid .v6-plan-card-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.subscription-plan-grid .v6-plan-card-top strong{font-size:12px;line-height:1.3}
+.subscription-plan-grid .v6-plan-card-top span{padding:4px 6px;border:1px solid #7edfff33;border-radius:20px;background:#0a2b43;color:#aeeaff;font-size:7px}
+.subscription-plan-grid .v6-plan-price{margin:13px 0 4px;color:#b5efff;font-size:23px;letter-spacing:-.6px}
+.subscription-plan-grid .v6-plan-details{min-height:30px;margin:0 0 11px;color:#a6c4d8;font-size:9px;line-height:1.5}
+.subscription-plan-grid .v6-plan-card .action{min-height:39px;margin-top:auto;padding:8px 6px;border-radius:11px;font-size:9px;line-height:1.3}
+.subscription-plan-grid .v6-plan-note{margin-top:8px;color:#8daec3;font-size:7px;line-height:1.4}
+.subscription-demo-note{display:flex;gap:10px;margin:12px 0 21px;padding:12px;border:1px solid #e8c16b2e;border-radius:14px;background:#4c3b1e2b}
+.subscription-demo-note>span{font-size:18px}.subscription-demo-note p{margin:0;color:#c6c1a8;font-size:9px;line-height:1.55}.subscription-demo-note strong{color:#ffe0a2}
+.subscription-custom-card{padding:16px;border:1px solid #8bdbff35;border-radius:21px;background:radial-gradient(circle at 100% 0%,#277aa22b,transparent 40%),linear-gradient(145deg,#123b56,#0a2034);box-shadow:0 10px 24px #0002}
+.subscription-custom-top{display:flex;align-items:center;gap:10px}.subscription-custom-top>span{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#1a4c68;font-size:21px}
+.subscription-custom-top>div{display:grid;gap:3px;flex:1}.subscription-custom-top strong{font-size:14px}.subscription-custom-top small{color:#9fc4d9;font-size:9px}
+.subscription-custom-top>b{padding:5px 7px;border:1px solid #a8e8ff40;border-radius:8px;color:#aeeaff;font-size:8px;letter-spacing:1px}
+.subscription-custom-desc{margin:13px 0;color:#a9c5d8;font-size:10px;line-height:1.55}
+.subscription-slider-panel{margin-top:10px;padding:12px;border:1px solid #6ccdf32e;border-radius:14px;background:#071e32a8}
+.subscription-slider-panel .custom-slider-heading{margin-bottom:10px}.subscription-slider-panel .custom-slider-heading label{font-size:10px;color:#c7e9f8}.subscription-slider-panel .custom-slider-heading strong{font-size:14px}
+.subscription-slider-panel .custom-range{accent-color:#64d5ff}
+.subscription-price-box{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:13px;border:1px solid #7edfff38;border-radius:14px;background:linear-gradient(110deg,#123e5b,#102c48)}
+.subscription-price-box>div{display:grid;gap:5px}.subscription-price-box small{color:#9bc5db;font-size:7px;font-weight:900;letter-spacing:1px}.subscription-price-box strong{color:#c4f2ff;font-size:24px;letter-spacing:-.6px}.subscription-price-box>span{color:#8cddff;font-size:24px;font-weight:900}
+.subscription-custom-footnote{margin:9px 2px;color:#8faec2;font-size:8px;line-height:1.5}
+.subscription-custom-button{min-height:45px;margin-top:8px;font-size:11px}
+.subscription-extra{margin-top:10px;border:1px solid #77d7ff2b;border-radius:16px;background:linear-gradient(145deg,#102f48,#0a2033);overflow:hidden}
+.subscription-extra summary{display:flex;align-items:center;gap:10px;padding:13px;list-style:none;cursor:pointer}
+.subscription-extra summary::-webkit-details-marker{display:none}
+.subscription-extra summary>span:first-child{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#17425d;font-size:17px}
+.subscription-extra summary>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+.subscription-extra summary strong{font-size:11px}.subscription-extra summary small{color:#91b2c8;font-size:8px}
+.subscription-extra summary>b{color:#9cddf5;font-size:16px;transition:transform .2s}
+.subscription-extra[open] summary>b{transform:rotate(45deg)}
+.subscription-extra-body{padding:0 13px 14px}.subscription-extra-body .muted{font-size:10px}
+.subscription-extra-body .code-input-wrap{margin-top:9px}
+.subscription-extra-body .action{min-height:42px;font-size:11px}
+@media(max-width:370px){.subscription-plan-grid{gap:7px}.subscription-plan-grid .v6-plan-card{padding:10px}.subscription-plan-grid .v6-plan-price{font-size:20px}.subscription-current{padding:15px}.subscription-facts>div{padding:9px}}
+@media(min-width:520px){.subscription-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 \n</body>
 </html>
