@@ -1432,6 +1432,7 @@ async function loadUserPayments() {
     }
 }
 
+let cardCheckoutReady = false;
 async function createUserTestPayment() {
     const select = document.getElementById("paymentPlanSelect");
     const button = document.getElementById("createPaymentButton");
@@ -1439,6 +1440,15 @@ async function createUserTestPayment() {
     const planCode = select.value;
     if (!planCode) {
         status.textContent = "Сначала выбери тариф.";
+        return;
+    }
+    if (selectedDemoPaymentMethod === "card" && !cardCheckoutReady) {
+        const cardOptions = document.getElementById("cardDemoOptions");
+        cardOptions.hidden = false;
+        cardOptions.scrollIntoView({ behavior: "smooth", block: "center" });
+        cardCheckoutReady = true;
+        button.querySelector("span").textContent = "Создать демо-заказ";
+        status.textContent = "Выбери тип карты и посмотри демонстрационные поля ниже. Реальные реквизиты вводить нельзя.";
         return;
     }
     button.disabled = true;
@@ -1454,6 +1464,7 @@ async function createUserTestPayment() {
     } finally {
         button.disabled = false;
         button.querySelector("span").textContent = "Перейти к оформлению";
+        cardCheckoutReady = false;
     }
 }
 
@@ -1461,13 +1472,19 @@ let selectedDemoPaymentMethod = "sbp";
 let selectedDemoCardBrand = "visa";
 function selectDemoPaymentMethod(method) {
  selectedDemoPaymentMethod = method === "card" ? "card" : "sbp";
+ cardCheckoutReady = false;
  document.querySelectorAll(".payment-method-card").forEach(function(button) { button.classList.toggle("selected", button.dataset.method === selectedDemoPaymentMethod); });
  const cardOptions = document.getElementById("cardDemoOptions");
- if (cardOptions) cardOptions.hidden = selectedDemoPaymentMethod !== "card";
+ if (cardOptions) {
+  cardOptions.hidden = selectedDemoPaymentMethod !== "card";
+  if (selectedDemoPaymentMethod === "card") cardOptions.scrollIntoView({ behavior: "smooth", block: "nearest" });
+ }
+ document.querySelector("#createPaymentButton span").textContent = selectedDemoPaymentMethod === "card" ? "Показать оформление карты" : "Перейти к оформлению";
 }
 function selectDemoCardBrand(brand) {
  selectedDemoCardBrand = ["visa", "mastercard", "mir"].includes(brand) ? brand : "visa";
  document.querySelectorAll(".card-brand").forEach(function(button) { button.classList.toggle("selected", button.dataset.brand === selectedDemoCardBrand); });
+ setText("paymentCreateStatus", "Выбрана карта: " + ({visa:"Visa",mastercard:"Mastercard",mir:"МИР"}[selectedDemoCardBrand]) + ". Ниже показаны только демонстрационные поля.");
 }
 function updateDemoCheckoutSummary() {
  const select = document.getElementById("paymentPlanSelect");
