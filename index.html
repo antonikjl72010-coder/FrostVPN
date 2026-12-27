@@ -1524,7 +1524,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <button class="subscription-refresh" type="button" onclick="loadProfile()">↻ Обновить статус подписки</button>
         <div class="vpn-profile-panel">
             <div class="subscription-label">🔐 VPN-ПОДКЛЮЧЕНИЕ</div>
-            <p>Создай персональную ссылку подписки. Её можно добавить в совместимое VPN-приложение; рабочие серверы появятся после настройки VPS.</p>
+            <p>Создай персональную ссылку подписки. Она объединяет доступные серверы FrostVPN и публичные конфиги RadarHub, если источник доступен. Публичные узлы сторонние и не контролируются FrostVPN.</p>
             <button class="subscription-refresh" id="vpnProfileButton" type="button" onclick="loadVpnProfiles()">Создать ссылку подписки</button>
             <div id="vpnProfileStatus" role="status" aria-live="polite"></div>
             <div id="vpnProfileList"></div>
@@ -2944,7 +2944,7 @@ async function loadVpnProfiles() {
         });
         card.append(title, link, copy);
         host.appendChild(card);
-        if (status) status.textContent = "Ссылка создана. При создании новой ссылки предыдущая перестанет работать. Серверы появятся после настройки VPS.";
+        if (status) status.textContent = "Ссылка создана. При перевыпуске предыдущая перестанет работать. В подписке могут быть сторонние публичные узлы RadarHub — их стабильность и безопасность не гарантируются.";
     } catch (error) {
         if (status) status.textContent = error.message || "Ошибка создания ссылки.";
     } finally {
@@ -3755,6 +3755,8 @@ async function activateCustomPlan() {
             new Date(data.expires_at).toLocaleString("ru-RU") +
             ". Оплата не производилась.";
         await loadProfile();
+        await loadVpnProfiles();
+        status.textContent += " Ссылка подписки запрошена; проверь личные сообщения от бота.";
     } catch (error) {
         status.textContent = "⚠️ Не удалось создать CUSTOM: " + error.message;
     } finally {
@@ -3783,6 +3785,7 @@ async function activateTestPlan(code, button) {
         alert("Тестовый тариф " + data.plan.title + " активирован до " +
             new Date(data.expires_at).toLocaleString("ru-RU") + ".");
         await loadProfile();
+        await loadVpnProfiles();
         loadPublicPlans();
     } catch (error) {
         alert("Не удалось активировать тариф: " + error.message);
