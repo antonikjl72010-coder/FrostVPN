@@ -1705,14 +1705,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <div class="servers-region-title"><div><span>02</span><div><strong>Резервные регионы</strong><small>Дополнительные узлы мониторинга</small></div></div><b>🧊</b></div>
  <div class="card servers-list-card"><div id="backupServerList"><p class="muted">Загрузка статусов...</p></div></div>
 
- <div class="servers-region-title"><div><span>03</span><div><strong>Публичные регионы</strong><small>Сторонние узлы RadarHub · отдельно от FrostVPN</small></div></div><b>🌐</b></div>
+ <div class="servers-region-title"><div><span>03</span><div><strong>Публичные регионы</strong><small>Сторонние узлы RadarHub · добавляются в подписку</small></div></div><b>🌐</b></div>
  <div class="public-nodes-card">
-  <div class="public-nodes-warning"><strong>⚠️ Внешний источник</strong><span>Эти узлы не принадлежат FrostVPN, их владельцы неизвестны. Не используй их для банковских операций, паролей и другой чувствительной информации.</span></div>
+  <div class="public-nodes-warning"><strong>⚠️ Внешний источник</strong><span>Эти узлы добавляются в твою подписку, но не принадлежат FrostVPN и не проверяются нами. Их владельцы могут видеть сетевую активность. Не используй их для банковских операций, паролей и другой чувствительной информации.</span></div>
   <div class="public-nodes-summary"><div><small>Найдено в подписке</small><strong id="publicNodesTotal">Загрузка…</strong></div><div><small>Протоколы</small><strong id="publicNodesProtocols">—</strong></div></div>
   <div class="public-nodes-list" id="publicRegionsList"><p class="muted">Получаем список регионов RadarHub…</p></div>
   <div class="public-nodes-source"><div><strong>RadarHub · V2Ray subscription</strong><small id="publicNodesUpdated">Список обновляется автоматически</small></div><button type="button" onclick="copyPublicSubscription()">Копировать ссылку</button></div>
   <button class="public-nodes-open" type="button" onclick="openPublicSubscription()">Открыть исходную подписку ↗</button>
-  <p class="public-nodes-foot">Совместимость зависит от клиента и формата подписки: v2rayN, v2rayNG, Shadowrocket, NekoBox, Hiddify, Karing и sing-box. Добавление ссылки в клиент не подключает VPN внутри Mini App.</p>
+  <p class="public-nodes-foot">Публичные профили RadarHub автоматически добавляются в ссылку подписки FrostVPN, если источник доступен. Совместимость зависит от клиента: v2rayN, v2rayNG, Shadowrocket, NekoBox, Hiddify, Karing и sing-box. Mini App сам VPN-туннель не создаёт.</p>
   <div id="publicNodesStatus" class="public-nodes-status" role="status">Каталог сторонних узлов.</div>
  </div>
 
