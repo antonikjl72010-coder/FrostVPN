@@ -1944,6 +1944,15 @@ body{background:radial-gradient(ellipse at 10% 0%,#163e5c 0%,transparent 43%),ra
 
 <!-- FROSTVPN COMMAND CENTER V15 -->
 <section id="command" class="page">
+<div class="card" id="manualCatalog" hidden>
+<div class="card-title">❄ Ручной каталог VLESS</div>
+<p class="muted">Добавляй готовые конфигурации своих серверов. Они будут доступны в активных подписках.</p>
+<input id="manualName" maxlength="80" placeholder="Название сервера">
+<textarea id="manualUri" rows="3" placeholder="vless://..." spellcheck="false" autocomplete="off"></textarea>
+<button class="action" type="button" onclick="manualAction('add')">Добавить сервер</button>
+<div id="manualList"></div><p id="manualStatus" class="muted" role="status"></p>
+</div>
+
  <div class="cmd15-head">
   <div class="cmd15-kicker">FROSTVPN · COMMAND CENTER</div>
   <div class="section-heading">Панель управления</div>
@@ -4968,6 +4977,31 @@ async function loadFrostProfileFromCloud() {
     }
 }
 setTimeout(loadFrostProfileFromCloud, 450);
+</script>
+<script>
+async function manualAction(action,id){
+ const status=document.getElementById('manualStatus');
+ try{
+  const body={initData:window.Telegram?.WebApp?.initData||'',action,id};
+  if(action==='add'){body.name=document.getElementById('manualName').value;body.uri=document.getElementById('manualUri').value;}
+  const res=await fetch(API_URL+'/webapp/admin/manual-vless',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await res.json();
+  if(!res.ok)throw Error(data.error||'Ошибка API');
+  document.getElementById('manualCatalog').hidden=false;
+  const list=document.getElementById('manualList');list.replaceChildren();
+  for(const node of data.servers||[]){
+   const row=document.createElement('div');row.className='server';
+   const name=document.createElement('strong');name.textContent=node.name+(node.enabled?' · включён':' · выключен');row.append(name);
+   for(const [label,op] of [['Вкл/выкл','toggle'],['Удалить','delete']]){
+    const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=label;
+    btn.onclick=()=>{if(op!=='delete'||confirm('Удалить конфигурацию?'))manualAction(op,node.id)};row.append(btn);
+   }list.append(row);
+  }
+  if(action==='add'){document.getElementById('manualUri').value='';document.getElementById('manualName').value='';}
+  status.textContent=action==='list'?(data.servers.length?'Каталог загружен':'Пока нет серверов'):'Изменения сохранены';
+ }catch(e){if(action!=='list')status.textContent='Ошибка: '+e.message;}
+}
+if(window.Telegram?.WebApp?.initData)manualAction('list');
 </script>
 </body>
 </html>
