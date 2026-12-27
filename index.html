@@ -2944,7 +2944,7 @@ async function loadVpnProfiles() {
         });
         card.append(title, link, copy);
         host.appendChild(card);
-        if (status) status.textContent = "Ссылка создана. При перевыпуске предыдущая перестанет работать. В подписке могут быть сторонние публичные узлы RadarHub — их стабильность и безопасность не гарантируются.";
+        if (status) status.textContent = "Ссылка создана. " + (data.telegram_notification_sent ? "Бот отправил её тебе в личные сообщения. " : "Не удалось отправить копию в Telegram — скопируй ссылку ниже. ") + "При перевыпуске предыдущая перестанет работать. Публичные узлы RadarHub сторонние; их стабильность и безопасность не гарантируются.";
     } catch (error) {
         if (status) status.textContent = error.message || "Ошибка создания ссылки.";
     } finally {
