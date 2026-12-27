@@ -1203,6 +1203,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .holiday-lights span{animation:none!important;opacity:1!important;filter:brightness(1.5) drop-shadow(0 0 6px rgba(255,225,145,.8))!important}
 }
 </style>
+
+<style id="frost-public-nodes-v1">
+.public-nodes-card{margin:0 0 18px;padding:15px;border:1px solid rgba(255,203,117,.25);border-radius:19px;background:linear-gradient(145deg,#163b2c,#0a291d);box-shadow:0 9px 22px rgba(0,0,0,.2)}
+.public-nodes-warning{display:grid;gap:5px;padding:11px;border-radius:13px;background:rgba(128,73,26,.2);border:1px solid rgba(255,195,103,.25)}
+.public-nodes-warning strong{font-size:11px;color:#ffd58c}.public-nodes-warning span{font-size:9px;line-height:1.55;color:#d8c5a4}
+.public-nodes-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.public-nodes-summary>div{display:grid;gap:5px;padding:11px;border-radius:12px;background:rgba(3,26,17,.48);border:1px solid rgba(135,224,165,.15)}
+.public-nodes-summary small{font-size:8px;color:#a5c7b0}.public-nodes-summary strong{font-size:15px;color:#e9fff0;overflow-wrap:anywhere}
+.public-nodes-list{display:grid;gap:0}.public-region-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #ffffff13}.public-region-row:last-child{border-bottom:0}
+.public-region-info{display:grid;gap:3px;min-width:0}.public-region-info strong{font-size:11px;color:#edfff2}.public-region-info small{font-size:8px;line-height:1.4;color:#a3c5ae}
+.public-region-count{flex:none;padding:6px 8px;border-radius:9px;background:#164a30;border:1px solid #83e6a544;color:#b9f6ca;font-size:9px;font-weight:900}
+.public-nodes-source{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid #ffffff19}
+.public-nodes-source>div{display:grid;gap:3px;min-width:0}.public-nodes-source strong{font-size:10px;color:#eaffef}.public-nodes-source small{font-size:8px;color:#a5c7b0}
+.public-nodes-source button,.public-nodes-open{flex:none;padding:9px 10px;border:1px solid #8ce6a866!important;border-radius:10px;background:#165638!important;color:#effff4!important;font-size:9px;font-weight:900}
+.public-nodes-open{width:100%;margin-top:9px;background:linear-gradient(100deg,#176b40,#238b51)!important}
+.public-nodes-foot,.public-nodes-status{margin:9px 1px 0;color:#a8c7b2;font-size:8px;line-height:1.55}
+.public-nodes-status{color:#c8d9ca}
+@media(max-width:360px){.public-nodes-card{padding:12px}.public-nodes-source{align-items:flex-start;flex-direction:column}.public-nodes-source button{width:100%}}
+</style>
+
 </head>
 
 <body>
@@ -1684,6 +1704,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
  <div class="servers-region-title"><div><span>02</span><div><strong>Резервные регионы</strong><small>Дополнительные узлы мониторинга</small></div></div><b>🧊</b></div>
  <div class="card servers-list-card"><div id="backupServerList"><p class="muted">Загрузка статусов...</p></div></div>
+
+ <div class="servers-region-title"><div><span>03</span><div><strong>Публичные регионы</strong><small>Сторонние узлы RadarHub · отдельно от FrostVPN</small></div></div><b>🌐</b></div>
+ <div class="public-nodes-card">
+  <div class="public-nodes-warning"><strong>⚠️ Внешний источник</strong><span>Эти узлы не принадлежат FrostVPN, их владельцы неизвестны. Не используй их для банковских операций, паролей и другой чувствительной информации.</span></div>
+  <div class="public-nodes-summary"><div><small>Найдено в подписке</small><strong id="publicNodesTotal">Загрузка…</strong></div><div><small>Протоколы</small><strong id="publicNodesProtocols">—</strong></div></div>
+  <div class="public-nodes-list" id="publicRegionsList"><p class="muted">Получаем список регионов RadarHub…</p></div>
+  <div class="public-nodes-source"><div><strong>RadarHub · V2Ray subscription</strong><small id="publicNodesUpdated">Список обновляется автоматически</small></div><button type="button" onclick="copyPublicSubscription()">Копировать ссылку</button></div>
+  <button class="public-nodes-open" type="button" onclick="openPublicSubscription()">Открыть исходную подписку ↗</button>
+  <p class="public-nodes-foot">Совместимость зависит от клиента и формата подписки: v2rayN, v2rayNG, Shadowrocket, NekoBox, Hiddify, Karing и sing-box. Добавление ссылки в клиент не подключает VPN внутри Mini App.</p>
+  <div id="publicNodesStatus" class="public-nodes-status" role="status">Каталог сторонних узлов.</div>
+ </div>
 
  <div class="servers-recommend-card">
   <div class="servers-recommend-head"><span>🧭</span><div><small>SMART ROUTING</small><strong>Рекомендация системы</strong></div></div>
@@ -2202,7 +2233,7 @@ function go(page) {
     if (page === "support") loadTickets();
     if (page === "activity") loadCommunity();
     if (page === "notifications") loadNotifications();
-    if (page === "servers") loadServerStatuses();
+    if (page === "servers") { loadServerStatuses(); loadPublicRegions(); }
     if (page === "whatsnew") loadChangelog();
     if (page === "intelligence") refreshAll();
     if (page === "command") {
@@ -2708,6 +2739,105 @@ async function loadServerStatuses() {
             refreshButton.textContent = "↻ Обновить";
         }
     }
+}
+
+let frostPublicSubscriptionUrl = "https://radarhub.top/v2ray.txt";
+
+function renderPublicRegions(data) {
+    const list = document.getElementById("publicRegionsList");
+    if (!list) return;
+    list.replaceChildren();
+
+    const regions = Array.isArray(data.regions) ? data.regions : [];
+    if (!regions.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "В подписке пока не удалось определить страны.";
+        list.appendChild(empty);
+    } else {
+        regions.forEach(region => {
+            const row = document.createElement("div");
+            row.className = "public-region-row";
+            const info = document.createElement("div");
+            info.className = "public-region-info";
+            const name = document.createElement("strong");
+            name.textContent = (region.flag || "🌐") + " " + (region.name || "Регион");
+            const details = document.createElement("small");
+            const protocolNames = Object.keys(region.protocols || {});
+            details.textContent = (protocolNames.length ? protocolNames.join(" · ") : "Протокол не определён");
+            const count = document.createElement("span");
+            count.className = "public-region-count";
+            count.textContent = String(region.count || 0) + " узл.";
+            info.append(name, details);
+            row.append(info, count);
+            list.appendChild(row);
+        });
+    }
+
+    setText("publicNodesTotal", String(data.total_nodes ?? 0) + " конфигураций");
+    const protocols = Object.entries(data.protocols || {}).map(([name, count]) => name + " " + count);
+    setText("publicNodesProtocols", protocols.length ? protocols.join(" · ") : "—");
+    setText("publicNodesUpdated", (data.stale ? "Показан последний сохранённый список · " : "Обновлено: ") +
+        (data.updated_at ? new Date(data.updated_at * 1000).toLocaleString("ru-RU") : "время неизвестно"));
+    setText("publicNodesStatus", data.notice || "Сторонний каталог. Узлы не принадлежат FrostVPN.");
+}
+
+async function loadPublicRegions() {
+    const list = document.getElementById("publicRegionsList");
+    if (list && !list.children.length) {
+        const loading = document.createElement("p");
+        loading.className = "muted";
+        loading.textContent = "Получаем список регионов RadarHub…";
+        list.appendChild(loading);
+    }
+    try {
+        const response = await fetch(API_URL + "/public-regions", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok || data.status !== "ok") {
+            throw new Error(data.message || "Каталог временно недоступен");
+        }
+        if (typeof data.source_url === "string" && data.source_url.startsWith("https://radarhub.top/")) {
+            frostPublicSubscriptionUrl = data.source_url;
+        }
+        renderPublicRegions(data);
+    } catch (error) {
+        setText("publicNodesTotal", "Недоступно");
+        setText("publicNodesProtocols", "—");
+        setText("publicNodesStatus", (error && error.message) ? error.message : "Не удалось загрузить каталог.");
+        if (list) {
+            list.replaceChildren();
+            const message = document.createElement("p");
+            message.className = "muted";
+            message.textContent = "Не удалось получить список. Проверь соединение и попробуй обновить страницу позже.";
+            list.appendChild(message);
+        }
+    }
+}
+
+async function copyPublicSubscription() {
+    const status = document.getElementById("publicNodesStatus");
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(frostPublicSubscriptionUrl);
+        } else {
+            const field = document.createElement("textarea");
+            field.value = frostPublicSubscriptionUrl;
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+            document.body.appendChild(field);
+            field.select();
+            const copied = document.execCommand("copy");
+            field.remove();
+            if (!copied) throw new Error("Копирование не поддерживается");
+        }
+        if (status) status.textContent = "Ссылка на стороннюю подписку скопирована. Добавляй её только в совместимый VPN-клиент.";
+    } catch (_) {
+        if (status) status.textContent = "Не удалось скопировать автоматически. Ссылка: " + frostPublicSubscriptionUrl;
+    }
+}
+
+function openPublicSubscription() {
+    window.open(frostPublicSubscriptionUrl, "_blank", "noopener,noreferrer");
 }
 
 function updateFrostIntelligence(data, sub, active) {
