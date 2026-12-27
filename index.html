@@ -1948,6 +1948,7 @@ body{background:radial-gradient(ellipse at 10% 0%,#163e5c 0%,transparent 43%),ra
 <div class="card-title">❄ Ручной каталог VLESS</div>
 <p class="muted">Добавляй готовые конфигурации своих серверов. Они будут доступны в активных подписках.</p>
 <input id="manualName" maxlength="80" placeholder="Название сервера">
+<input id="manualRegion" maxlength="32" value="global" placeholder="Код региона, например de">
 <textarea id="manualUri" rows="3" placeholder="vless://..." spellcheck="false" autocomplete="off"></textarea>
 <button class="action" type="button" onclick="manualAction('add')">Добавить сервер</button>
 <div id="manualList"></div><p id="manualStatus" class="muted" role="status"></p>
@@ -2867,6 +2868,12 @@ async function loadVpnProfiles() {
             }
         });
         card.append(title, link, copy);
+        for (const region of (data.regions || [])) {
+            const regional = document.createElement("input"); regional.readOnly = true; regional.value = data.subscription_url + "?region=" + encodeURIComponent(region); regional.setAttribute("aria-label", "Подписка региона " + region);
+            const label = document.createElement("strong"); label.textContent = "Регион: " + region;
+            const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Копировать регион"; btn.onclick = async () => { try { await navigator.clipboard.writeText(regional.value); btn.textContent = "Скопировано"; } catch (_) { regional.focus(); regional.select(); } };
+            card.append(label, regional, btn);
+        }
         host.appendChild(card);
         if (status) status.textContent = "Ссылка создана. " + (data.telegram_notification_sent ? "Бот отправил её тебе в личные сообщения. " : "Не удалось отправить копию в Telegram — скопируй ссылку ниже. ") + "При перевыпуске предыдущая перестанет работать. В подписке доступны только настроенные узлы.";
     } catch (error) {
@@ -4983,7 +4990,7 @@ async function manualAction(action,id){
  const status=document.getElementById('manualStatus');
  try{
   const body={initData:window.Telegram?.WebApp?.initData||'',action,id};
-  if(action==='add'){body.name=document.getElementById('manualName').value;body.uri=document.getElementById('manualUri').value;}
+  if(action==='add'){body.name=document.getElementById('manualName').value;body.uri=document.getElementById('manualUri').value;body.region=document.getElementById('manualRegion').value.trim().toLowerCase();}
   const res=await fetch(API_URL+'/webapp/admin/manual-vless',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data=await res.json();
   if(!res.ok)throw Error(data.error||'Ошибка API');
@@ -4991,7 +4998,7 @@ async function manualAction(action,id){
   const list=document.getElementById('manualList');list.replaceChildren();
   for(const node of data.servers||[]){
    const row=document.createElement('div');row.className='server';
-   const name=document.createElement('strong');name.textContent=node.name+(node.enabled?' · включён':' · выключен');row.append(name);
+   const name=document.createElement('strong');name.textContent=node.name+' · '+(node.region||'global')+(node.enabled?' · включён':' · выключен');row.append(name);
    for(const [label,op] of [['Вкл/выкл','toggle'],['Удалить','delete']]){
     const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent=label;
     btn.onclick=()=>{if(op!=='delete'||confirm('Удалить конфигурацию?'))manualAction(op,node.id)};row.append(btn);
